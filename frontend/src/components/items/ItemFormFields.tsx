@@ -2,10 +2,10 @@
 import type { ReactNode } from 'react'
 
 import { CodeEditor } from '@/components/items/CodeEditor'
+import { MarkdownEditor } from '@/components/items/MarkdownEditor'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Textarea } from '@/components/ui/textarea'
 import type { FieldErrors } from '@/api/client'
 import { invalidProps } from '@/lib/formErrors'
 import { typeFields } from '@/lib/itemTypes'
@@ -70,8 +70,8 @@ export function ItemFormFields({ type, values, onChange, errors, disabled }: Ite
         </Field>
       )}
       {fields.content && fields.language && (
-        // Monaco names its own input "Content" (ariaLabel); the label above it is
-        // visual, since a <label for> can't point inside the editor.
+        // The editors name their own input "Content" (aria-label); the label above
+        // is visual, since a <label for> can't point inside Monaco.
         <Field id="item-content" label="Content" errors={errors.content} labelFor={null}>
           <CodeEditor
             value={values.content}
@@ -82,15 +82,11 @@ export function ItemFormFields({ type, values, onChange, errors, disabled }: Ite
         </Field>
       )}
       {fields.content && !fields.language && (
-        <Field id="item-content" label="Content" errors={errors.content}>
-          <Textarea
-            id="item-content"
-            rows={8}
-            className="font-mono text-sm"
+        <Field id="item-content" label="Content" errors={errors.content} labelFor={null}>
+          <MarkdownEditor
             value={values.content}
-            onChange={(event) => onChange('content', event.target.value)}
+            onChange={(value) => onChange('content', value)}
             disabled={disabled}
-            {...invalidProps('item-content', errors.content)}
           />
         </Field>
       )}

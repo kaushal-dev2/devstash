@@ -19,7 +19,7 @@ In Progress
 ## Slices
 
 - [x] 1. Code editor: packages, CodeEditor, language picker, form fields and drawer view, tests
-- [ ] 2. Markdown editor: packages, MarkdownEditor and MarkdownView, typography, tests; one browser check
+- [x] 2. Markdown editor: packages, MarkdownEditor and MarkdownView, typography, tests; one browser check
 
 ## Notes
 

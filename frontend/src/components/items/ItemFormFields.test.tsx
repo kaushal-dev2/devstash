@@ -92,5 +92,15 @@ describe('ItemFormFields', () => {
 
     expect(onChange).toHaveBeenCalledWith('content', 'ls -la')
   })
+
+  it('writes a note in the Markdown editor', () => {
+    const onChange = renderFields('note')
+
+    expect(screen.getByRole('tab', { name: 'Write' })).toHaveAttribute('aria-selected', 'true')
+    fireEvent.change(screen.getByLabelText('Content'), { target: { value: '# Hi' } })
+
+    expect(onChange).toHaveBeenCalledWith('content', '# Hi')
+    expect(screen.queryByTestId('monaco')).not.toBeInTheDocument()
+  })
 })
 

@@ -4,6 +4,8 @@ import { createElement, type ReactNode, useState } from 'react'
 
 import { ApiError } from '@/api/client'
 import { CodeEditor } from '@/components/items/CodeEditor'
+import { EditorHeader } from '@/components/items/EditorHeader'
+import { LazyMarkdownView } from '@/components/items/LazyMarkdownView'
 import { DeleteItemDialog } from '@/components/items/DeleteItemDialog'
 import { ItemEditForm } from '@/components/items/ItemEditForm'
 import { Badge } from '@/components/ui/badge'
@@ -267,7 +269,14 @@ function ItemContent({ item }: ItemProps) {
   if (CODE_TYPES.has(item.item_type.name)) {
     return <CodeEditor value={item.content} language={item.language} readOnly ariaLabel={`${item.title} code`} />
   }
-  return <p className="text-base whitespace-pre-wrap">{item.content}</p>
+  return (
+    <div className="overflow-hidden rounded-lg border border-border bg-[#1e1e1e]">
+      <EditorHeader label="Markdown" copyText={item.content} />
+      <div className="editor-scrollbar max-h-[400px] overflow-y-auto p-4">
+        <LazyMarkdownView content={item.content} />
+      </div>
+    </div>
+  )
 }
 
 interface SectionProps {
