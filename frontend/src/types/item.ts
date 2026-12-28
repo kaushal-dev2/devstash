@@ -50,8 +50,10 @@ export interface ItemCreateInput {
   language: string
   /** Tag names as typed; the server trims, lowercases and deduplicates them. */
   tags: string[]
+  /** Ids of the user's own collections to put the item in. */
+  collection_ids: string[]
 }
 
 /** PATCH /api/items/{id}/: only the fields being changed. The type can't change;
- * `tags`, when sent, replace the item's tags. */
+ * `tags` and `collection_ids`, when sent, replace the item's tags or collections. */
 export type ItemUpdateInput = Partial<Omit<ItemCreateInput, 'type'>>

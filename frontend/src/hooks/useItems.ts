@@ -57,6 +57,8 @@ export function useCreateItem() {
       void queryClient.invalidateQueries({ queryKey: queryKeys.items.all })
       void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard })
       void queryClient.invalidateQueries({ queryKey: queryKeys.itemTypes })
+      // Collection counts, type summaries and order change with the item.
+      void queryClient.invalidateQueries({ queryKey: queryKeys.collections.all })
     },
   })
 }
@@ -76,6 +78,7 @@ export function useUpdateItem(id: string) {
       queryClient.setQueryData(queryKeys.items.detail(id), item)
       void queryClient.invalidateQueries({ queryKey: queryKeys.items.lists })
       void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.collections.all })
     },
   })
 }
@@ -91,6 +94,7 @@ export function useDeleteItem() {
       void queryClient.invalidateQueries({ queryKey: queryKeys.items.lists })
       void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard })
       void queryClient.invalidateQueries({ queryKey: queryKeys.itemTypes })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.collections.all })
     },
   })
 }

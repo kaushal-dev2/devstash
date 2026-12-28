@@ -21,7 +21,7 @@ In Progress
 
 - [x] 1. Backend: collection viewset, serializers, services, `?collection=`, `collection_ids`, tests
 - [x] 2. React collections: types, hooks, two pages, three dialogs, top bar, tests
-- [ ] 3. React picker: picker in item forms, drawer links, invalidations, tests; one browser check
+- [x] 3. React picker: picker in item forms, drawer links, invalidations, tests; one browser check
 
 ## Notes
 

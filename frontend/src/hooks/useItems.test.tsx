@@ -117,6 +117,7 @@ describe('useCreateItem', () => {
       url: '',
       language: '',
       tags: ['work'],
+      collection_ids: ['col-1'],
     }
 
     result.current.mutate(input)
@@ -127,6 +128,7 @@ describe('useCreateItem', () => {
       ['items'],
       ['dashboard'],
       ['item-types'],
+      ['collections'],
     ])
     vi.mocked(apiPost).mockReset()
   })
@@ -156,6 +158,7 @@ describe('useUpdateItem', () => {
     expect(invalidate.mock.calls.map(([filters]) => filters?.queryKey)).toEqual([
       ['items', 'list'],
       ['dashboard'],
+      ['collections'],
     ])
     vi.mocked(apiPatch).mockReset()
   })
@@ -178,6 +181,7 @@ describe('useDeleteItem', () => {
       ['items', 'list'],
       ['dashboard'],
       ['item-types'],
+      ['collections'],
     ])
     vi.mocked(apiDelete).mockReset()
   })

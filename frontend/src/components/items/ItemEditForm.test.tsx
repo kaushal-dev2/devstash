@@ -1,8 +1,8 @@
-import { act, fireEvent, screen } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import { toast } from 'sonner'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { ApiError, apiPatch } from '@/api/client'
+import { ApiError, apiGet, apiPatch } from '@/api/client'
 import { ItemEditForm } from '@/components/items/ItemEditForm'
 import { Sheet, SheetContent } from '@/components/ui/sheet'
 import { renderWithQueryClient } from '@/test/utils'
@@ -10,6 +10,7 @@ import type { ItemDetail } from '@/types/item'
 
 vi.mock('@/api/client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/api/client')>()),
+  apiGet: vi.fn(),
   apiPatch: vi.fn(),
 }))
 
@@ -51,7 +52,16 @@ async function save() {
   })
 }
 
+// The picker's choices (GET /api/collections/options/).
+beforeEach(() => {
+  vi.mocked(apiGet).mockResolvedValue([
+  { id: 'col-1', name: 'React Patterns' },
+  { id: 'col-2', name: 'Python' },
+])
+})
+
 afterEach(() => {
+  vi.mocked(apiGet).mockReset()
   vi.mocked(apiPatch).mockReset()
   vi.mocked(toast.success).mockReset()
 })
@@ -82,6 +92,7 @@ describe('ItemEditForm', () => {
       url: '',
       language: 'typescript',
       tags: ['React', 'session'],
+      collection_ids: [],
     })
     expect(toast.success).toHaveBeenCalledWith('Item updated')
     expect(onDone).toHaveBeenCalled()
@@ -127,4 +138,23 @@ describe('ItemEditForm', () => {
     expect(screen.getByLabelText('URL')).toHaveValue('https://x.dev')
     expect(screen.queryByLabelText('Content')).not.toBeInTheDocument()
   })
+
+  it("starts from the item's collections and sends the new choice", async () => {
+    vi.mocked(apiPatch).mockResolvedValue(ITEM)
+    renderForm({ ...ITEM, collections: [{ id: 'col-1', name: 'React Patterns' }] })
+    const picker = screen.getByLabelText('Collections')
+    await waitFor(() => expect(picker).toHaveTextContent('React Patterns'))
+
+    fireEvent.keyDown(picker, { key: 'Enter' })
+    fireEvent.click(await screen.findByRole('menuitemcheckbox', { name: 'React Patterns' }))
+    fireEvent.click(screen.getByRole('menuitemcheckbox', { name: 'Python' }))
+    fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' })
+    await save()
+
+    expect(apiPatch).toHaveBeenCalledWith(
+      '/api/items/item-1/',
+      expect.objectContaining({ collection_ids: ['col-2'] }),
+    )
+  })
 })
+
