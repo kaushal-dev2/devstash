@@ -1,16 +1,12 @@
-import { Link } from 'react-router'
-
-import { Button } from '@/components/ui/button'
-
-// Placeholder: the dashboard layout comes in roadmap step 5.
+// Placeholder: stats, collections, pinned and recent items come in roadmap step 6.
 export function DashboardPage() {
   return (
-    <main className="flex min-h-svh flex-col items-center justify-center gap-6 p-6 text-center">
-      <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
-      <p className="text-muted-foreground">The dashboard layout arrives in step 5.</p>
-      <Button variant="outline" asChild>
-        <Link to="/">Back home</Link>
-      </Button>
-    </main>
+    <div className="flex flex-col gap-2">
+      <h1 className="text-3xl font-semibold tracking-tight">Dashboard</h1>
+      <p className="text-muted-foreground">Your developer knowledge hub</p>
+      <p className="mt-6 text-sm text-muted-foreground">
+        Stats, collections and items arrive in step 6.
+      </p>
+    </div>
   )
 }

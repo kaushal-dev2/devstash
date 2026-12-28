@@ -1,0 +1,14 @@
+// A collection as the sidebar lists it.
+export interface SidebarCollection {
+  id: string
+  name: string
+  item_count: number
+  is_favorite: boolean
+  /** Colour of the collection's most common item type, or null when it is empty. */
+  dominant_color: string | null
+}
+
+export interface SidebarCollections {
+  favorites: SidebarCollection[]
+  recents: SidebarCollection[]
+}
