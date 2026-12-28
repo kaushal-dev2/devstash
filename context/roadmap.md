@@ -37,8 +37,8 @@ I own this order. Re-order it any time a feature teaches me something.
 | 7 | Core models: ItemType (+ system-type data migration), Item, Tag, Collection, ItemCollection, indexes, admin | done | 2 | M | core-models-spec |
 | 8 | Demo seed command: `seed_demo` (demo user, 5 collections, 18 items) | done | 7 | S | seed-demo-spec |
 | 9 | Dashboard API with real data: `/api/dashboard/`, `/api/item-types/`, replace mock data | done | 6, 7 | M | dashboard-api-spec |
-| 10 | Research: deploying on Vercel as one project. Build React inside the Django build, `collectstatic`, catch-all view, migrations, regions, env vars; fallbacks: two projects, Render → `docs/deploy-plan.md` | next | 9 | S | research/vercel-deploy-research |
-| 11 | First production deploy on Vercel: one project serving React and Django, Neon `production` branch, migrations applied, `check --deploy` clean | backlog | 10 | M | first-deploy-spec |
+| 10 | Research: deploying on Vercel as one project. Build React inside the Django build, `collectstatic`, catch-all view, migrations, regions, env vars; fallbacks: two projects, Render → `docs/deploy-plan.md` | done | 9 | S | research/vercel-deploy-research |
+| 11 | First production deploy on Vercel: one project serving React and Django, Neon `production` branch, migrations applied, `check --deploy` clean | next | 10 | M | first-deploy-spec |
 
 ### Phase 4 · Auth (gate: auth audit clean)
 
