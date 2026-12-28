@@ -401,6 +401,7 @@ All endpoints live under `/api/` and require a signed-in user unless marked publ
 | GET | `/api/health/` | Health check (public) |
 | GET | `/api/dashboard/` | Stats, pinned items, recent items, collections in one call |
 | GET | `/api/item-types/` | System types with the user's item counts |
+| GET | `/api/collections/sidebar/` | Favourite and recent collections for the sidebar (5 and 3) |
 | GET, POST | `/api/items/?type=snippet&page=2` | List by type (pinned first, newest first), create |
 | GET, PATCH, DELETE | `/api/items/{id}/` | Detail, update, delete |
 | POST | `/api/items/{id}/toggle-favorite/` | Favorite or unfavorite |

@@ -3,6 +3,7 @@
 import importlib
 from collections.abc import Callable, Iterator
 from datetime import timedelta
+from typing import Any
 
 import pytest
 from django.db import connection
@@ -165,7 +166,7 @@ def test_the_query_count_does_not_grow_with_collections(
 
 
 @pytest.fixture
-def url_paths(settings) -> Iterator[Callable[[bool], list[str]]]:
+def url_paths(settings: Any) -> Iterator[Callable[[bool], list[str]]]:
     """Reload the root URLs with DEBUG on or off and return their paths."""
 
     def load(debug: bool) -> list[str]:

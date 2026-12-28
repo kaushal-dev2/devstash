@@ -19,7 +19,8 @@ export function DashboardPage() {
       </div>
 
       {isPending && <p className="text-muted-foreground">Loading your dashboard…</p>}
-      {error && <DashboardError error={error} />}
+      {/* After a failed background refetch the old data stays; keep showing it. */}
+      {error && !dashboard && <DashboardError error={error} />}
       {dashboard && (
         <>
           <StatsCards stats={dashboard.stats} />

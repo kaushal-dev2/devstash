@@ -1,12 +1,14 @@
-import { screen, within } from '@testing-library/react'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { act, render, screen, within } from '@testing-library/react'
 import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { ApiError, apiGet } from '@/api/client'
+import { queryKeys } from '@/api/queryKeys'
 import { routes } from '@/router'
 import { mockApiGetByPath, mockApiGetPending, SIGNED_OUT } from '@/test/apiMocks'
-import { renderWithQueryClient } from '@/test/utils'
+import { createTestQueryClient, renderWithQueryClient } from '@/test/utils'
 
 vi.mock('@/api/client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/api/client')>()),
@@ -66,5 +68,27 @@ describe('DashboardPage', () => {
     expect(
       await main.findByText("Couldn't load your dashboard. Try again later."),
     ).toBeInTheDocument()
+  })
+
+  it('keeps showing the data when a background refetch fails', async () => {
+    mockApiGetByPath()
+    const client = createTestQueryClient()
+    const router = createMemoryRouter(routes, { initialEntries: ['/dashboard'] })
+    render(
+      <QueryClientProvider client={client}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>,
+    )
+    const main = within(screen.getByRole('main'))
+    expect(await main.findByText('Total Items')).toBeInTheDocument()
+
+    mockApiGetByPath({ '/api/dashboard/': SIGNED_OUT })
+    await act(() => client.refetchQueries({ queryKey: queryKeys.dashboard }))
+    // TanStack Query tells components on a later tick; let the page re-render.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)))
+    expect(client.getQueryState(queryKeys.dashboard)?.status).toBe('error')
+
+    expect(main.getByText('Total Items')).toBeInTheDocument()
+    expect(main.queryByText("You're signed out.")).not.toBeInTheDocument()
   })
 })

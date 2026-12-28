@@ -5,6 +5,8 @@ Host header Django sees is the same origin, so the proxy must not rewrite Host
 (`changeOrigin: false` in `frontend/vite.config.ts`).
 """
 
+from typing import Any
+
 import pytest
 from django.test import Client
 
@@ -15,7 +17,7 @@ LOGIN_URL = "/admin/login/"  # a CSRF-protected form that is always mounted
 
 
 @pytest.fixture(autouse=True)
-def dev_hosts(settings) -> None:
+def dev_hosts(settings: Any) -> None:
     settings.ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
 
 
