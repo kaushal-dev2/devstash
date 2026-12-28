@@ -46,4 +46,6 @@ def test_every_email_link_points_at_a_react_page() -> None:
         "account_reset_password": "/forgot-password",
         "account_reset_password_from_key": "/reset-password/{key}",
         "account_signup": "/register",
+        "socialaccount_login_error": "/auth/callback",
+        "socialaccount_signup": "/auth/callback",
     }

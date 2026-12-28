@@ -36,6 +36,7 @@ export default defineConfig(({ command }) => ({
     proxy: {
       '/api': TO_DJANGO,
       '/_allauth': TO_DJANGO,
+    '/accounts': TO_DJANGO, // GitHub's sign-in callback
       '/admin': TO_DJANGO,
       '/static': TO_DJANGO,
     },

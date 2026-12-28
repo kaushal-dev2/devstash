@@ -12,6 +12,8 @@ urlpatterns = [
     path("api/", include("stash.urls")),
     # Sign up, sign in, sign out and the session, for React (allauth headless).
     path("_allauth/", include("allauth.headless.urls")),
+    # GitHub's return trip: with HEADLESS_ONLY this serves only provider routes.
+    path("accounts/", include("allauth.urls")),
 ]
 
 # Last: every other path is a React page. API, auth, admin and static paths are
@@ -19,7 +21,7 @@ urlpatterns = [
 # 404 and /admin still redirects to /admin/.
 urlpatterns += [
     re_path(
-        r"^(?!(?:api|_allauth|admin|static)(?:/|$)).*$",
+        r"^(?!(?:api|_allauth|accounts|admin|static)(?:/|$)).*$",
         FrontendView.as_view(),
         name="frontend",
     )
