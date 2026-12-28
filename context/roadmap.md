@@ -14,8 +14,8 @@ I own this order. Re-order it any time a feature teaches me something.
 | # | Feature | Status | Depends on | Size | Spec |
 |---|---------|--------|------------|------|------|
 | 1 | Repo and tooling: install Python 3.12 and a current Node LTS, git, `.gitignore`, `.env.example`, `CLAUDE.md` (auto-loads only `coding-standards.md`, `roadmap.md` and `current-feature.md`; each feature spec names the `project-overview.md` sections to read), context files, skills, Neon project with `development` and `production` branches | done | — | S | foundation-repo-spec |
-| 2 | Django skeleton: Python 3.12 venv, settings from env, `DATABASE_URL` → Neon dev branch, custom email User + manager, admin, DRF, pytest-django (`--reuse-db`), Ruff, `/api/health/` | next | 1 | M | django-skeleton-spec |
-| 3 | React skeleton: Vite + TS, Tailwind v4 + shadcn/ui, React Router, TanStack Query, API client with CSRF, Vite proxy | backlog | 1 | M | react-skeleton-spec |
+| 2 | Django skeleton: Python 3.12 venv, settings from env, `DATABASE_URL` → Neon dev branch, custom email User + manager, admin, DRF, pytest-django (`--reuse-db`), Ruff, `/api/health/` | done | 1 | M | django-skeleton-spec |
+| 3 | React skeleton: Vite + TS, Tailwind v4 + shadcn/ui, React Router, TanStack Query, API client with CSRF, Vite proxy | next | 1 | M | react-skeleton-spec |
 
 ### Phase 1 · Plan (gate: I approve spec and roadmap)
 
@@ -44,7 +44,7 @@ I own this order. Re-order it any time a feature teaches me something.
 
 | # | Feature | Status | Depends on | Size | Spec |
 |---|---------|--------|------------|------|------|
-| 12 | Auth phase 1: allauth headless, register, sign in/out, session hook, `RequireAuth`, API locked to signed-in users | backlog | 11 | M | auth-phase-1-spec |
+| 12 | Auth phase 1: allauth headless, register, sign in/out, session hook, `RequireAuth`, API locked to signed-in users, case-insensitive unique email (lowercase on save + `Lower("email")` constraint, found in the step 2 review) | backlog | 11 | M | auth-phase-1-spec |
 | 13 | Auth phase 2: email verification and password reset with the console email backend; verification required in dev, optional in production; "emails aren't delivered" notice | backlog | 12 | M | auth-phase-2-spec |
 | 14 | Auth phase 3: sign in with GitHub | backlog | 12 | S | auth-phase-3-spec |
 | 15 | Profile: `/api/me/` (usage, plan, feature flags), change password, delete account | backlog | 13 | M | profile-spec |

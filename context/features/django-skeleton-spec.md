@@ -46,19 +46,19 @@ Every backend feature needs a running Django project with settings read from `.e
 
 ## Acceptance criteria
 
-- [ ] `python manage.py runserver` starts with no errors.
-- [ ] `http://localhost:8000/api/health/` returns `{"status": "ok", "database": "ok"}`.
-- [ ] The first migration creates `accounts_user` on the Neon `development` branch. I can confirm this in Neon's table view.
-- [ ] `python manage.py createsuperuser` asks for an email, not a username, and I can sign in at `/admin/` with it.
-- [ ] `http://localhost:8000/api/docs/` shows Swagger UI with the health endpoint.
-- [ ] `pytest` passes, with tests for:
+- [x] `python manage.py runserver` starts with no errors.
+- [x] `http://localhost:8000/api/health/` returns `{"status": "ok", "database": "ok"}`.
+- [x] The first migration creates `accounts_user` on the Neon `development` branch. I can confirm this in Neon's table view.
+- [x] `python manage.py createsuperuser` asks for an email, not a username, and I can sign in at `/admin/` with it.
+- [x] `http://localhost:8000/api/docs/` shows Swagger UI with the health endpoint.
+- [x] `pytest` passes, with tests for:
   - `create_user`, which needs an email and stores the password hashed
   - `create_superuser`
   - `is_pro`, before and after `pro_until`
   - the health endpoint, in both the ok and unreachable cases
-- [ ] A second `pytest` run reuses the test database.
-- [ ] `ruff check .`, `ruff format --check .` and `python manage.py makemigrations --check --dry-run` all pass.
-- [ ] Removing `DJANGO_SECRET_KEY` from the environment makes Django fail to start with a clear error.
+- [x] A second `pytest` run reuses the test database.
+- [x] `ruff check .`, `ruff format --check .` and `python manage.py makemigrations --check --dry-run` all pass.
+- [x] Removing `DJANGO_SECRET_KEY` from the environment makes Django fail to start with a clear error.
 
 ## Slices
 
