@@ -19,7 +19,7 @@ In Progress
 ## Slices
 
 - [x] 1. Production settings and the catch-all view
-- [ ] 2. The build
+- [x] 2. The build
 - [ ] 3. The deploy, together
 
 ## Notes
@@ -29,4 +29,4 @@ In Progress
 
 ## Last step
 
-Slice 1 built: production settings, FrontendView with 9 tests (123 total), check --deploy clean with W021 silenced. Waiting for commit.
+Slice 1 committed (1cc6e5a). Slice 2 built: build script, Vercel hook, Vite outDir and base, vercel.json, .gitignore, .gitattributes; built and served locally from port 8000. Waiting for commit.
