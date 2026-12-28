@@ -30,12 +30,20 @@ export function useSession() {
   return useQuery({ queryKey: queryKeys.auth.session, queryFn: fetchSession })
 }
 
-/** Sign-in and sign-up both answer with the new user: store it as the session. */
+/**
+ * Sign-in and sign-up both answer with the new user: store it as the session.
+ * Everything else cached may belong to a previous user whose session ended
+ * without Sign out (it expired, say), so it goes. The session query itself
+ * stays: the page that is watching it must see the new user to redirect.
+ */
 function useAuthMutation<TInput>(path: string) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (input: TInput) => apiPost<AuthResponse>(`${AUTH_URL}/${path}`, input),
     onSuccess: (response) => {
+      queryClient.removeQueries({
+        predicate: (query) => query.queryKey[0] !== queryKeys.auth.session[0],
+      })
       queryClient.setQueryData(queryKeys.auth.session, response.data.user)
     },
   })

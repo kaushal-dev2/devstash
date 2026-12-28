@@ -1,4 +1,4 @@
-"""Tests for GET /api/collections/sidebar/ and the DEBUG-only dev sign-in page."""
+"""Tests for GET /api/collections/sidebar/."""
 
 from collections.abc import Callable
 from datetime import timedelta

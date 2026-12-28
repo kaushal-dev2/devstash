@@ -77,6 +77,21 @@ describe('useSignIn and useSignUp', () => {
     expect(apiPost).toHaveBeenCalledWith(url, { email: 'ana@example.com', password: 'pw' })
     expect(client.getQueryData(queryKeys.auth.session)).toEqual(USER)
   })
+
+  it.each([
+    ['useSignIn', useSignIn],
+    ['useSignUp', useSignUp],
+  ])("%s forgets data cached for a previous user", async (_, hook) => {
+    vi.mocked(apiPost).mockResolvedValue(SIGNED_IN)
+    const { client, wrapper } = setup()
+    client.setQueryData(queryKeys.dashboard, { stats: 'previous user data' })
+    const { result } = renderHook(() => hook(), { wrapper })
+
+    await act(() => result.current.mutateAsync({ email: 'ana@example.com', password: 'pw' }))
+
+    expect(client.getQueryData(queryKeys.dashboard)).toBeUndefined()
+    expect(client.getQueryData(queryKeys.auth.session)).toEqual(USER)
+  })
 })
 
 describe('useSignOut', () => {

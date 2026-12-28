@@ -11,6 +11,10 @@ export function RequireAuth() {
   const session = useSession()
   const location = useLocation()
 
+  // A failed background re-check (say, offline when the window regains focus)
+  // keeps the user it had, so data comes first: only an error with no user at
+  // all hides the pages.
+  if (session.data) return <Outlet />
   if (session.isPending) {
     return <p className="p-6 text-center text-muted-foreground">Loading…</p>
   }
@@ -21,9 +25,6 @@ export function RequireAuth() {
       </p>
     )
   }
-  if (!session.data) {
-    const next = new URLSearchParams({ next: location.pathname + location.search })
-    return <Navigate to={`/sign-in?${next}`} replace />
-  }
-  return <Outlet />
+  const next = new URLSearchParams({ next: location.pathname + location.search })
+  return <Navigate to={`/sign-in?${next}`} replace />
 }
