@@ -38,7 +38,7 @@ Every **To test** is listed at the end.
 - **Settings:**
   - `STATIC_ROOT = BASE_DIR / "staticfiles"` (already in `.gitignore`)
   - `STATICFILES_DIRS = [BASE_DIR / "frontend_build"]`, only when that folder exists. Otherwise local `runserver` and the tests warn that the folder is missing.
-- **Vite `base: "/static/"`:** Vite rewrites the asset URLs in `index.html`, CSS and JavaScript imports to start with the base (Vite build guide). So `/static/assets/index-<hash>.js` reaches Django's `STATIC_URL`. The dev server ignores `base` for the app's own paths, so `npm run dev` keeps working.
+- **Vite `base: "/static/"`:** Vite rewrites the asset URLs in `index.html`, CSS and JavaScript imports to start with the base (Vite build guide). So `/static/assets/index-<hash>.js` reaches Django's `STATIC_URL`. **Correction (step 11):** the dev server does use `base`, so `npm run dev` would move to `localhost:5173/static/`. The config sets `base` only for builds: `base: command === 'build' ? '/static/' : '/'`.
 - **Keep Django's default static storage for now.**
   - Vite already gives its files hashed names.
   - `ManifestStaticFilesStorage` raises `ValueError` at runtime for any file missing from its manifest, and it rewrites `url()` in CSS, which can break on Vite's output.
@@ -207,7 +207,7 @@ build: {
   outDir: '../backend/frontend_build',
   emptyOutDir: true,
 },
-base: '/static/',
+base: command === 'build' ? '/static/' : '/', // function form: defineConfig(({ command }) => ({ ... }))
 ```
 
 **`backend/config/settings.py`:**
@@ -296,6 +296,31 @@ re_path(r"^(?!api/|_allauth/|admin/|static/).*$", FrontendView.as_view(), name="
 8. **The cold start time** after 5 or more idle minutes.
 9. **Whether a CLI-created project can link to GitHub later.** This only matters if we deploy from the CLI first.
 10. **The commercial-use wording** in Vercel's current terms, before stretch S3.
+
+### Results from step 11 (2026-12-28)
+
+Live at `https://devstash-five-pearl.vercel.app` (the name `devstash.vercel.app` was taken). Build log: about 22 s, Vercel CLI 69.8.0, uv 0.13.9, Python 3.12.
+
+| # | Result |
+| --- | --- |
+| 1 | **Yes.** `npm ci` and `npm run build` run in the Python build (npm prints a harmless `Unknown env config "cache-dir"` warning). No fallback needed. |
+| 2 | **Yes.** Order: install from `uv.lock`, then `bash build_frontend.sh`, then Vercel loads Django's settings and runs `collectstatic`. Settings load after the build, so `STATICFILES_DIRS` sees `frontend_build/`. |
+| 3 | **Yes.** `/items/snippets` returns `index.html`, so `FrontendView` can read it inside the function. |
+| 4 | **Yes.** `/dashboard` and `/items/snippets` reach Django; `/api/unknown/` stays a Django 404. No rewrites needed. |
+| 5 | **Yes.** Admin sign-in works over HTTPS, and a test POST with a wrong password got the normal form error, not a CSRF 403. `http://` gets a 308 to `https://` from Vercel before Django. |
+| 6 | **Partly.** The log says "Installing required dependencies from uv.lock". It doesn't show whether the `dev` group is left out. |
+| 7 | **Not shown.** The build log doesn't print the function size. The function works and deploys in about 12 s; check the size in the deployment's Functions tab if it ever matters. |
+| 8 | **Not measured yet.** Warm requests take about 0.14–0.25 s. A cold start showed "Loading your dashboard…" for about a second. |
+| 9 | **Not needed:** the project was imported from GitHub. |
+| 10 | **Not checked:** only matters before stretch S3. |
+
+**Also learned:**
+
+- **The function region is `sin1`** (`x-vercel-id: bom1::sin1::…`: Mumbai edge, Singapore function). The build itself runs in `iad1`, which doesn't matter.
+- **The first deploy fails by design:** with no variables, Vercel can't load Django's settings (`DJANGO_SETTINGS_FAILED`). Add the 4 Production variables, then redeploy.
+- **`DJANGO_ALLOWED_HOSTS` must be the domain under Settings → Domains.** A wrong one gives `Bad Request (400)` and `DisallowedHost` in the runtime log. Per-deployment URLs (`devstash-<id>-kaushals-projects.vercel.app`) also give 400, and are behind Vercel Authentication anyway.
+- **Security headers on every response:** HSTS 3600 with `includeSubDomains`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy` and `Cross-Origin-Opener-Policy` `same-origin`.
+- **The runtime log prints `/var/.env not found`** on each cold start. It's django-environ looking for a `.env` that production doesn't need; harmless.
 
 ---
 

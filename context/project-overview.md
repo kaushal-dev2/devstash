@@ -179,7 +179,7 @@ Free plans checked on 2026-12-28. Re-check before the first deploy; free plans c
 
 | Piece | Where | Free plan facts that matter |
 | --- | --- | --- |
-| React app | Same Vercel project, built during the Django build | Served from the CDN as static files |
+| React app | Same Vercel project, built during the Django build (works, step 11) | Served from the CDN as static files |
 | Django API | Vercel Hobby, zero-config Django (since April 2026) | Python 3.12 default; 300 s max duration; 4.5 MB request and response body limit; 500 MB bundle limit; 4 active CPU-hours and 1,000,000 invocations a month |
 | Database | Neon Free | Permanent free plan, no card; 1 GB storage and 100 CU-hours a month per project; scales to zero after 5 min idle; 10 branches per project |
 | Files | Same Neon database (experimental) | Deleted 1 hour after upload; 3 MB per file and 200 MB in total, well inside the 1 GB free storage |
@@ -188,7 +188,8 @@ Free plans checked on 2026-12-28. Re-check before the first deploy; free plans c
 ### Deployment rules
 
 - **Branches:** Neon `development` branch for local work, `production` branch for the live site. Never point local code at production.
-- **Migrations:** Vercel does not document running Django migrations on deploy. Run `python manage.py migrate` against the production branch before deploying code that needs the new schema. The deploy research step decides whether to automate this.
+- **Live URL:** `https://devstash-five-pearl.vercel.app` (first deployed in step 11). How it's built and deployed is in `docs/deploy-plan.md`.
+- **Migrations:** Vercel does not document running Django migrations on deploy. Run `python manage.py migrate` by hand against the production branch's direct URL, before deploying code that needs the new schema (decided in step 10).
 - **Region:** put the Vercel function region next to the Neon database region (the closest available to India), to avoid an extra round trip on every query.
 - **Cold starts:** Neon scales to zero and Vercel functions start on demand, so the first request after a quiet period is slower. Acceptable for a portfolio.
 - **Commercial use:** Vercel's Hobby plan is for personal, non-commercial projects. A portfolio with mock or test payments fits; real payments would need a plan review.
@@ -683,7 +684,7 @@ devstash-django/
 
 ## Open Questions
 
-- Can the Django build on Vercel also build the React app? Tested in the deploy research step; if not, use two Vercel projects.
+- None open. (Answered in step 11: the Django build on Vercel also builds the React app, so one project is enough.)
 
 ---
 
