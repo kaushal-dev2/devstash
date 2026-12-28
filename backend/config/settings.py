@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "drf_spectacular",
     "accounts",
+    "stash",
 ]
 
 # Must be set before the first migrate; changing it later is painful.
