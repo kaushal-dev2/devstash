@@ -184,4 +184,15 @@ describe('ItemDrawer', () => {
 
     expect(await screen.findByRole('alertdialog', { name: 'Delete item?' })).toBeInTheDocument()
   })
+
+  it("shows a snippet's code read-only with its language", async () => {
+    apiGetMock.mockResolvedValue(makeDetail())
+    renderDrawer()
+
+    const code = await screen.findByLabelText('useAuth Hook code')
+    expect(code).toHaveValue('export function useAuth() {}')
+    expect(code).toHaveAttribute('readonly')
+    expect(screen.getByText('TypeScript')).toBeInTheDocument()
+  })
 })
+

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, apiGet, apiPost } from '@/api/client'
 import { NewItemDialog } from '@/components/items/NewItemDialog'
 import { MOCK_ITEM_TYPES } from '@/lib/mockData'
-import { renderWithQueryClient } from '@/test/utils'
+import { chooseOption, renderWithQueryClient } from '@/test/utils'
 
 vi.mock('@/api/client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/api/client')>()),
@@ -73,7 +73,7 @@ describe('NewItemDialog', () => {
     type('Title', 'useAuth Hook')
     type('Description', 'Auth hook')
     type('Content', 'export function useAuth() {}')
-    type('Language', 'typescript')
+    await chooseOption('Language', 'TypeScript')
     type('Tags', 'React, hooks,')
 
     await submit()

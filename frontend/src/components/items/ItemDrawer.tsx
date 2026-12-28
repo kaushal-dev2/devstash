@@ -3,6 +3,7 @@ import { Calendar, Check, Copy, FolderOpen, Pencil, Pin, Star, Tag, Trash2 } fro
 import { createElement, type ReactNode, useState } from 'react'
 
 import { ApiError } from '@/api/client'
+import { CodeEditor } from '@/components/items/CodeEditor'
 import { DeleteItemDialog } from '@/components/items/DeleteItemDialog'
 import { ItemEditForm } from '@/components/items/ItemEditForm'
 import { Badge } from '@/components/ui/badge'
@@ -264,11 +265,7 @@ function CopyAction({ text }: CopyActionProps) {
 
 function ItemContent({ item }: ItemProps) {
   if (CODE_TYPES.has(item.item_type.name)) {
-    return (
-      <pre className="overflow-x-auto rounded-lg border border-border bg-muted/30 p-4 font-mono text-sm">
-        <code>{item.content}</code>
-      </pre>
-    )
+    return <CodeEditor value={item.content} language={item.language} readOnly ariaLabel={`${item.title} code`} />
   }
   return <p className="text-base whitespace-pre-wrap">{item.content}</p>
 }
