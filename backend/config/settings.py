@@ -21,6 +21,15 @@ environ.Env.read_env(BASE_DIR.parent / ".env")
 # Required: Django refuses to start without these.
 SECRET_KEY = env("DJANGO_SECRET_KEY")
 DATABASES = {"default": env.db("DATABASE_URL")}
+# Production connects through Neon's pooler (PgBouncer in transaction mode), so
+# follow Neon's Django guide: reuse connections for up to 5 minutes (Neon scales
+# to zero after 5 idle minutes), check them before reuse, and skip server-side
+# cursors, which transaction mode doesn't support.
+DATABASES["default"] |= {
+    "CONN_MAX_AGE": 300,
+    "CONN_HEALTH_CHECKS": True,
+    "DISABLE_SERVER_SIDE_CURSORS": True,
+}
 
 DEBUG = env("DJANGO_DEBUG")
 ALLOWED_HOSTS = env("DJANGO_ALLOWED_HOSTS")
@@ -94,9 +103,14 @@ USE_I18N = True
 USE_TZ = True
 
 
-# Static files (production setup comes with the Vercel deploy, roadmap step 11)
+# Static files. On Vercel, collectstatic runs at build time (STATIC_ROOT is set)
+# and the CDN serves STATIC_ROOT at STATIC_URL. See docs/deploy-plan.md.
 
 STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+# React's build (build_frontend.sh writes it); only there after a build.
+FRONTEND_BUILD_DIR = BASE_DIR / "frontend_build"
+STATICFILES_DIRS = [FRONTEND_BUILD_DIR] if FRONTEND_BUILD_DIR.exists() else []
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
@@ -120,4 +134,38 @@ SPECTACULAR_SETTINGS = {
     "DESCRIPTION": "Snippets, prompts, commands, notes, files, images and links.",
     "VERSION": "0.1.0",
     "SERVE_INCLUDE_SCHEMA": False,
+}
+
+
+# HTTPS, on whenever DEBUG is off (production). Tests read DEBUG from .env when
+# settings load, so these stay off in local test runs; a test run with DEBUG off
+# at load time (CI, say) would see every request redirected to HTTPS.
+
+if not DEBUG:
+    # Vercel ends HTTPS at its edge and sets X-Forwarded-Proto. Without this,
+    # Django treats requests as HTTP and the CSRF origin check fails.
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    # Start small: a wrong HSTS value can lock browsers out for its whole length.
+    # Raise to 31536000 once production is known to work.
+    SECURE_HSTS_SECONDS = 3600
+    # Covers only *.devstash.vercel.app, which has no subdomains. Vercel's
+    # preview addresses sit beside it, not under it.
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+
+# A vercel.app address can't join the browsers' HSTS preload list (only a domain
+# you own can), so don't claim it. Revisit with a custom domain (step 41).
+SILENCED_SYSTEM_CHECKS = ["security.W021"]
+
+
+# Logging: with DEBUG off, Django's default logging prints no errors. Send the
+# django logger to stdout, which Vercel keeps in its runtime logs.
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "loggers": {"django": {"handlers": ["console"], "level": "INFO"}},
 }
