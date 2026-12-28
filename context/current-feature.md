@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+In Review
 
 ## Spec
 
@@ -23,7 +23,7 @@ In Progress
 
 - [x] 1. App, types and tags
 - [x] 2. Collections and items
-- [ ] 3. Admin and migration checks
+- [x] 3. Admin and migration checks
 
 ## Notes
 
@@ -39,7 +39,12 @@ In Progress
 - `Item.url` has `URLField`'s own validator plus an http/https-only one; `ftp://` fails the second.
 - `stash/tests/conftest.py` holds `snippet_type`, `make_item` and `make_collection`, for reuse in steps 8, 9 and 18.
 - URL tests set the URL after saving: Postgres refuses a 2,049-character value before `full_clean()` runs.
+- Admin: owners by `raw_id_fields`; tags, inline collections/items and `ItemCollection` sides by `autocomplete_fields` (a search box). The item admin's URL field assumes `https`, Django 6.0's default, which silences its deprecation warning.
+- `sqlmigrate` confirmed the 3 unique rules (one partial, `WHERE user_id IS NULL`), the 5 named indexes, `expires_at`, and the automatic foreign-key indexes, `item_type_id` included.
+- `migrate stash zero` then `migrate stash` worked on the development branch; the 7 types came back as ids 1–7, since dropping the tables reset the counter.
+- Browser check: collection and item created in the admin, linked through the inline, shown on both sides; deleting the used "link" type showed "Cannot delete item type". Test rows deleted afterwards.
+- `G:\devstash\.claude\launch.json` gained a `devstash-backend` entry (outside the repo).
 
 ## Last step
 
-Slice 2 committed. Slice 3 plan presented. Waiting for approval.
+All slices committed. Waiting for /feature review.

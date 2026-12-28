@@ -83,11 +83,11 @@ Everything DevStash stores (items, their types, tags and collections) needs tabl
 
 ## Acceptance criteria
 
-- [ ] `uv run python manage.py migrate` applies the `stash` migrations on the Neon `development` branch.
-- [ ] After migrating, the database holds exactly the 7 system item types, with the names, icons and colours in the table above.
-- [ ] `uv run python manage.py migrate stash zero` reverses cleanly while the tables are empty, and migrating again restores the 7 types.
-- [ ] At http://127.0.0.1:8000/admin/, signed in as the superuser, the 5 models are listed under "Stash". Items and collections can be created and edited, with collection links in an inline.
-- [ ] `uv run pytest` passes, with tests for:
+- [x] `uv run python manage.py migrate` applies the `stash` migrations on the Neon `development` branch.
+- [x] After migrating, the database holds exactly the 7 system item types, with the names, icons and colours in the table above.
+- [x] `uv run python manage.py migrate stash zero` reverses cleanly while the tables are empty, and migrating again restores the 7 types.
+- [x] At http://127.0.0.1:8000/admin/, signed in as the superuser, the 5 models are listed under "Stash". Items and collections can be created and edited, with collection links in an inline.
+- [x] `uv run pytest` passes, with tests for:
   - the 7 system types from the data migration
   - unique system type names, and unique custom type names per user
   - unique tags per user, with the same tag name allowed for two users
@@ -97,7 +97,7 @@ Everything DevStash stores (items, their types, tags and collections) needs tabl
   - deleting a user deletes their items, collections and tags
   - `full_clean()` rejecting a non-hex colour and an `ftp://` URL
   - UUID primary keys on items and collections, and every model's `__str__`
-- [ ] `ruff check`, `ruff format --check` and `makemigrations --check --dry-run` pass.
+- [x] `ruff check`, `ruff format --check` and `makemigrations --check --dry-run` pass.
 
 ## Slices
 
