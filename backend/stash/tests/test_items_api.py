@@ -3,9 +3,10 @@
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from typing import Any
+from unittest.mock import patch
 
 import pytest
-from django.db import connection
+from django.db import IntegrityError, connection
 from django.test.utils import CaptureQueriesContext
 from rest_framework.test import APIClient
 
@@ -300,3 +301,172 @@ class TestDetail:
 
         # Session, user, item with type, tags, collections.
         assert len(queries) == 5
+
+
+def snippet_body(**overrides: object) -> dict:
+    body: dict = {
+        "type": "snippet",
+        "title": "useAuth Hook",
+        "description": "Auth hook",
+        "content": "export function useAuth() {}",
+        "language": "typescript",
+        "tags": ["react"],
+    }
+    return body | overrides
+
+
+class TestCreate:
+    def test_the_owner_creates_a_snippet(
+        self, user: User, client_for: ClientFor
+    ) -> None:
+        response = client_for(user).post(URL, snippet_body(), format="json")
+
+        assert response.status_code == 201
+        assert response.data["title"] == "useAuth Hook"
+        assert response.data["content_type"] == "TEXT"
+        assert response.data["language"] == "typescript"
+        assert response.data["tags"] == ["react"]
+        assert response.data["collections"] == []
+        item = Item.objects.get(pk=response.data["id"])
+        assert item.user == user
+        assert item.item_type == system_type("snippet")
+
+    @pytest.mark.parametrize("type_name", ["prompt", "command", "note"])
+    def test_each_text_type_can_be_created(
+        self, user: User, client_for: ClientFor, type_name: str
+    ) -> None:
+        response = client_for(user).post(
+            URL, snippet_body(type=type_name), format="json"
+        )
+
+        assert response.status_code == 201
+        assert response.data["item_type"]["name"] == type_name
+        assert response.data["content_type"] == "TEXT"
+
+    def test_a_link_is_saved_with_its_url_only(
+        self, user: User, client_for: ClientFor
+    ) -> None:
+        body = snippet_body(type="link", url="https://tailwindcss.com/docs")
+
+        response = client_for(user).post(URL, body, format="json")
+
+        assert response.status_code == 201
+        assert response.data["content_type"] == "URL"
+        assert response.data["url"] == "https://tailwindcss.com/docs"
+        assert response.data["content"] == ""
+        assert response.data["language"] == ""
+
+    def test_unused_fields_are_saved_empty(
+        self, user: User, client_for: ClientFor
+    ) -> None:
+        body = snippet_body(type="note", url="https://example.com", language="python")
+
+        response = client_for(user).post(URL, body, format="json")
+
+        assert response.status_code == 201
+        assert response.data["url"] == ""
+        assert response.data["language"] == ""
+
+    def test_signed_out_is_refused(self, api_client: APIClient) -> None:
+        response = api_client.post(URL, snippet_body(), format="json")
+
+        assert response.status_code == 403
+        assert not Item.objects.exists()
+
+    @pytest.mark.parametrize(
+        ("overrides", "field"),
+        [
+            ({"title": ""}, "title"),
+            ({"title": "x" * 201}, "title"),
+            ({"type": "link", "url": ""}, "url"),
+            ({"type": "link", "url": "ftp://example.com/file"}, "url"),
+            ({"type": "link", "url": "not a url"}, "url"),
+            ({"type": "widget"}, "type"),
+            ({"type": "file"}, "type"),
+            ({"type": "image"}, "type"),
+            ({"language": "x" * 31}, "language"),
+            ({"tags": ["x" * 51]}, "tags"),
+            ({"tags": [f"tag-{n}" for n in range(21)]}, "tags"),
+        ],
+    )
+    def test_invalid_input_is_a_400_with_field_errors(
+        self, user: User, client_for: ClientFor, overrides: dict, field: str
+    ) -> None:
+        response = client_for(user).post(URL, snippet_body(**overrides), format="json")
+
+        assert response.status_code == 400
+        assert field in response.data
+        assert not Item.objects.exists()
+
+    def test_another_users_own_type_is_refused(
+        self, user: User, other_user: User, client_for: ClientFor
+    ) -> None:
+        ItemType.objects.create(
+            name="recipe", icon="Code", color="#123456", user=other_user
+        )
+
+        response = client_for(user).post(
+            URL, snippet_body(type="recipe"), format="json"
+        )
+
+        assert response.status_code == 400
+        assert "type" in response.data
+
+
+class TestCreateTags:
+    def test_names_are_trimmed_lowercased_and_deduplicated(
+        self, user: User, client_for: ClientFor
+    ) -> None:
+        body = snippet_body(tags=["React", " react ", "HOOKS", "", "  "])
+
+        response = client_for(user).post(URL, body, format="json")
+
+        assert response.status_code == 201
+        assert sorted(response.data["tags"]) == ["hooks", "react"]
+        assert Tag.objects.filter(user=user).count() == 2
+
+    def test_an_existing_tag_is_reused(self, user: User, client_for: ClientFor) -> None:
+        existing = Tag.objects.create(user=user, name="react")
+
+        response = client_for(user).post(URL, snippet_body(), format="json")
+
+        assert Item.objects.get(pk=response.data["id"]).tags.get() == existing
+        assert Tag.objects.filter(user=user).count() == 1
+
+    def test_another_users_tag_is_never_used(
+        self, user: User, other_user: User, client_for: ClientFor
+    ) -> None:
+        theirs = Tag.objects.create(user=other_user, name="react")
+
+        response = client_for(user).post(URL, snippet_body(), format="json")
+
+        tag = Item.objects.get(pk=response.data["id"]).tags.get()
+        assert tag != theirs
+        assert tag.user == user
+
+    def test_a_failed_save_leaves_no_tags_behind(
+        self, user: User, client_for: ClientFor
+    ) -> None:
+        real_get_or_create = Tag.objects.get_or_create
+        calls: list[str] = []
+
+        def first_works_then_fails(**fields: Any) -> tuple[Tag, bool]:
+            """The first tag is really created, inside the request; the second fails."""
+            calls.append(fields["name"])
+            if len(calls) > 1:
+                raise IntegrityError("boom")
+            return real_get_or_create(**fields)
+
+        client = client_for(user)
+        with (
+            patch(
+                "stash.services.Tag.objects.get_or_create",
+                side_effect=first_works_then_fails,
+            ),
+            pytest.raises(IntegrityError),
+        ):
+            client.post(URL, snippet_body(tags=["react", "hooks"]), format="json")
+
+        assert calls == ["react", "hooks"]
+        assert not Item.objects.exists()
+        assert not Tag.objects.exists()
