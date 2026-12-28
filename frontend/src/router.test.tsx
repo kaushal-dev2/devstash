@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { apiGet } from '@/api/client'
 import { routes } from '@/router'
-import { mockApiGetByPath } from '@/test/apiMocks'
+import { mockApiGetByPath, NO_SESSION, SESSION_URL } from '@/test/apiMocks'
 import { renderWithQueryClient } from '@/test/utils'
 
 vi.mock('@/api/client', async (importOriginal) => ({
@@ -41,6 +41,34 @@ describe('routes', () => {
     fireEvent.click(screen.getByRole('link', { name: 'Go to dashboard' }))
 
     expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeInTheDocument()
+  })
+
+  it.each(['/dashboard', '/favorites'])(
+    'sends a signed-out visitor from %s to sign in',
+    async (path) => {
+      mockApiGetByPath({ [SESSION_URL]: NO_SESSION })
+
+      renderAt(path)
+
+      expect(
+        await screen.findByRole('heading', { name: 'Sign in to DevStash' }),
+      ).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: 'Create an account' })).toHaveAttribute(
+        'href',
+        `/register?next=${encodeURIComponent(path)}`,
+      )
+    },
+  )
+
+  it.each([
+    ['/sign-in', 'Sign in to DevStash'],
+    ['/register', 'Create an account'],
+  ])('shows the %s page when signed out', async (path, heading) => {
+    mockApiGetByPath({ [SESSION_URL]: NO_SESSION })
+
+    renderAt(path)
+
+    expect(await screen.findByRole('heading', { name: heading })).toBeInTheDocument()
   })
 
   it('shows "Page not found" for an unknown path', () => {

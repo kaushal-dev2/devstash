@@ -5,11 +5,12 @@ from accounts.models import User
 pytestmark = pytest.mark.django_db
 
 
-def test_create_user_uses_email_and_lowercases_the_domain() -> None:
+def test_create_user_uses_email_and_lowercases_all_of_it() -> None:
     user = User.objects.create_user("Dev@EXAMPLE.com", "a-strong-test-password-42")
 
-    assert user.email == "Dev@example.com"
-    assert user.get_username() == "Dev@example.com"
+    # The whole address, not only the domain: see User.save().
+    assert user.email == "dev@example.com"
+    assert user.get_username() == "dev@example.com"
 
 
 def test_create_user_stores_the_password_hashed() -> None:

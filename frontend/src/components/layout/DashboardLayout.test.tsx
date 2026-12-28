@@ -3,14 +3,15 @@ import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { apiGet } from '@/api/client'
+import { apiDelete, apiGet } from '@/api/client'
 import { routes } from '@/router'
-import { mockApiGetByPath, SIGNED_OUT } from '@/test/apiMocks'
+import { mockApiGetByPath, NO_SESSION, SESSION_URL, SIGNED_OUT } from '@/test/apiMocks'
 import { renderWithQueryClient } from '@/test/utils'
 
 vi.mock('@/api/client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/api/client')>()),
   apiGet: vi.fn(),
+  apiDelete: vi.fn(),
 }))
 
 beforeEach(() => {
@@ -19,21 +20,30 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.mocked(apiGet).mockReset()
+  vi.mocked(apiDelete).mockReset()
 })
 
 // The app's real routes, so these tests cover the layout route too.
 // Tests load no CSS, so the desktop sidebar is always in the page here.
 // The API is mocked with the mock data, so the sidebar shows its counts.
-function renderAt(path: string): void {
+function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
   renderWithQueryClient(<RouterProvider router={router} />)
+  return router
+}
+
+async function openUserMenu(): Promise<void> {
+  // Radix opens menus on a pointer press; the keyboard path works the same in jsdom.
+  fireEvent.keyDown(await screen.findByRole('button', { name: /demo@devstash.io/ }), {
+    key: 'Enter',
+  })
 }
 
 describe('DashboardLayout', () => {
-  it('wraps /dashboard in the top bar and the sidebar', () => {
+  it('wraps /dashboard in the top bar and the sidebar', async () => {
     renderAt('/dashboard')
 
-    expect(screen.getByRole('banner')).toBeInTheDocument()
+    expect(await screen.findByRole('banner')).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Sidebar' })).toBeInTheDocument()
     expect(
       within(screen.getByRole('main')).getByRole('heading', { name: 'Dashboard' }),
@@ -44,7 +54,7 @@ describe('DashboardLayout', () => {
     renderAt('/items/snippets')
 
     expect(
-      within(screen.getByRole('main')).getByRole('heading', { name: 'Not built yet' }),
+      within(await screen.findByRole('main')).getByRole('heading', { name: 'Not built yet' }),
     ).toBeInTheDocument()
     expect(await screen.findByRole('link', { name: /^Snippets/ })).toHaveAttribute(
       'aria-current',
@@ -106,8 +116,7 @@ describe('DashboardLayout', () => {
   it('opens the user menu with Profile, Settings and Sign out', async () => {
     renderAt('/dashboard')
 
-    // Radix opens menus on a pointer press; the keyboard path works the same in jsdom.
-    fireEvent.keyDown(screen.getByRole('button', { name: /John Doe/ }), { key: 'Enter' })
+    await openUserMenu()
 
     expect(await screen.findByRole('menuitem', { name: 'Profile' })).toHaveAttribute(
       'href',
@@ -115,5 +124,37 @@ describe('DashboardLayout', () => {
     )
     expect(screen.getByRole('menuitem', { name: 'Settings' })).toHaveAttribute('href', '/settings')
     expect(screen.getByRole('menuitem', { name: 'Sign out' })).toBeInTheDocument()
+  })
+
+  it("shows the signed-in user's email in the user menu button", async () => {
+    renderAt('/dashboard')
+
+    const button = await screen.findByRole('button', { name: /demo@devstash.io/ })
+    expect(button).toHaveTextContent('D') // the avatar: the email's first letter
+  })
+
+  it('signs out, forgets the data and lands on a plain /sign-in', async () => {
+    vi.mocked(apiDelete).mockRejectedValue(NO_SESSION) // allauth's 401 means "signed out"
+    const router = renderAt('/dashboard')
+    await openUserMenu()
+    mockApiGetByPath({ [SESSION_URL]: NO_SESSION })
+
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Sign out' }))
+
+    expect(await screen.findByRole('heading', { name: 'Sign in to DevStash' })).toBeInTheDocument()
+    expect(apiDelete).toHaveBeenCalledWith(SESSION_URL)
+    expect(router.state.location.pathname).toBe('/sign-in')
+    expect(router.state.location.search).toBe('')
+  })
+
+  it('shows "Signing out…" and disables the item while signing out', async () => {
+    vi.mocked(apiDelete).mockReturnValue(new Promise(() => {}))
+    renderAt('/dashboard')
+    await openUserMenu()
+
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Sign out' }))
+
+    const item = await screen.findByRole('menuitem', { name: 'Signing out…' })
+    expect(item).toHaveAttribute('aria-disabled', 'true')
   })
 })

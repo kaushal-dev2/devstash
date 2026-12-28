@@ -1,10 +1,25 @@
 import { vi } from 'vitest'
 
 import { ApiError, apiGet } from '@/api/client'
-import { MOCK_DASHBOARD, MOCK_ITEM_TYPES, MOCK_SIDEBAR_COLLECTIONS } from '@/lib/mockData'
+import {
+  MOCK_DASHBOARD,
+  MOCK_ITEM_TYPES,
+  MOCK_SESSION_USER,
+  MOCK_SIDEBAR_COLLECTIONS,
+} from '@/lib/mockData'
 
 // For test files that mock '@/api/client' with vi.mock: answers apiGet by path.
+export const SESSION_URL = '/_allauth/browser/v1/auth/session'
+
+/** allauth's answer to GET session when the mock user is signed in. */
+export const SIGNED_IN_SESSION = {
+  status: 200,
+  data: { user: MOCK_SESSION_USER },
+  meta: { is_authenticated: true },
+}
+
 const RESPONSES: Record<string, unknown> = {
+  [SESSION_URL]: SIGNED_IN_SESSION,
   '/api/health/': { status: 'ok', database: 'ok' },
   '/api/dashboard/': MOCK_DASHBOARD,
   '/api/item-types/': MOCK_ITEM_TYPES,
@@ -17,7 +32,11 @@ export const SIGNED_OUT = new ApiError('Authentication credentials were not prov
   detail: 'Authentication credentials were not provided.',
 })
 
-/** Answer each path with its mock data; paths in `failures` reject with their error. */
+/** allauth's answer to GET session when nobody is signed in. */
+export const NO_SESSION = new ApiError('Request failed with status 401', { status: 401 })
+
+/** Answer each path with its mock data; paths in `failures` reject with their error.
+ * The mock user is signed in; pass `{ [SESSION_URL]: NO_SESSION }` to sign out. */
 export function mockApiGetByPath(failures: Record<string, ApiError> = {}): void {
   vi.mocked(apiGet).mockImplementation(((path: string) => {
     if (path in failures) return Promise.reject(failures[path])
@@ -26,7 +45,11 @@ export function mockApiGetByPath(failures: Record<string, ApiError> = {}): void 
   }) as typeof apiGet)
 }
 
-/** Leave every request waiting, to see loading states. */
+/** Leave every request waiting, to see loading states. The session still
+ * answers (signed in), so RequireAuth lets the page through. */
 export function mockApiGetPending(): void {
-  vi.mocked(apiGet).mockImplementation((() => new Promise(() => {})) as typeof apiGet)
+  vi.mocked(apiGet).mockImplementation(((path: string) =>
+    path === SESSION_URL
+      ? Promise.resolve(SIGNED_IN_SESSION)
+      : new Promise(() => {})) as typeof apiGet)
 }

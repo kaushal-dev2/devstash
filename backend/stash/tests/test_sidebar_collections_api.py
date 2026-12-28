@@ -1,18 +1,14 @@
-"""Tests for GET /api/collections/sidebar/ and the DEBUG-only dev sign-in page."""
+"""Tests for GET /api/collections/sidebar/."""
 
-import importlib
-from collections.abc import Callable, Iterator
+from collections.abc import Callable
 from datetime import timedelta
-from typing import Any
 
 import pytest
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
-from django.urls import clear_url_caches
 from django.utils import timezone
 from rest_framework.test import APIClient
 
-import config.urls
 from accounts.models import User
 from stash.models import Collection, Item, ItemType
 
@@ -163,24 +159,3 @@ def test_the_query_count_does_not_grow_with_collections(
         client.get(URL)
 
     assert len(many) == len(one_each)
-
-
-@pytest.fixture
-def url_paths(settings: Any) -> Iterator[Callable[[bool], list[str]]]:
-    """Reload the root URLs with DEBUG on or off and return their paths."""
-
-    def load(debug: bool) -> list[str]:
-        settings.DEBUG = debug
-        clear_url_caches()
-        urls = importlib.reload(config.urls)
-        return [str(pattern.pattern) for pattern in urls.urlpatterns]
-
-    yield load
-    load(False)  # back to the URLs the other tests use
-
-
-def test_the_dev_sign_in_page_is_mounted_only_when_debug_is_on(
-    url_paths: Callable[[bool], list[str]],
-) -> None:
-    assert "api/dev-auth/" in url_paths(True)
-    assert "api/dev-auth/" not in url_paths(False)

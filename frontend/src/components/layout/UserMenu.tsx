@@ -1,6 +1,6 @@
 // Adapted from DevStash by Brad Traversy, MIT License.
 import { LogOut, Settings, User as UserIcon } from 'lucide-react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 
 import { UserAvatar } from '@/components/shared/UserAvatar'
 import {
@@ -10,10 +10,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import type { User } from '@/types/user'
+import { useSignOut } from '@/hooks/useAuth'
+import type { SessionUser } from '@/types/auth'
 
 interface UserMenuProps {
-  user: User
+  user: SessionUser
   /** Only the avatar shows, as in the collapsed sidebar. */
   collapsed?: boolean
   /** Called when a menu entry navigates, so the mobile drawer can close. */
@@ -22,6 +23,20 @@ interface UserMenuProps {
 
 // The user button at the bottom of the sidebar and the drawer, with its menu.
 export function UserMenu({ user, collapsed = false, onNavigate }: UserMenuProps) {
+  const signOut = useSignOut()
+  const navigate = useNavigate()
+
+  function handleSignOut(event: Event) {
+    event.preventDefault() // keep the menu open while "Signing out…" shows
+    // On failure (say, no network) nothing changes: still signed in, try again.
+    signOut.mutate(undefined, {
+      onSuccess: () => {
+        onNavigate?.()
+        navigate('/sign-in', { replace: true })
+      },
+    })
+  }
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -30,20 +45,18 @@ export function UserMenu({ user, collapsed = false, onNavigate }: UserMenuProps)
             type="button"
             className="flex w-full justify-center"
             aria-label="Open user menu"
-            title={user.name}
+            title={user.email}
           >
-            <UserAvatar name={user.name} />
+            <UserAvatar name={user.email} />
           </button>
         ) : (
           <button
             type="button"
             className="flex w-full items-center gap-3 rounded-md p-1 hover:bg-accent"
           >
-            <UserAvatar name={user.name} />
-            <div className="flex-1 overflow-hidden text-left">
-              <p className="truncate text-sm font-medium">{user.name}</p>
-              <p className="truncate text-xs text-muted-foreground">{user.email}</p>
-            </div>
+            <UserAvatar name={user.email} />
+            {/* Accounts have no name yet (step 12 decision), so the email alone. */}
+            <p className="flex-1 truncate text-left text-sm font-medium">{user.email}</p>
           </button>
         )}
       </DropdownMenuTrigger>
@@ -61,10 +74,13 @@ export function UserMenu({ user, collapsed = false, onNavigate }: UserMenuProps)
           </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        {/* Display only: signing out comes with allauth in step 12. */}
-        <DropdownMenuItem variant="destructive">
+        <DropdownMenuItem
+          variant="destructive"
+          disabled={signOut.isPending}
+          onSelect={handleSignOut}
+        >
           <LogOut className="mr-2 size-4" aria-hidden="true" />
-          Sign out
+          {signOut.isPending ? 'Signing out…' : 'Sign out'}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

@@ -22,6 +22,10 @@ class UserManager(BaseUserManager):
         user.save(using=self._db)
         return user
 
+    def get_by_natural_key(self, username: str | None) -> User:
+        # Emails are stored lowercase, so the admin login accepts any case.
+        return super().get_by_natural_key((username or "").strip().lower())
+
     def create_user(
         self, email: str, password: str | None = None, **extra: Any
     ) -> User:
