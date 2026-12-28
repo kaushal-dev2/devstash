@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+In Review
 
 ## Spec
 
@@ -23,7 +23,7 @@ In Progress
 
 - [x] 1. Frame and top bar
 - [x] 2. Sidebar and drawer
-- [ ] 3. Tests and responsive check
+- [x] 3. Tests and responsive check
 
 ## Notes
 
@@ -39,7 +39,10 @@ In Progress
 - Collapsed sidebar: type links keep a hidden label and a `title`, so they still have a name; collections and the user details hide.
 - "View all collections" uses `end`, so it isn't highlighted on `/collections/:id`.
 - Fixed in the top bar during the tablet check: the search box shrinks and truncates, and `Ctrl K` shows only from 1024px (it wrapped at 768px).
+- 13 new tests (41 in total). `src/test/setup.ts` adds a `ResizeObserver` stand-in because jsdom has none and Radix menus need it. Menus open in tests with the keyboard (Enter), so `@testing-library/user-event` wasn't needed.
+- Deliberate breaks caught: drawer links not closing the drawer (1 test), "View all collections" without `end` (1 test).
+- Sidebar background is `bg-card` (one shade lighter than the page), as in DevStash's final code; the older screenshot shows it near-black.
 
 ## Last step
 
-Slice 2 committed. Slice 3 plan presented. Waiting for approval.
+All three slices committed. Next: `review`.
