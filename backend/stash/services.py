@@ -160,3 +160,18 @@ def items_for_cards(user: User) -> QuerySet[Item]:
         .prefetch_related("tags")
         .order_by("-updated_at", "-created_at")
     )
+
+
+def visible_item_types(user: User) -> QuerySet[ItemType]:
+    """The system types plus the user's own (S5), never another user's."""
+    return ItemType.objects.filter(Q(user__isnull=True) | Q(user=user))
+
+
+def items_of_type(user: User, item_type: ItemType) -> QuerySet[Item]:
+    """One type's items for the list page: pinned first, then newest. `id` comes
+    last so equal timestamps keep one order and pages never repeat an item."""
+    return (
+        items_for_cards(user)
+        .filter(item_type=item_type)
+        .order_by("-is_pinned", "-updated_at", "-created_at", "id")
+    )

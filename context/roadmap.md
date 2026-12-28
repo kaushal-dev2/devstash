@@ -2,10 +2,11 @@
 
 I own this order. Re-order it any time a feature teaches me something.
 
-- **Status:** done · in progress · next · backlog · merged (its work moved into the step named in the row)
+- **Status:** done · in progress · next · backlog · merged (its work moved into the step named in the row) · moved (to Stretch)
 - **Size:** S = 1 slice · M = 2–3 slices · L = split into phases before starting
 - **Rule:** a feature starts only when everything in "Depends on" is done, and only after its phase gate passed.
 - **Spec:** file name in `context/features/` (written just before the feature starts)
+- **Track** (from 2026-12-29): steps 30, 31, 35 and 37 (file storage and payments) run on the **gated** track, one approved slice at a time. Every other step runs on the **fast** track: one approval for the spec and its slice plans, then build, review and complete with stops only for problems, merge and push. See `.claude/skills/feature/SKILL.md`.
 
 ## MVP
 
@@ -60,33 +61,33 @@ I own this order. Re-order it any time a feature teaches me something.
 | 20 | Item create: POST endpoint, New Item dialog with type-based fields, tags created on the fly; check the item type and tags belong to the user, and decide whether tag names are lowercased (found in the step 7 review) | backlog | 19 | M | item-create-spec |
 | 21 | Item edit and delete: PATCH and DELETE, edit mode in drawer, confirm dialog | backlog | 20 | M | item-edit-delete-spec |
 | 22 | Editors: Monaco with language selector, markdown Write/Preview (ported) | backlog | 21 | M | editors-spec |
-| 23 | Collections: CRUD endpoints, `/collections` and `/collections/:id` with pagination, dialogs | backlog | 18 | M | collections-spec |
-| 24 | Assign items to collections: collection picker in create and edit; only the user's own collections (found in the step 7 review) | backlog | 21, 23 | S | item-collections-spec |
+| 23 | Collections: CRUD endpoints, `/collections` and `/collections/:id` with pagination, dialogs; collection picker in item create and edit, only the user's own collections (from step 24) | backlog | 18, 21 | M | collections-spec |
+| 24 | ~~Assign items to collections~~: moved into 23 (2026-12-29) | merged | — | — | — |
 | 25 | Favorites and pins: toggle endpoints, `/favorites` page with sorting | backlog | 21, 23 | M | favorites-pins-spec |
 | 26 | Global search: `/api/search/`, Ctrl+K command palette | backlog | 23 | M | global-search-spec |
-| 27 | Editor preferences: JSON field, settings page, Monaco applies them | backlog | 22 | S | editor-settings-spec |
+| 27 | ~~Editor preferences~~: moved to S9 (2026-12-29) | moved | — | — | — |
 | 28 | E2E tests: register → create item → edit → delete, in Playwright | backlog | 21 | M | playwright-e2e-spec |
 
 ### Phase 6 · Files, data and skeletons (gate: works in production)
 
 | # | Feature | Status | Depends on | Size | Spec |
 |---|---------|--------|------------|------|------|
-| 29 | Research: experimental file storage in Postgres. Type detection, safe download headers, expiry cleanup (on upload, management command, Vercel Cron on Hobby) → `docs/file-storage-plan.md` | backlog | 21 | S | research/file-storage-research |
-| 30 | Uploads phase 1: `StoredFile` model, multipart upload (3 MB, allow-list), owner-only download with safe headers, 1-hour expiry and purge, 200 MB total cap, upload throttle | backlog | 29 | M | uploads-phase-1-spec |
+| 29 | ~~Research: file storage~~: becomes the first slice of 30 (2026-12-29) | merged | — | — | — |
+| 30 | Uploads phase 1: research slice first (type detection, safe download headers, expiry cleanup on upload, management command or Vercel Cron on Hobby → `docs/file-storage-plan.md`, from step 29), then `StoredFile` model, multipart upload (3 MB, allow-list), owner-only download with safe headers, 1-hour expiry and purge, 200 MB total cap, upload throttle | backlog | 21 | M | uploads-phase-1-spec |
 | 31 | Uploads phase 2: image gallery view, file list view, preview in drawer, "Experimental" notice and "Deletes in X min" badges | backlog | 30 | M | uploads-phase-2-spec |
-| 32 | Export and import: JSON export, import preview, import in one transaction with duplicate detection | backlog | 21, 23 | M | import-export-spec |
-| 33 | AI skeleton: `ai` app, `AIProvider` interface, 4 endpoints returning "coming soon", `features.ai` flag, 4 buttons with "Coming soon" badge | backlog | 15, 22 | M | ai-skeleton-spec |
+| 32 | ~~Export and import~~: moved to S10 (2026-12-29) | moved | — | — | — |
+| 33 | ~~AI skeleton~~: moved to S11 (2026-12-29) | moved | — | — | — |
 | 34 | Plans and limits: `/api/me/` (usage, plan, feature flags; from step 15), `pro_until`, free-tier limits (50 items, 3 collections), Pro-only files, images and AI, INR plans endpoint, `/upgrade` page with ₹1,000/year | backlog | 13, 31 | M | plans-limits-spec |
 | 35 | Payments phase 1: `billing` app, `Payment` model, provider interface, mock provider with simulated checkout, orders + verify endpoints | backlog | 34 | M | payments-phase-1-spec |
-| 36 | Research: Razorpay test mode. Test keys, Orders API, Checkout, signature verification, webhooks, test cards and UPI → `docs/razorpay-plan.md` | backlog | 35 | S | research/razorpay-research |
-| 37 | Payments phase 2: Razorpay test-mode provider, Checkout in the browser, server signature check, webhook, refuse `rzp_live_` keys | backlog | 36 | M | payments-phase-2-spec |
+| 36 | ~~Research: Razorpay test mode~~: becomes the first slice of 37 (2026-12-29) | merged | — | — | — |
+| 37 | Payments phase 2: research slice first (test keys, Orders API, Checkout, signature verification, webhooks, test cards and UPI → `docs/razorpay-plan.md`, from step 36), then Razorpay test-mode provider, Checkout in the browser, server signature check, webhook, refuse `rzp_live_` keys | backlog | 35 | M | payments-phase-2-spec |
 
 ### Phase 7 · Launch (gate: production verified)
 
 | # | Feature | Status | Depends on | Size | Spec |
 |---|---------|--------|------------|------|------|
 | 38 | Homepage: port the DevStash homepage sections, INR pricing | backlog | 11, 34 | M | homepage-spec |
-| 39 | Security and code audit: `/security-review`, `code-scanner`, ownership test sweep, payment safety rules, `check --deploy`; auth audit from step 17 (cookie and CSRF settings on Vercel, session security, `auth-auditor` review); rate limits from step 16 (check allauth's limits, which use the per-instance cache on Vercel, and add DRF throttle settings) | backlog | 14, 28, 31, 32, 33, 37 | M | — |
+| 39 | Security and code audit: `/security-review`, `code-scanner`, ownership test sweep, payment safety rules, `check --deploy`; auth audit from step 17 (cookie and CSRF settings on Vercel, session security, `auth-auditor` review); rate limits from step 16 (check allauth's limits, which use the per-instance cache on Vercel, and add DRF throttle settings) | backlog | 14, 28, 31, 37 | M | — |
 | 40 | README and API docs: architecture diagram, local setup, Swagger at `/api/docs/`, credits | backlog | 39 | S | readme-spec |
 | 41 | Production launch: custom domain (optional), final live test of every flow (payments stay mock or test, emails stay in the logs) | backlog | 38, 40 | S | launch-spec |
 
@@ -95,13 +96,16 @@ I own this order. Re-order it any time a feature teaches me something.
 | # | Feature | Status | Depends on | Size | Spec |
 |---|---------|--------|------------|------|------|
 | S1 | Research: AI provider choice and cost limits → `docs/ai-plan.md` | backlog | 41 | S | research/ai-research |
-| S2 | Connect a real AI provider to the skeleton, starting with Suggest tags | backlog | S1 | M | ai-provider-spec |
+| S2 | Connect a real AI provider to the skeleton, starting with Suggest tags | backlog | S1, S11 | M | ai-provider-spec |
 | S3 | Razorpay live mode: KYC, business decision, hosting plan that allows commercial use | backlog | 41 | L | — |
 | S4 | Auto-renewing subscriptions | backlog | S3 | M | subscriptions-spec |
 | S5 | Custom item types | backlog | 41 | M | custom-types-spec |
 | S6 | Permanent file storage: object storage (for example Cloudflare R2) behind the `FileStorage` interface, presigned URLs, no 1-hour expiry | backlog | 41 | M | permanent-storage-spec |
 | S7 | Real email delivery: free SMTP provider (Brevo, or Resend with a domain), verification required in production | backlog | 41 | S | email-delivery-spec |
 | S8 | Account settings: change password, delete account, "verify your email" banner in optional mode (from step 15) | backlog | 41 | M | account-settings-spec |
+| S9 | Editor preferences: JSON field, settings page, Monaco applies them (was step 27) | backlog | 41 | S | editor-settings-spec |
+| S10 | Export and import: JSON export, import preview, import in one transaction with duplicate detection (was step 32) | backlog | 41 | M | import-export-spec |
+| S11 | AI skeleton: `ai` app, `AIProvider` interface, 4 endpoints returning "coming soon", `features.ai` flag in `/api/me/` (from 34), 4 buttons with "Coming soon" badge (was step 33); S2 builds on it | backlog | 41 | M | ai-skeleton-spec |
 
 ## Ideas (unordered, not committed)
 
