@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { AuthCard } from '@/components/auth/AuthCard'
 import { AuthPageGate } from '@/components/auth/AuthPageGate'
 import { EmailNotice } from '@/components/auth/EmailNotice'
+import { GitHubButton } from '@/components/auth/GitHubButton'
 import { SignInForm } from '@/components/auth/SignInForm'
 import { useAuthLink } from '@/hooks/useAuthLink'
 
@@ -24,6 +25,7 @@ export function SignInPage() {
       >
         <div className="space-y-6">
           <SignInForm />
+          <GitHubButton />
           <EmailNotice />
         </div>
       </AuthCard>

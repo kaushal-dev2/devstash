@@ -2,7 +2,8 @@ import { Mail } from 'lucide-react'
 import { Link } from 'react-router'
 
 interface CheckEmailProps {
-  email: string
+  /** Left out when the address isn't known here (back from GitHub). */
+  email?: string
   /** On /sign-in itself a link to /sign-in would change nothing: reset instead. */
   onBack?: () => void
 }
@@ -19,8 +20,8 @@ export function CheckEmail({ email, onBack }: CheckEmailProps) {
         <h2 className="text-lg font-semibold">Check your email</h2>
         <p className="text-sm text-muted-foreground">
           Open the link we sent to{' '}
-          <span className="font-medium text-foreground">{email}</span> to finish signing in. A
-          new link goes out at most every few minutes.
+          {email ? <span className="font-medium text-foreground">{email}</span> : 'your email'}{' '}
+          to finish signing in. A new link goes out at most every few minutes.
         </p>
       </div>
       {onBack ? (

@@ -22,7 +22,7 @@ In Progress
 ## Slices
 
 - [x] 1. Backend: apps and migration, keys, URLs, catch-all and proxy, settings, pytest; confirm the `config` shape
-- [ ] 2. React: config hook, GitHub button, `/auth/callback`, notice sentence, tests
+- [x] 2. React: config hook, GitHub button, `/auth/callback`, notice sentence, tests
 - [ ] 3. The real check through Vite (your local OAuth app and `.env` keys)
 
 ## Notes
@@ -38,4 +38,4 @@ In Progress
 
 ## Last step
 
-Slice 1 committed. Slice 2 plan presented, waiting for approval.
+Slices 1 (5d98924) and 2 committed. Slice 3 plan presented, waiting for approval.

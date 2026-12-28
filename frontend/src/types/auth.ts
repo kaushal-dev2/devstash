@@ -55,3 +55,23 @@ export interface ResetKeyInfo {
   status: number
   data: { user: SessionUser }
 }
+
+/** A sign-in provider allauth offers, from GET config. */
+export interface AuthProvider {
+  id: string
+  name: string
+  flows: string[]
+}
+
+/** GET config: only the part the GitHub button reads. */
+export interface AuthConfig {
+  status: number
+  data: { socialaccount?: { providers: AuthProvider[] } }
+}
+
+/** Where a trip to GitHub ended, read from the session on /auth/callback. */
+export type GitHubReturn =
+  | { kind: 'signed_in'; user: SessionUser }
+  | { kind: 'verify_email' }
+  | { kind: 'provider_signup' }
+  | { kind: 'signed_out' }

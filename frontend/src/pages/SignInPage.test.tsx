@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { apiGet, apiPost } from '@/api/client'
 import { RegisterPage } from '@/pages/RegisterPage'
 import { SignInPage } from '@/pages/SignInPage'
-import { NO_SESSION } from '@/test/apiMocks'
+import { CONFIG_URL, GITHUB_CONFIG, NO_SESSION } from '@/test/apiMocks'
 import { renderWithQueryClient } from '@/test/utils'
 import type { AuthResponse } from '@/types/auth'
 
@@ -112,5 +112,17 @@ describe('SignInPage', () => {
       'href',
       '/register?next=%2Fitems%2Fsnippets',
     )
+  })
+})
+
+describe('GitHub on the auth pages', () => {
+  it.each(['/sign-in', '/register'])('offers GitHub on %s when the server has it', async (path) => {
+    vi.mocked(apiGet).mockImplementation(((url: string) =>
+      url === CONFIG_URL ? Promise.resolve(GITHUB_CONFIG) : Promise.reject(NO_SESSION)) as typeof apiGet)
+
+    renderAt(path)
+
+    expect(await screen.findByRole('button', { name: 'GitHub' })).toBeInTheDocument()
+    expect(screen.getByText(/Use Sign in with GitHub\./)).toBeInTheDocument()
   })
 })

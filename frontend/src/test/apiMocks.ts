@@ -18,8 +18,24 @@ export const SIGNED_IN_SESSION = {
   meta: { is_authenticated: true },
 }
 
+export const CONFIG_URL = '/_allauth/browser/v1/config'
+
+/** allauth's GET config without GitHub keys on the server. */
+export const NO_PROVIDERS_CONFIG = { status: 200, data: { socialaccount: { providers: [] } } }
+
+/** allauth's GET config with GitHub's keys set. */
+export const GITHUB_CONFIG = {
+  status: 200,
+  data: {
+    socialaccount: {
+      providers: [{ id: 'github', name: 'GitHub', flows: ['provider_redirect'] }],
+    },
+  },
+}
+
 const RESPONSES: Record<string, unknown> = {
   [SESSION_URL]: SIGNED_IN_SESSION,
+  [CONFIG_URL]: NO_PROVIDERS_CONFIG,
   '/api/health/': { status: 'ok', database: 'ok' },
   '/api/dashboard/': MOCK_DASHBOARD,
   '/api/item-types/': MOCK_ITEM_TYPES,
@@ -41,6 +57,16 @@ export const EMAIL_VERIFICATION_PENDING = new ApiError('Request failed with stat
   data: {
     status: 401,
     data: { flows: [{ id: 'login' }, { id: 'signup' }, { id: 'verify_email', is_pending: true }] },
+    meta: { is_authenticated: false },
+  },
+})
+
+/** allauth's 401 when GitHub gave no usable verified email. */
+export const PROVIDER_SIGNUP_PENDING = new ApiError('Request failed with status 401', {
+  status: 401,
+  data: {
+    status: 401,
+    data: { flows: [{ id: 'login' }, { id: 'provider_signup', is_pending: true }] },
     meta: { is_authenticated: false },
   },
 })

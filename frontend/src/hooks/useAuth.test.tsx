@@ -7,6 +7,8 @@ import { ApiError, apiDelete, apiGet, apiPost } from '@/api/client'
 import { queryKeys } from '@/api/queryKeys'
 import {
   useEmailVerificationKey,
+  useGitHubAvailable,
+  useGitHubReturn,
   usePasswordResetKey,
   useRequestPasswordReset,
   useResetPassword,
@@ -16,7 +18,15 @@ import {
   useSignUp,
   useVerifyEmail,
 } from '@/hooks/useAuth'
-import { EMAIL_VERIFICATION_PENDING, NO_SESSION, SESSION_URL } from '@/test/apiMocks'
+import {
+  CONFIG_URL,
+  EMAIL_VERIFICATION_PENDING,
+  GITHUB_CONFIG,
+  NO_PROVIDERS_CONFIG,
+  NO_SESSION,
+  PROVIDER_SIGNUP_PENDING,
+  SESSION_URL,
+} from '@/test/apiMocks'
 import { createTestQueryClient } from '@/test/utils'
 import type { AuthResponse } from '@/types/auth'
 
@@ -215,6 +225,52 @@ describe('password reset', () => {
     )
 
     await waitFor(() => expect(result.current.isError).toBe(true))
+  })
+})
+
+describe('GitHub', () => {
+  it('useGitHubAvailable is true when allauth lists GitHub', async () => {
+    vi.mocked(apiGet).mockResolvedValue(GITHUB_CONFIG)
+
+    const { result } = renderHook(() => useGitHubAvailable(), setup())
+
+    await waitFor(() => expect(result.current).toBe(true))
+    expect(apiGet).toHaveBeenCalledWith(CONFIG_URL)
+  })
+
+  it('useGitHubAvailable is false without providers, or if config fails', async () => {
+    vi.mocked(apiGet).mockResolvedValueOnce(NO_PROVIDERS_CONFIG)
+    const listed = renderHook(() => useGitHubAvailable(), setup())
+    vi.mocked(apiGet).mockRejectedValueOnce(new ApiError('x', { status: 500 }))
+    const failed = renderHook(() => useGitHubAvailable(), setup())
+
+    await waitFor(() => expect(apiGet).toHaveBeenCalledTimes(2))
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)))
+    expect(listed.result.current).toBe(false)
+    expect(failed.result.current).toBe(false)
+  })
+
+  it('useGitHubReturn stores a signed-in user as the session', async () => {
+    vi.mocked(apiGet).mockResolvedValue(SIGNED_IN)
+    const { client, wrapper } = setup()
+
+    const { result } = renderHook(() => useGitHubReturn(), { wrapper })
+
+    await waitFor(() => expect(result.current.data).toEqual({ kind: 'signed_in', user: USER }))
+    expect(apiGet).toHaveBeenCalledWith(SESSION_URL)
+    expect(client.getQueryData(queryKeys.auth.session)).toEqual(USER)
+  })
+
+  it.each([
+    ['verify_email', EMAIL_VERIFICATION_PENDING],
+    ['provider_signup', PROVIDER_SIGNUP_PENDING],
+    ['signed_out', NO_SESSION],
+  ] as const)('useGitHubReturn reads a 401 as %s', async (kind, error) => {
+    vi.mocked(apiGet).mockRejectedValue(error)
+
+    const { result } = renderHook(() => useGitHubReturn(), setup())
+
+    await waitFor(() => expect(result.current.data).toEqual({ kind }))
   })
 })
 
