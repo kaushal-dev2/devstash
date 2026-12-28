@@ -1,3 +1,6 @@
+import { CollectionsSection } from '@/components/dashboard/CollectionsSection'
+import { PinnedItems } from '@/components/dashboard/PinnedItems'
+import { RecentItems } from '@/components/dashboard/RecentItems'
 import { StatsCards } from '@/components/dashboard/StatsCards'
 import { MOCK_DASHBOARD } from '@/lib/mockData'
 
@@ -13,6 +16,9 @@ export function DashboardPage() {
       </div>
 
       <StatsCards stats={dashboard.stats} />
+      <CollectionsSection collections={dashboard.collections} />
+      <PinnedItems items={dashboard.pinned_items} />
+      <RecentItems items={dashboard.recent_items} />
     </div>
   )
 }

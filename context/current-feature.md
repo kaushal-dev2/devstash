@@ -21,7 +21,7 @@ In Progress
 ## Slices
 
 - [x] 1. Data, dates and stats
-- [ ] 2. Collections and items
+- [x] 2. Collections and items
 - [ ] 3. Tests and responsive check
 
 ## Notes
@@ -35,7 +35,10 @@ In Progress
 - Mock collections are defined once in `mockData.ts` and shared by the sidebar and the dashboard; mock stats are counted from the rest of the mock data.
 - Stats colours are fixed, so they are Tailwind classes (`bg-[#3b82f6]/12 text-[#3b82f6]`), not inline styles.
 - Vega's `CardContent` is a column by default; cards add `flex-row` where DevStash's are rows.
+- Collection cards are real links with a short `aria-label` (name, plus "(favorite)"). Item cards' pin and star have hidden text.
+- `ItemCard` renders its type icon with `createElement`: the `react-hooks/static-components` lint rule rejects a looked-up component used as `<Icon />` outside a map.
+- Copy is checked in the browser with the clipboard stubbed in the page, so the real clipboard is untouched.
 
 ## Last step
 
-Slice 1 committed. Slice 2 plan presented. Waiting for approval.
+Slice 2 committed. Slice 3 plan presented. Waiting for approval.
