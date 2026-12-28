@@ -1,8 +1,10 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { ApiError, apiPost } from '@/api/client'
 import { SignInForm } from '@/components/auth/SignInForm'
+import { EMAIL_VERIFICATION_PENDING } from '@/test/apiMocks'
 import { renderWithQueryClient } from '@/test/utils'
 
 vi.mock('@/api/client', async (importOriginal) => ({
@@ -64,5 +66,26 @@ describe('SignInForm', () => {
     fillAndSubmit()
 
     expect(await screen.findByRole('alert')).toHaveTextContent("Can't reach the server")
+  })
+
+  it('shows "Check your email" instead of the form when allauth waits for the link', async () => {
+    vi.mocked(apiPost).mockRejectedValue(EMAIL_VERIFICATION_PENDING)
+    renderWithQueryClient(<MemoryRouter><SignInForm /></MemoryRouter>)
+
+    fillAndSubmit()
+
+    expect(await screen.findByRole('heading', { name: 'Check your email' })).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('ana@example.com')
+    expect(screen.queryByRole('button', { name: 'Sign in' })).not.toBeInTheDocument()
+  })
+
+  it('"Back to sign in" brings the form back', async () => {
+    vi.mocked(apiPost).mockRejectedValue(EMAIL_VERIFICATION_PENDING)
+    renderWithQueryClient(<MemoryRouter><SignInForm /></MemoryRouter>)
+    fillAndSubmit()
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Back to sign in' }))
+
+    expect(await screen.findByRole('button', { name: 'Sign in' })).toBeInTheDocument()
   })
 })

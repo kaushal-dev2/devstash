@@ -20,7 +20,7 @@ In Progress
 ## Slices
 
 - [x] 1. Backend
-- [ ] 2. Verification in React
+- [x] 2. Verification in React
 - [ ] 3. Password reset in React, then a check
 
 ## Notes
@@ -31,4 +31,4 @@ In Progress
 
 ## Last step
 
-Slice 1 committed. Slice 2 plan presented, waiting for approval.
+Slices 1 (d566b8e) and 2 committed. Slice 3 plan presented, waiting for approval.

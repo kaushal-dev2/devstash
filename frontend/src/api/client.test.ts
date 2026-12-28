@@ -49,6 +49,17 @@ describe('requests', () => {
     expect(init.headers).not.toHaveProperty('X-CSRFToken')
   })
 
+  it('GET can send extra headers, such as an allauth key', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(200, {}))
+
+    await apiGet('/_allauth/browser/v1/auth/email/verify', { 'X-Email-Verification-Key': 'k:1' })
+
+    expect(lastRequestInit().headers).toMatchObject({
+      'X-Email-Verification-Key': 'k:1',
+      Accept: 'application/json',
+    })
+  })
+
   it('POST sends the CSRF token from the cookie and a JSON body', async () => {
     document.cookie = 'csrftoken=token-123; path=/'
     fetchMock.mockResolvedValue(jsonResponse(201, { id: 1 }))

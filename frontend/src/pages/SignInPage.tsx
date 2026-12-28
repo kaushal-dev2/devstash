@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 
 import { AuthCard } from '@/components/auth/AuthCard'
 import { AuthPageGate } from '@/components/auth/AuthPageGate'
+import { EmailNotice } from '@/components/auth/EmailNotice'
 import { SignInForm } from '@/components/auth/SignInForm'
 import { useAuthLink } from '@/hooks/useAuthLink'
 
@@ -21,7 +22,10 @@ export function SignInPage() {
           </>
         }
       >
-        <SignInForm />
+        <div className="space-y-6">
+          <SignInForm />
+          <EmailNotice />
+        </div>
       </AuthCard>
     </AuthPageGate>
   )

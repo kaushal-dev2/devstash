@@ -2,6 +2,7 @@
 import { Loader2 } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
 
+import { CheckEmail } from '@/components/auth/CheckEmail'
 import { FormAlert, TextField } from '@/components/auth/FormFields'
 import { Button } from '@/components/ui/button'
 import { useSignUp } from '@/hooks/useAuth'
@@ -25,6 +26,9 @@ export function RegisterForm() {
     setErrors(NO_FORM_ERRORS)
     signUp.mutate({ email, password }, { onError: (error) => setErrors(toFormErrors(error)) })
   }
+
+  // With verification required, the account waits for its email link.
+  if (signUp.data?.kind === 'verify_email') return <CheckEmail email={email} />
 
   const sending = signUp.isPending
   return (

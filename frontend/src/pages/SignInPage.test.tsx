@@ -95,6 +95,14 @@ describe('SignInPage', () => {
     expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeInTheDocument()
   })
 
+  it.each(['/sign-in', '/register'])('%s says emails are not delivered', async (path) => {
+    vi.mocked(apiGet).mockRejectedValue(NO_SESSION)
+
+    renderAt(path)
+
+    expect(await screen.findByText(/Emails aren't delivered in this demo/)).toBeInTheDocument()
+  })
+
   it('keeps ?next= on the link to the register page', async () => {
     vi.mocked(apiGet).mockRejectedValue(NO_SESSION)
 

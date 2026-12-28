@@ -63,6 +63,7 @@ describe('routes', () => {
   it.each([
     ['/sign-in', 'Sign in to DevStash'],
     ['/register', 'Create an account'],
+    ['/verify-email/some-key', 'Confirm your email'],
   ])('shows the %s page when signed out', async (path, heading) => {
     mockApiGetByPath({ [SESSION_URL]: NO_SESSION })
 

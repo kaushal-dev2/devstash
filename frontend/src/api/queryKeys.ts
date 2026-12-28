@@ -3,6 +3,7 @@ export const queryKeys = {
   health: ['health'] as const,
   auth: {
     session: ['auth', 'session'] as const,
+    verifyEmail: (key: string) => ['auth', 'verify-email', key] as const,
   },
   dashboard: ['dashboard'] as const,
   itemTypes: ['item-types'] as const,

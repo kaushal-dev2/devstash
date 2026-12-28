@@ -2,12 +2,14 @@
 import { Loader2 } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
 
+import { CheckEmail } from '@/components/auth/CheckEmail'
 import { FormAlert, TextField } from '@/components/auth/FormFields'
 import { Button } from '@/components/ui/button'
 import { useSignIn } from '@/hooks/useAuth'
 import { NO_FORM_ERRORS, toFormErrors, type FormErrors } from '@/lib/formErrors'
 
-// On success the session query holds the user, and AuthPageGate redirects.
+// Signed in: the session query holds the user, and AuthPageGate redirects.
+// Email not confirmed yet: allauth sent a new link, so say where it went.
 export function SignInForm() {
   const signIn = useSignIn()
   const [email, setEmail] = useState('')
@@ -18,6 +20,10 @@ export function SignInForm() {
     event.preventDefault()
     setErrors(NO_FORM_ERRORS)
     signIn.mutate({ email, password }, { onError: (error) => setErrors(toFormErrors(error)) })
+  }
+
+  if (signIn.data?.kind === 'verify_email') {
+    return <CheckEmail email={email} onBack={() => signIn.reset()} />
   }
 
   const sending = signIn.isPending
