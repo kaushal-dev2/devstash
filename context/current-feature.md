@@ -22,7 +22,7 @@ In Progress
 
 - [x] 1. Vite, Tailwind and shadcn
 - [x] 2. Router, data and API client
-- [ ] 3. Tests
+- [x] 3. Tests
 
 ## Notes
 
@@ -38,7 +38,11 @@ In Progress
 - The first health call can take a few seconds while Neon wakes up.
 - "Database unreachable" can't be shown in the browser, because `runserver` won't start with a bad `DATABASE_URL`. Slice 3 covers it with a unit test.
 - Cookies on `localhost` are shared between ports, so a Django admin session from :8000 also signs you in at :5173.
+- Vitest config lives in `vite.config.ts` (`/// <reference types="vitest/config" />` adds the `test` option). Globals are off, so `src/test/setup.ts` registers Testing Library's cleanup itself.
+- 27 tests in 5 files. `client.test.ts` is the only file that fakes `fetch`; the others mock `@/api/client`.
+- `router.tsx` also exports `routes`, so tests run the real routes in a memory router.
+- Checked that the tests catch real bugs: dropping the CSRF header on POST failed 1 test; removing the database-unreachable branch failed 2.
 
 ## Last step
 
-Slice 2 committed. Slice 3 plan presented. Waiting for approval.
+All three slices committed. Next: `review`.
