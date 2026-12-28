@@ -1,5 +1,6 @@
 """Serializers for the stash API. Output field names match `frontend/src/types/`."""
 
+from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
 from stash import services
@@ -122,3 +123,76 @@ class ItemDetailSerializer(ItemSummarySerializer):
             "collections",
             "created_at",
         ]
+
+
+MAX_TAGS_PER_ITEM = 20
+MAX_TAG_LENGTH = 50  # Tag.name's max_length
+# Uploads arrive in step 30; until then these types can't be created.
+UPLOAD_TYPES = frozenset({"file", "image"})
+CODE_TYPES = frozenset({"snippet", "command"})
+
+
+class ItemWriteSerializer(serializers.Serializer):
+    """A new item: `POST /api/items/`. Needs `user` in context.
+    TypeScript: `ItemCreateInput`."""
+
+    type = serializers.CharField(help_text="A type's name, e.g. snippet.")
+    title = serializers.CharField(max_length=200)
+    description = serializers.CharField(required=False, allow_blank=True, default="")
+    content = serializers.CharField(
+        required=False, allow_blank=True, default="", trim_whitespace=False
+    )
+    url = serializers.CharField(
+        required=False, allow_blank=True, default="", max_length=2048
+    )
+    language = serializers.CharField(
+        required=False, allow_blank=True, default="", max_length=30
+    )
+    tags = serializers.ListField(
+        # The length is checked in validate_tags: a child max_length would report
+        # {"tags": {"0": [...]}}, which the browser's error parser doesn't read.
+        child=serializers.CharField(allow_blank=True),
+        required=False,
+        default=list,
+        max_length=MAX_TAGS_PER_ITEM,
+    )
+
+    def validate_type(self, value: str) -> ItemType:
+        item_type = (
+            services.visible_item_types(self.context["user"]).filter(name=value).first()
+        )
+        if item_type is None:
+            raise serializers.ValidationError("Unknown item type.")
+        if item_type.name in UPLOAD_TYPES:
+            raise serializers.ValidationError("Files and images can't be added yet.")
+        return item_type
+
+    def validate_tags(self, value: list[str]) -> list[str]:
+        """Trimmed, lowercased, empty names dropped, each name once, in order."""
+        names = [name.strip().lower() for name in value]
+        if any(len(name) > MAX_TAG_LENGTH for name in names):
+            raise serializers.ValidationError(
+                f"Each tag can be at most {MAX_TAG_LENGTH} characters."
+            )
+        return list(dict.fromkeys(name for name in names if name))
+
+    def validate(self, attrs: dict) -> dict:
+        """Keep only the fields the type uses, so a note never keeps a stray URL."""
+        type_name = attrs["type"].name
+        if type_name == "link":
+            if not attrs["url"]:
+                raise serializers.ValidationError({"url": ["Enter a URL."]})
+            # The model's own validators: http or https only, a real address.
+            for validator in Item._meta.get_field("url").validators:
+                try:
+                    validator(attrs["url"])
+                except DjangoValidationError as error:
+                    raise serializers.ValidationError(
+                        {"url": error.messages}
+                    ) from error
+            attrs["content"] = ""
+        else:
+            attrs["url"] = ""
+        if type_name not in CODE_TYPES:
+            attrs["language"] = ""
+        return attrs

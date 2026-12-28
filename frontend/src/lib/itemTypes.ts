@@ -28,12 +28,34 @@ export function getItemTypeIcon(iconName: string): LucideIcon {
   return ITEM_TYPE_ICONS[iconName] ?? Code
 }
 
+/** "snippet" → "Snippet", as buttons and the New Item dialog name one. */
+export function typeLabel(name: string): string {
+  return `${name.charAt(0).toUpperCase()}${name.slice(1)}`
+}
+
 /** "snippet" → "Snippets", as the sidebar and the list page title it. */
 export function typePluralLabel(name: string): string {
-  return `${name.charAt(0).toUpperCase()}${name.slice(1)}s`
+  return `${typeLabel(name)}s`
 }
 
 /** The type an /items/:type word names: its name plus "s" ("snippets"). */
 export function typeFromRoute(word: string, types: ItemType[]): ItemType | undefined {
   return types.find((type) => `${type.name}s` === word)
+}
+
+/** The types the New Item dialog offers. Files and images wait for uploads (31). */
+export const CREATABLE_TYPES = ['snippet', 'prompt', 'command', 'note', 'link'] as const
+
+/** Which fields a type's form shows. */
+export function typeFields(name: string): { content: boolean; language: boolean; url: boolean } {
+  return {
+    content: name !== 'link',
+    language: name === 'snippet' || name === 'command',
+    url: name === 'link',
+  }
+}
+
+/** "snippets" → "snippet" when that type can be created here; otherwise undefined. */
+export function creatableTypeFromRoute(word: string | undefined): string | undefined {
+  return CREATABLE_TYPES.find((name) => `${name}s` === word)
 }

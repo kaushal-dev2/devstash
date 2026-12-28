@@ -1,15 +1,18 @@
+import { QueryClientProvider } from '@tanstack/react-query'
 import { renderHook, waitFor } from '@testing-library/react'
+import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { apiGet } from '@/api/client'
-import { itemsUrl, useItem, useItems } from '@/hooks/useItems'
+import { apiGet, apiPost } from '@/api/client'
+import { itemsUrl, useCreateItem, useItem, useItems } from '@/hooks/useItems'
 import { MOCK_DASHBOARD } from '@/lib/mockData'
-import { createQueryWrapper } from '@/test/utils'
+import { createQueryWrapper, createTestQueryClient } from '@/test/utils'
 import type { PaginatedItems } from '@/types/item'
 
 vi.mock('@/api/client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/api/client')>()),
   apiGet: vi.fn(),
+  apiPost: vi.fn(),
 }))
 
 const apiGetMock = vi.mocked(apiGet)
@@ -92,6 +95,38 @@ describe('useItem', () => {
     renderHook(() => useItem(null), { wrapper: createQueryWrapper() })
 
     expect(apiGetMock).not.toHaveBeenCalled()
+  })
+})
+
+describe('useCreateItem', () => {
+  it('posts the item, then refreshes item lists, the dashboard and type counts', async () => {
+    vi.mocked(apiPost).mockResolvedValue({ id: 'new' })
+    const client = createTestQueryClient()
+    const invalidate = vi.spyOn(client, 'invalidateQueries')
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    )
+    const { result } = renderHook(() => useCreateItem(), { wrapper })
+    const input = {
+      type: 'note',
+      title: 'Standup',
+      description: '',
+      content: 'Line one',
+      url: '',
+      language: '',
+      tags: ['work'],
+    }
+
+    result.current.mutate(input)
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    expect(apiPost).toHaveBeenCalledWith('/api/items/', input)
+    expect(invalidate.mock.calls.map(([filters]) => filters?.queryKey)).toEqual([
+      ['items'],
+      ['dashboard'],
+      ['item-types'],
+    ])
+    vi.mocked(apiPost).mockReset()
   })
 })
 

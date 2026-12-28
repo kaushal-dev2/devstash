@@ -1,5 +1,6 @@
 // Adapted from DevStash by Brad Traversy, MIT License.
 import { FilePlus, FolderPlus, Plus } from 'lucide-react'
+import { useMatch } from 'react-router'
 
 import { Button } from '@/components/ui/button'
 import {
@@ -8,10 +9,18 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { useNewItemDialog } from '@/hooks/useNewItemDialog'
+import { creatableTypeFromRoute } from '@/lib/itemTypes'
 
-// Display only: the New Item and New Collection dialogs arrive in steps 20 and 23.
+// New Item opens the dialog on the current items page's type (else Snippet).
+// New Collection stays display only until step 23.
 // One "+" menu below 768px, and two buttons from 768px.
 export function CreateActions() {
+  const { openNewItem } = useNewItemDialog()
+  // The top bar sits outside the page's route, so useParams can't see :type here.
+  const itemsPage = useMatch('/items/:type')
+  const newItem = () => openNewItem(creatableTypeFromRoute(itemsPage?.params.type))
+
   return (
     <>
       <DropdownMenu>
@@ -21,7 +30,7 @@ export function CreateActions() {
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem>
+          <DropdownMenuItem onSelect={newItem}>
             <FilePlus className="mr-2 size-4" aria-hidden="true" />
             New Item
           </DropdownMenuItem>
@@ -35,7 +44,7 @@ export function CreateActions() {
       <Button variant="outline" size="sm" className="hidden md:inline-flex">
         New Collection
       </Button>
-      <Button size="sm" className="hidden md:inline-flex">
+      <Button size="sm" className="hidden md:inline-flex" onClick={newItem}>
         New Item
       </Button>
     </>

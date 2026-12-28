@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { MOCK_ITEM_TYPES } from '@/lib/mockData'
-import { typeFromRoute, typePluralLabel } from '@/lib/itemTypes'
+import { creatableTypeFromRoute, typeFields, typeFromRoute, typePluralLabel } from '@/lib/itemTypes'
 
 describe('typeFromRoute', () => {
   it('finds the type whose name plus "s" is the word', () => {
@@ -20,5 +20,31 @@ describe('typeFromRoute', () => {
 describe('typePluralLabel', () => {
   it('capitalises and adds "s"', () => {
     expect(typePluralLabel('prompt')).toBe('Prompts')
+  })
+})
+
+describe('typeFields', () => {
+  it('gives a snippet content and a language', () => {
+    expect(typeFields('snippet')).toEqual({ content: true, language: true, url: false })
+  })
+
+  it('gives a note content only', () => {
+    expect(typeFields('note')).toEqual({ content: true, language: false, url: false })
+  })
+
+  it('gives a link a URL only', () => {
+    expect(typeFields('link')).toEqual({ content: false, language: false, url: true })
+  })
+})
+
+describe('creatableTypeFromRoute', () => {
+  it('finds a creatable type from its plural', () => {
+    expect(creatableTypeFromRoute('links')).toBe('link')
+  })
+
+  it('finds nothing for files, unknown words or no word', () => {
+    expect(creatableTypeFromRoute('files')).toBeUndefined()
+    expect(creatableTypeFromRoute('widgets')).toBeUndefined()
+    expect(creatableTypeFromRoute(undefined)).toBeUndefined()
   })
 })

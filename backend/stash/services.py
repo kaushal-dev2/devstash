@@ -6,10 +6,11 @@ from collections.abc import Iterable
 from typing import TypedDict
 from uuid import UUID
 
+from django.db import transaction
 from django.db.models import Count, Q, QuerySet
 
 from accounts.models import User
-from stash.models import Collection, Item, ItemCollection, ItemType
+from stash.models import Collection, Item, ItemCollection, ItemType, Tag
 
 SIDEBAR_FAVORITES_LIMIT = 5
 SIDEBAR_RECENTS_LIMIT = 3
@@ -184,3 +185,29 @@ def items_for_detail(user: User) -> QuerySet[Item]:
         .select_related("item_type")
         .prefetch_related("tags", "collections")
     )
+
+
+def create_item(user: User, data: dict) -> Item:
+    """Create an item and its tags in one transaction. `data` is a validated
+    `ItemWriteSerializer`: `type` is an ItemType, `tags` are clean names. Tags are
+    always looked up or made under `user`, so another user's tag can't be used."""
+    item_type: ItemType = data["type"]
+    content_type = (
+        Item.ContentType.URL if item_type.name == "link" else Item.ContentType.TEXT
+    )
+    with transaction.atomic():
+        item = Item.objects.create(
+            user=user,
+            item_type=item_type,
+            content_type=content_type,
+            title=data["title"],
+            description=data["description"],
+            content=data["content"],
+            url=data["url"],
+            language=data["language"],
+        )
+        tags = [
+            Tag.objects.get_or_create(user=user, name=name)[0] for name in data["tags"]
+        ]
+        item.tags.set(tags)
+    return items_for_detail(user).get(pk=item.pk)

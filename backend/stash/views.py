@@ -2,7 +2,7 @@
 
 from django.db.models import QuerySet
 from drf_spectacular.utils import OpenApiParameter, extend_schema
-from rest_framework import mixins, serializers, viewsets
+from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -16,6 +16,7 @@ from stash.serializers import (
     ItemListQuerySerializer,
     ItemSummarySerializer,
     ItemTypeWithCountSerializer,
+    ItemWriteSerializer,
     SidebarCollectionsSerializer,
 )
 
@@ -59,14 +60,16 @@ class DashboardView(APIView):
 class ItemViewSet(
     mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet
 ):
-    """The signed-in user's items: list by type and detail. Steps 20–21 add the
-    rest. Another user's item is never in the queryset, so it gives 404."""
+    """The signed-in user's items: list by type, detail and create. Step 21 adds
+    edit and delete. Another user's item is never in the queryset, so it gives 404."""
 
     pagination_class = ItemPagination
 
     def get_serializer_class(self) -> type[serializers.BaseSerializer]:
         if self.action == "retrieve":
             return ItemDetailSerializer
+        if self.action == "create":
+            return ItemWriteSerializer
         return ItemSummarySerializer
 
     def get_queryset(self) -> QuerySet[Item]:
@@ -94,3 +97,16 @@ class ItemViewSet(
     @extend_schema(summary="One of the user's items in full")
     def retrieve(self, request: Request, *args: object, **kwargs: object) -> Response:
         return super().retrieve(request, *args, **kwargs)
+
+    @extend_schema(
+        summary="Create an item with its tags",
+        request=ItemWriteSerializer,
+        responses={201: ItemDetailSerializer},
+    )
+    def create(self, request: Request, *args: object, **kwargs: object) -> Response:
+        serializer = ItemWriteSerializer(
+            data=request.data, context={"user": request.user}
+        )
+        serializer.is_valid(raise_exception=True)
+        item = services.create_item(request.user, serializer.validated_data)
+        return Response(ItemDetailSerializer(item).data, status=status.HTTP_201_CREATED)

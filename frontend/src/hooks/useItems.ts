@@ -1,8 +1,8 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { apiGet } from '@/api/client'
+import { apiGet, apiPost } from '@/api/client'
 import { queryKeys } from '@/api/queryKeys'
-import type { ItemDetail, PaginatedItems } from '@/types/item'
+import type { ItemCreateInput, ItemDetail, PaginatedItems } from '@/types/item'
 
 /** The URL for one page of a type's items; page 1 has no `page`. */
 export function itemsUrl(type: string, page: number): string {
@@ -29,5 +29,20 @@ export function useItem(id: string | null) {
     queryKey: queryKeys.items.detail(id ?? ''),
     queryFn: () => apiGet<ItemDetail>(`/api/items/${encodeURIComponent(id ?? '')}/`),
     enabled: id !== null,
+  })
+}
+
+/** Create an item. Afterwards every item list, the dashboard and the sidebar's
+ * type counts refetch, so the new item shows everywhere. The refetches run in the
+ * background (no promise returned), so the dialog closes as soon as the save works. */
+export function useCreateItem() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: ItemCreateInput) => apiPost<ItemDetail>('/api/items/', input),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.items.all })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.itemTypes })
+    },
   })
 }
