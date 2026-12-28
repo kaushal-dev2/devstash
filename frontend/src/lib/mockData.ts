@@ -1,4 +1,5 @@
-// Mock data for the UI shell. Step 9 replaces it with the API.
+// Test data shaped like the API's responses. The app itself uses only MOCK_USER,
+// until the session provides the user in step 12.
 // Values follow DevStash's mock data and the dashboard screenshot.
 import type { DashboardCollection, SidebarCollection, SidebarCollections } from '@/types/collection'
 import type { Dashboard } from '@/types/dashboard'

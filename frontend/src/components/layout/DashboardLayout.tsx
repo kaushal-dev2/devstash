@@ -5,13 +5,21 @@ import { Outlet } from 'react-router'
 import { MobileSidebar } from '@/components/layout/MobileSidebar'
 import { Sidebar } from '@/components/layout/Sidebar'
 import { TopBar } from '@/components/layout/TopBar'
-import { MOCK_ITEM_TYPES, MOCK_SIDEBAR_COLLECTIONS, MOCK_USER } from '@/lib/mockData'
+import { useSidebarCollections } from '@/hooks/useCollections'
+import { useItemTypes } from '@/hooks/useItemTypes'
+import { MOCK_USER } from '@/lib/mockData'
+import type { SidebarCollections } from '@/types/collection'
+
+const NO_COLLECTIONS: SidebarCollections = { favorites: [], recents: [] }
 
 // The frame around every signed-in page: top bar, sidebar, and the page itself.
-// The sidebar data is mock data until step 9; the user comes from the session in step 12.
+// Until the sidebar data loads, or if it fails, the sidebar gets empty lists and
+// shows only its headings. TODO(12): the user comes from the session, not MOCK_USER.
 export function DashboardLayout() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false)
+  const itemTypes = useItemTypes().data ?? []
+  const collections = useSidebarCollections().data ?? NO_COLLECTIONS
 
   return (
     <div className="flex h-svh flex-col">
@@ -21,8 +29,8 @@ export function DashboardLayout() {
           <Sidebar
             isCollapsed={isSidebarCollapsed}
             onToggle={() => setIsSidebarCollapsed((collapsed) => !collapsed)}
-            itemTypes={MOCK_ITEM_TYPES}
-            collections={MOCK_SIDEBAR_COLLECTIONS}
+            itemTypes={itemTypes}
+            collections={collections}
             user={MOCK_USER}
           />
         </div>
@@ -30,8 +38,8 @@ export function DashboardLayout() {
         <MobileSidebar
           isOpen={isMobileSidebarOpen}
           onClose={() => setIsMobileSidebarOpen(false)}
-          itemTypes={MOCK_ITEM_TYPES}
-          collections={MOCK_SIDEBAR_COLLECTIONS}
+          itemTypes={itemTypes}
+          collections={collections}
           user={MOCK_USER}
         />
 

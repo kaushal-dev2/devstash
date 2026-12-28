@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+In Review
 
 ## Spec
 
@@ -22,7 +22,7 @@ In Progress
 
 - [x] 1. Item types and sidebar collections API
 - [x] 2. Dashboard API
-- [ ] 3. Frontend on real data
+- [x] 3. Frontend on real data
 
 ## Notes
 
@@ -31,4 +31,4 @@ In Progress
 
 ## Last step
 
-Slice 1 committed (8f8b918). Slice 2 built: /api/dashboard/ (8 queries), 11 tests (112 total). Waiting for commit.
+All 3 slices committed. Waiting for /feature review.

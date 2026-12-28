@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { apiGet } from '@/api/client'
 import { routes } from '@/router'
+import { mockApiGetByPath } from '@/test/apiMocks'
 import { renderWithQueryClient } from '@/test/utils'
 
 vi.mock('@/api/client', async (importOriginal) => ({
@@ -25,7 +26,7 @@ function renderAt(path: string): void {
 
 describe('routes', () => {
   it('shows the home page with the API status at /', async () => {
-    apiGetMock.mockResolvedValue({ status: 'ok', database: 'ok' })
+    mockApiGetByPath()
 
     renderAt('/')
 
@@ -34,7 +35,7 @@ describe('routes', () => {
   })
 
   it('opens the dashboard from the home page link', async () => {
-    apiGetMock.mockResolvedValue({ status: 'ok', database: 'ok' })
+    mockApiGetByPath()
     renderAt('/')
 
     fireEvent.click(screen.getByRole('link', { name: 'Go to dashboard' }))
