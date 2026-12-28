@@ -23,6 +23,20 @@ export function useItems(type: string, page: number) {
   })
 }
 
+/** One page of a collection's items, all types, pinned first. */
+export function useCollectionItems(collectionId: string, page: number) {
+  return useQuery({
+    queryKey: queryKeys.items.collection(collectionId, page),
+    queryFn: () => {
+      const params = new URLSearchParams({ collection: collectionId })
+      if (page > 1) params.set('page', String(page))
+      return apiGet<PaginatedItems>(`/api/items/?${params}`)
+    },
+    placeholderData: (previous, previousQuery) =>
+      previousQuery?.queryKey[3] === collectionId ? previous : undefined,
+  })
+}
+
 /** One item in full, for the drawer. Fetches nothing while `id` is null. */
 export function useItem(id: string | null) {
   return useQuery({
@@ -43,6 +57,8 @@ export function useCreateItem() {
       void queryClient.invalidateQueries({ queryKey: queryKeys.items.all })
       void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard })
       void queryClient.invalidateQueries({ queryKey: queryKeys.itemTypes })
+      // Collection counts, type summaries and order change with the item.
+      void queryClient.invalidateQueries({ queryKey: queryKeys.collections.all })
     },
   })
 }
@@ -62,6 +78,7 @@ export function useUpdateItem(id: string) {
       queryClient.setQueryData(queryKeys.items.detail(id), item)
       void queryClient.invalidateQueries({ queryKey: queryKeys.items.lists })
       void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.collections.all })
     },
   })
 }
@@ -77,6 +94,7 @@ export function useDeleteItem() {
       void queryClient.invalidateQueries({ queryKey: queryKeys.items.lists })
       void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard })
       void queryClient.invalidateQueries({ queryKey: queryKeys.itemTypes })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.collections.all })
     },
   })
 }

@@ -3,14 +3,19 @@
 from django.db.models import QuerySet
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import mixins, serializers, status, viewsets
+from rest_framework.decorators import action
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from stash import services
-from stash.models import Item
+from stash.models import Collection, Item
 from stash.pagination import ItemPagination
 from stash.serializers import (
+    CollectionDetailSerializer,
+    CollectionOptionSerializer,
+    CollectionSerializer,
+    CollectionWriteSerializer,
     DashboardSerializer,
     ItemDetailSerializer,
     ItemListQuerySerializer,
@@ -89,14 +94,21 @@ class ItemViewSet(
             data=self.request.query_params, context={"user": self.request.user}
         )
         query.is_valid(raise_exception=True)
+        if "collection" in query.validated_data:
+            return services.items_in_collection(
+                self.request.user, query.validated_data["collection"]
+            )
         return services.items_of_type(self.request.user, query.validated_data["type"])
 
     @extend_schema(
-        summary="The user's items of one type, pinned first",
+        summary="The user's items of one type or one collection, pinned first",
         parameters=[
             OpenApiParameter(
-                "type", str, required=True, description="A type's name: snippet, ..."
-            )
+                "type", str, description="A type's name: snippet, ... (or collection)"
+            ),
+            OpenApiParameter(
+                "collection", str, description="A collection's id (or type)"
+            ),
         ],
     )
     def list(self, request: Request, *args: object, **kwargs: object) -> Response:
@@ -128,7 +140,9 @@ class ItemViewSet(
         self, request: Request, *args: object, **kwargs: object
     ) -> Response:
         item = self.get_object()
-        serializer = ItemUpdateSerializer(item, data=request.data, partial=True)
+        serializer = ItemUpdateSerializer(
+            item, data=request.data, partial=True, context={"user": request.user}
+        )
         serializer.is_valid(raise_exception=True)
         item = services.update_item(item, serializer.validated_data)
         return Response(ItemDetailSerializer(item).data)
@@ -136,3 +150,85 @@ class ItemViewSet(
     @extend_schema(summary="Delete an item for good (its tags are kept)")
     def destroy(self, request: Request, *args: object, **kwargs: object) -> Response:
         return super().destroy(request, *args, **kwargs)
+
+
+class CollectionViewSet(
+    mixins.ListModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.DestroyModelMixin,
+    viewsets.GenericViewSet,
+):
+    """The signed-in user's collections. Another user's collection is never in the
+    queryset, so it gives 404. Deleting one keeps its items."""
+
+    pagination_class = ItemPagination
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+
+    def get_serializer_class(self) -> type[serializers.BaseSerializer]:
+        if self.action == "retrieve":
+            return CollectionDetailSerializer
+        if self.action in ("create", "partial_update"):
+            return CollectionWriteSerializer
+        if self.action == "picker_options":
+            return CollectionOptionSerializer
+        return CollectionSerializer
+
+    def get_queryset(self) -> QuerySet[Collection]:
+        if getattr(self, "swagger_fake_view", False):  # schema generation
+            return Collection.objects.none()
+        return services.collections_with_counts(self.request.user)
+
+    @extend_schema(summary="The user's collections, newest first, 21 per page")
+    def list(self, request: Request, *args: object, **kwargs: object) -> Response:
+        page = self.paginate_queryset(self.get_queryset())
+        # One grouped query for the whole page's type summaries.
+        services.add_type_summaries(page)
+        return self.get_paginated_response(CollectionSerializer(page, many=True).data)
+
+    @extend_schema(summary="One of the user's collections")
+    def retrieve(self, request: Request, *args: object, **kwargs: object) -> Response:
+        collection = self.get_object()
+        services.add_type_summaries([collection])
+        return Response(CollectionDetailSerializer(collection).data)
+
+    @extend_schema(
+        summary="Create a collection",
+        request=CollectionWriteSerializer,
+        responses={201: CollectionDetailSerializer},
+    )
+    def create(self, request: Request, *args: object, **kwargs: object) -> Response:
+        serializer = CollectionWriteSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        collection = services.create_collection(request.user, serializer.validated_data)
+        return Response(
+            CollectionDetailSerializer(collection).data,
+            status=status.HTTP_201_CREATED,
+        )
+
+    @extend_schema(
+        summary="Rename a collection or change its description",
+        request=CollectionWriteSerializer,
+        responses=CollectionDetailSerializer,
+    )
+    def partial_update(
+        self, request: Request, *args: object, **kwargs: object
+    ) -> Response:
+        collection = self.get_object()
+        serializer = CollectionWriteSerializer(data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        collection = services.update_collection(collection, serializer.validated_data)
+        return Response(CollectionDetailSerializer(collection).data)
+
+    @extend_schema(summary="Delete a collection (its items are kept)")
+    def destroy(self, request: Request, *args: object, **kwargs: object) -> Response:
+        return super().destroy(request, *args, **kwargs)
+
+    # Not named `options`: that's the view's handler for HTTP OPTIONS.
+    @extend_schema(
+        summary="Every collection's id and name, for the item form's picker",
+        responses=CollectionOptionSerializer(many=True),
+    )
+    @action(detail=False, methods=["get"], url_path="options")
+    def picker_options(self, request: Request) -> Response:
+        collections = Collection.objects.filter(user=request.user).order_by("name")
+        return Response(CollectionOptionSerializer(collections, many=True).data)

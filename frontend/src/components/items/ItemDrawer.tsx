@@ -1,6 +1,7 @@
 // Adapted from DevStash by Brad Traversy, MIT License.
 import { Calendar, Check, Copy, FolderOpen, Pencil, Pin, Star, Tag, Trash2 } from 'lucide-react'
 import { createElement, type ReactNode, useState } from 'react'
+import { Link } from 'react-router'
 
 import { ApiError } from '@/api/client'
 import { CodeEditor } from '@/components/items/CodeEditor'
@@ -52,7 +53,7 @@ export function ItemDrawer({ itemId, onClose, onClosed }: ItemDrawerProps) {
       >
         {item ? (
           // Keyed by id, so edit mode and the delete dialog reset for each item.
-          <ItemPanel key={item.id} item={item} onDeleted={onClose} />
+          <ItemPanel key={item.id} item={item} onDeleted={onClose} onLeave={onClose} />
         ) : isPending ? (
           <DrawerSkeleton />
         ) : (
@@ -109,10 +110,12 @@ interface ItemProps {
 interface ItemPanelProps {
   item: ItemDetail
   onDeleted: () => void
+  /** Close the drawer as a link in it opens another page. */
+  onLeave: () => void
 }
 
 /** View or edit mode for one item, and the delete dialog. */
-function ItemPanel({ item, onDeleted }: ItemPanelProps) {
+function ItemPanel({ item, onDeleted, onLeave }: ItemPanelProps) {
   const [editing, setEditing] = useState(false)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
 
@@ -123,6 +126,7 @@ function ItemPanel({ item, onDeleted }: ItemPanelProps) {
         item={item}
         onEdit={() => setEditing(true)}
         onDelete={() => setConfirmingDelete(true)}
+        onLeave={onLeave}
       />
       <DeleteItemDialog
         item={item}
@@ -138,9 +142,10 @@ interface ItemViewProps {
   item: ItemDetail
   onEdit: () => void
   onDelete: () => void
+  onLeave: () => void
 }
 
-function ItemView({ item, onEdit, onDelete }: ItemViewProps) {
+function ItemView({ item, onEdit, onDelete, onLeave }: ItemViewProps) {
   return (
     <>
       <ItemHeader item={item} />
@@ -191,7 +196,17 @@ function ItemView({ item, onEdit, onDelete }: ItemViewProps) {
         )}
         {item.collections.length > 0 && (
           <Section title="Collections" icon={FolderOpen}>
-            <BadgeList names={item.collections.map((collection) => collection.name)} />
+            <ul className="flex flex-wrap gap-1.5">
+              {item.collections.map((collection) => (
+                <li key={collection.id}>
+                  <Badge variant="secondary" asChild>
+                    <Link to={`/collections/${collection.id}`} onClick={onLeave} className="hover:bg-secondary/70">
+                      {collection.name}
+                    </Link>
+                  </Badge>
+                </li>
+              ))}
+            </ul>
           </Section>
         )}
         <Section title="Details" icon={Calendar}>

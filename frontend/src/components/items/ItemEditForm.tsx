@@ -31,6 +31,7 @@ export function ItemEditForm({ item, onDone }: ItemEditFormProps) {
     url: item.url,
     language: item.language,
     tags: item.tags.join(', '),
+    collection_ids: item.collections.map((collection) => collection.id),
   })
   const [errors, setErrors] = useState<FormErrors>(NO_FORM_ERRORS)
   const saving = updateItem.isPending

@@ -6,7 +6,9 @@ from stash import views
 # SimpleRouter, not DefaultRouter: no browsable API root at /api/.
 router = SimpleRouter()
 router.register("items", views.ItemViewSet, basename="item")
+router.register("collections", views.CollectionViewSet, basename="collection")
 
+# These paths come before the router's, so "sidebar" is never read as an id.
 urlpatterns = [
     path("dashboard/", views.DashboardView.as_view(), name="dashboard"),
     path("item-types/", views.ItemTypeListView.as_view(), name="item-types"),

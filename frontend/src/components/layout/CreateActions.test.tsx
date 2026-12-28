@@ -3,19 +3,25 @@ import { MemoryRouter, Route, Routes } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 
 import { CreateActions } from '@/components/layout/CreateActions'
+import { NewCollectionDialogContext } from '@/hooks/useNewCollectionDialog'
 import { NewItemDialogContext } from '@/hooks/useNewItemDialog'
 
 // The top bar sits outside the page's route, as in the real layout.
+const openNewCollection = vi.fn()
+
 function renderAt(path: string) {
   const openNewItem = vi.fn()
+  openNewCollection.mockReset()
   render(
     <NewItemDialogContext.Provider value={{ openNewItem }}>
-      <MemoryRouter initialEntries={[path]}>
-        <CreateActions />
-        <Routes>
-          <Route path="*" element={null} />
-        </Routes>
-      </MemoryRouter>
+      <NewCollectionDialogContext.Provider value={{ openNewCollection }}>
+        <MemoryRouter initialEntries={[path]}>
+          <CreateActions />
+          <Routes>
+            <Route path="*" element={null} />
+          </Routes>
+        </MemoryRouter>
+      </NewCollectionDialogContext.Provider>
     </NewItemDialogContext.Provider>,
   )
   return openNewItem
@@ -46,4 +52,13 @@ describe('CreateActions', () => {
 
     expect(openNewItem).toHaveBeenCalledWith(undefined)
   })
+
+  it('opens New Collection from the top bar', () => {
+    renderAt('/dashboard')
+
+    fireEvent.click(screen.getByRole('button', { name: 'New Collection' }))
+
+    expect(openNewCollection).toHaveBeenCalled()
+  })
 })
+

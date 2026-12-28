@@ -4,6 +4,7 @@ import { Outlet } from 'react-router'
 
 import { ItemDrawerProvider } from '@/components/items/ItemDrawerProvider'
 import { NewItemDialogProvider } from '@/components/items/NewItemDialogProvider'
+import { NewCollectionDialogProvider } from '@/components/collections/NewCollectionDialogProvider'
 import { MobileSidebar } from '@/components/layout/MobileSidebar'
 import { Sidebar } from '@/components/layout/Sidebar'
 import { TopBar } from '@/components/layout/TopBar'
@@ -28,32 +29,34 @@ export function DashboardLayout() {
   return (
     <ItemDrawerProvider>
       <NewItemDialogProvider>
-        <div className="flex h-svh flex-col">
-          <TopBar onMenuClick={() => setIsMobileSidebarOpen(true)} />
-          <div className="flex flex-1 overflow-hidden">
-            <div className="hidden shrink-0 lg:block">
-              <Sidebar
-                isCollapsed={isSidebarCollapsed}
-                onToggle={() => setIsSidebarCollapsed((collapsed) => !collapsed)}
+        <NewCollectionDialogProvider>
+          <div className="flex h-svh flex-col">
+            <TopBar onMenuClick={() => setIsMobileSidebarOpen(true)} />
+            <div className="flex flex-1 overflow-hidden">
+              <div className="hidden shrink-0 lg:block">
+                <Sidebar
+                  isCollapsed={isSidebarCollapsed}
+                  onToggle={() => setIsSidebarCollapsed((collapsed) => !collapsed)}
+                  itemTypes={itemTypes}
+                  collections={collections}
+                  user={user}
+                />
+              </div>
+
+              <MobileSidebar
+                isOpen={isMobileSidebarOpen}
+                onClose={() => setIsMobileSidebarOpen(false)}
                 itemTypes={itemTypes}
                 collections={collections}
                 user={user}
               />
+
+              <main className="flex-1 overflow-auto p-6">
+                <Outlet />
+              </main>
             </div>
-
-            <MobileSidebar
-              isOpen={isMobileSidebarOpen}
-              onClose={() => setIsMobileSidebarOpen(false)}
-              itemTypes={itemTypes}
-              collections={collections}
-              user={user}
-            />
-
-            <main className="flex-1 overflow-auto p-6">
-              <Outlet />
-            </main>
           </div>
-        </div>
+        </NewCollectionDialogProvider>
       </NewItemDialogProvider>
     </ItemDrawerProvider>
   )

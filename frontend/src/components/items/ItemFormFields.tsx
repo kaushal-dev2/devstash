@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react'
 
 import { CodeEditor } from '@/components/items/CodeEditor'
+import { CollectionPicker } from '@/components/items/CollectionPicker'
 import { MarkdownEditor } from '@/components/items/MarkdownEditor'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -11,7 +12,7 @@ import { invalidProps } from '@/lib/formErrors'
 import { typeFields } from '@/lib/itemTypes'
 import { languageOptions, PLAIN_TEXT } from '@/lib/languages'
 
-/** The text of an item's editable fields, as the form holds them. Tags stay one
+/** An item's editable fields, as the form holds them. Tags stay one
  * comma-separated string until the form is sent. */
 export interface ItemFormValues {
   description: string
@@ -19,17 +20,20 @@ export interface ItemFormValues {
   url: string
   language: string
   tags: string
+  /** The chosen collections' ids. */
+  collection_ids: string[]
 }
 
 interface ItemFormFieldsProps {
   type: string
   values: ItemFormValues
-  onChange: (field: keyof ItemFormValues, value: string) => void
+  onChange: <Field extends keyof ItemFormValues>(field: Field, value: ItemFormValues[Field]) => void
   errors: FieldErrors
   disabled: boolean
 }
 
-/** Description, then Content, Language or URL as the type uses them, then Tags.
+/** Description, then Content, Language or URL as the type uses them, then Tags
+ * and Collections.
  * The New Item dialog and the drawer's edit mode share it, so the rules for each
  * type live in one place. */
 export function ItemFormFields({ type, values, onChange, errors, disabled }: ItemFormFieldsProps) {
@@ -112,6 +116,15 @@ export function ItemFormFields({ type, values, onChange, errors, disabled }: Ite
           onChange={(event) => onChange('tags', event.target.value)}
           disabled={disabled}
           {...invalidProps('item-tags', errors.tags)}
+        />
+      </Field>
+      <Field id="item-collections" label="Collections" errors={errors.collection_ids}>
+        <CollectionPicker
+          id="item-collections"
+          value={values.collection_ids}
+          onChange={(ids) => onChange('collection_ids', ids)}
+          errors={errors.collection_ids}
+          disabled={disabled}
         />
       </Field>
     </>

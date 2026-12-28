@@ -1,4 +1,5 @@
 import { act, fireEvent, screen, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ApiError, apiGet } from '@/api/client'
@@ -36,7 +37,11 @@ function makeDetail(overrides: Partial<ItemDetail> = {}): ItemDetail {
 }
 
 function renderDrawer(itemId: string | null = 'item-1', onClose = vi.fn()) {
-  renderWithQueryClient(<ItemDrawer itemId={itemId} onClose={onClose} />)
+  renderWithQueryClient(
+    <MemoryRouter>
+      <ItemDrawer itemId={itemId} onClose={onClose} />
+    </MemoryRouter>,
+  )
   return onClose
 }
 
@@ -201,6 +206,18 @@ describe('ItemDrawer', () => {
     expect(code).toHaveValue('export function useAuth() {}')
     expect(code).toHaveAttribute('readonly')
     expect(screen.getByText('TypeScript')).toBeInTheDocument()
+  })
+
+  it('links each collection to its page and closes as it opens one', async () => {
+    apiGetMock.mockResolvedValue(makeDetail())
+    const onClose = renderDrawer()
+
+    const drawer = await screen.findByRole('dialog', { name: 'useAuth Hook' })
+    const link = within(drawer).getByRole('link', { name: 'React Patterns' })
+    expect(link).toHaveAttribute('href', '/collections/col-1')
+    fireEvent.click(link)
+
+    expect(onClose).toHaveBeenCalled()
   })
 })
 

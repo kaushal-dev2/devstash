@@ -8,6 +8,7 @@ from uuid import UUID
 
 from django.db import transaction
 from django.db.models import Count, Q, QuerySet
+from django.utils import timezone
 
 from accounts.models import User
 from stash.models import Collection, Item, ItemCollection, ItemType, Tag
@@ -22,6 +23,7 @@ class TypeSummary(TypedDict):
     name: str
     icon: str
     color: str
+    count: int
 
 
 class SidebarCollections(TypedDict):
@@ -94,6 +96,7 @@ def type_counts_by_collection(
                 "name": row["item__item_type__name"],
                 "icon": row["item__item_type__icon"],
                 "color": row["item__item_type__color"],
+                "count": row["uses"],
             }
         )
     return types
@@ -153,6 +156,47 @@ def get_recent_collections(user: User) -> list[Collection]:
     return collections
 
 
+def collections_with_counts(user: User) -> QuerySet[Collection]:
+    """The user's collections, newest first, each with `item_count`. `id` comes
+    last so equal timestamps keep one order and pages never repeat one."""
+    return (
+        Collection.objects.filter(user=user)
+        .annotate(item_count=Count("item_links"))
+        .order_by("-updated_at", "-created_at", "id")
+    )
+
+
+def collection_detail(user: User, pk: UUID) -> Collection:
+    """One collection with its count and type summaries, as the page header shows."""
+    collection = collections_with_counts(user).get(pk=pk)
+    add_type_summaries([collection])
+    return collection
+
+
+def create_collection(user: User, data: dict) -> Collection:
+    collection = Collection.objects.create(
+        user=user, name=data["name"], description=data.get("description", "")
+    )
+    return collection_detail(user, collection.pk)
+
+
+def update_collection(collection: Collection, data: dict) -> Collection:
+    for field in ("name", "description"):
+        if field in data:
+            setattr(collection, field, data[field])
+    collection.save()
+    return collection_detail(collection.user, collection.pk)
+
+
+def items_in_collection(user: User, collection: Collection) -> QuerySet[Item]:
+    """A collection's items for its page, in the type list's order."""
+    return (
+        items_for_cards(user)
+        .filter(collections=collection)
+        .order_by("-is_pinned", "-updated_at", "-created_at", "id")
+    )
+
+
 def items_for_cards(user: User) -> QuerySet[Item]:
     """The user's items, newest first, with what an item card shows loaded."""
     return (
@@ -207,6 +251,8 @@ def create_item(user: User, data: dict) -> Item:
             language=data["language"],
         )
         item.tags.set(_user_tags(user, data["tags"]))
+        if data.get("collection_ids"):
+            _set_collections(item, data["collection_ids"])
     return items_for_detail(user).get(pk=item.pk)
 
 
@@ -219,7 +265,21 @@ def update_item(item: Item, data: dict) -> Item:
         item.save()
         if "tags" in data:
             item.tags.set(_user_tags(item.user, data["tags"]))
+        if "collection_ids" in data:
+            _set_collections(item, data["collection_ids"])
     return items_for_detail(item.user).get(pk=item.pk)
+
+
+def _set_collections(item: Item, collections: list[Collection]) -> None:
+    """Put the item in exactly these collections (already checked to be the
+    user's). The collections it joins or leaves count as updated, so they rise in
+    the sidebar and lists."""
+    before = set(item.collections.values_list("id", flat=True))
+    after = {collection.pk for collection in collections}
+    item.collections.set(collections)
+    changed = before ^ after
+    if changed:
+        Collection.objects.filter(pk__in=changed).update(updated_at=timezone.now())
 
 
 def _user_tags(user: User, names: list[str]) -> list[Tag]:

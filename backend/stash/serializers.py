@@ -1,10 +1,12 @@
 """Serializers for the stash API. Output field names match `frontend/src/types/`."""
 
+from uuid import UUID
+
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
 from stash import services
-from stash.models import Item, ItemType
+from stash.models import Collection, Item, ItemType
 
 
 class ItemTypeWithCountSerializer(serializers.ModelSerializer):
@@ -90,9 +92,13 @@ class DashboardSerializer(serializers.Serializer):
 
 
 class ItemListQuerySerializer(serializers.Serializer):
-    """The item list's query string: `?type=snippet`. Needs `user` in context."""
+    """The item list's query string: `?type=snippet` or `?collection=<id>`, exactly
+    one of them. Needs `user` in context."""
 
-    type = serializers.CharField(help_text="A type's name, e.g. snippet.")
+    type = serializers.CharField(
+        required=False, help_text="A type's name, e.g. snippet."
+    )
+    collection = serializers.UUIDField(required=False, help_text="A collection's id.")
 
     def validate_type(self, value: str) -> ItemType:
         item_type = (
@@ -101,6 +107,21 @@ class ItemListQuerySerializer(serializers.Serializer):
         if item_type is None:
             raise serializers.ValidationError("Unknown item type.")
         return item_type
+
+    def validate_collection(self, value: UUID) -> Collection:
+        collection = Collection.objects.filter(
+            user=self.context["user"], pk=value
+        ).first()
+        if collection is None:
+            raise serializers.ValidationError("Unknown collection.")
+        return collection
+
+    def validate(self, attrs: dict) -> dict:
+        if ("type" in attrs) == ("collection" in attrs):
+            raise serializers.ValidationError(
+                "Give either a type or a collection, not both."
+            )
+        return attrs
 
 
 class ItemCollectionRefSerializer(serializers.Serializer):
@@ -126,6 +147,7 @@ class ItemDetailSerializer(ItemSummarySerializer):
 
 
 MAX_TAGS_PER_ITEM = 20
+MAX_COLLECTIONS_PER_ITEM = 50
 MAX_TAG_LENGTH = 50  # Tag.name's max_length
 # Uploads arrive in step 30; until then these types can't be created.
 UPLOAD_TYPES = frozenset({"file", "image"})
@@ -179,6 +201,24 @@ class ItemFieldsSerializer(serializers.Serializer):
         max_length=MAX_TAGS_PER_ITEM,
     )
 
+    collection_ids = serializers.ListField(
+        child=serializers.UUIDField(),
+        required=False,
+        default=list,
+        max_length=MAX_COLLECTIONS_PER_ITEM,
+    )
+
+    def validate_collection_ids(self, value: list[UUID]) -> list[Collection]:
+        """Each id once, and every one the user's own collection."""
+        ids = list(dict.fromkeys(value))
+        collections = {
+            c.pk: c
+            for c in Collection.objects.filter(user=self.context["user"], pk__in=ids)
+        }
+        if len(collections) != len(ids):
+            raise serializers.ValidationError("Choose only your own collections.")
+        return [collections[pk] for pk in ids]
+
     def validate_tags(self, value: list[str]) -> list[str]:
         """Trimmed, lowercased, empty names dropped, each name once, in order."""
         names = [name.strip().lower() for name in value]
@@ -224,6 +264,49 @@ class ItemUpdateSerializer(ItemFieldsSerializer):
             field: attrs.get(field, getattr(item, field)) for field in TEXT_FIELDS
         }
         values = apply_type_rules(item.item_type.name, merged)
-        if "tags" in attrs:
-            values["tags"] = attrs["tags"]
+        for field in ("tags", "collection_ids"):
+            if field in attrs:
+                values[field] = attrs[field]
         return values
+
+
+class CollectionTypeSerializer(ItemTypeSummarySerializer):
+    """A type a collection holds, with how many of its items are that type."""
+
+    count = serializers.IntegerField(read_only=True)
+
+
+class CollectionSerializer(serializers.Serializer):
+    """A collection card on `/collections`. TypeScript: `Collection`."""
+
+    id = serializers.UUIDField(read_only=True)
+    name = serializers.CharField(read_only=True)
+    description = serializers.CharField(read_only=True)
+    is_favorite = serializers.BooleanField(read_only=True)
+    item_count = serializers.IntegerField(read_only=True)
+    item_types = CollectionTypeSerializer(many=True, read_only=True)
+    dominant_color = serializers.CharField(read_only=True, allow_null=True)
+    updated_at = serializers.DateTimeField(read_only=True)
+
+
+class CollectionDetailSerializer(CollectionSerializer):
+    """One collection, as its page header shows it. TypeScript: `CollectionDetail`."""
+
+    created_at = serializers.DateTimeField(read_only=True)
+
+
+class CollectionWriteSerializer(serializers.Serializer):
+    """A new collection, or changes to one (with `partial=True`).
+    TypeScript: `CollectionInput`."""
+
+    name = serializers.CharField(max_length=100)
+    description = serializers.CharField(
+        required=False, allow_blank=True, default="", max_length=500
+    )
+
+
+class CollectionOptionSerializer(serializers.Serializer):
+    """A collection as the item form's picker lists it. TS: `CollectionOption`."""
+
+    id = serializers.UUIDField(read_only=True)
+    name = serializers.CharField(read_only=True)

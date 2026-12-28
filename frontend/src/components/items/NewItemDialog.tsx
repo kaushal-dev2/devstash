@@ -22,7 +22,14 @@ import { invalidProps, NO_FORM_ERRORS, toFormErrors, type FormErrors } from '@/l
 import { CREATABLE_TYPES, getItemTypeIcon, typeLabel } from '@/lib/itemTypes'
 import { parseTags } from '@/lib/tags'
 
-const EMPTY_VALUES: ItemFormValues = { description: '', content: '', url: '', language: '', tags: '' }
+const EMPTY_VALUES: ItemFormValues = {
+  description: '',
+  content: '',
+  url: '',
+  language: '',
+  tags: '',
+  collection_ids: [],
+}
 
 interface NewItemDialogProps {
   open: boolean

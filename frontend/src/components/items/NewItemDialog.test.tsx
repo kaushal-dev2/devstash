@@ -31,8 +31,14 @@ async function submit() {
   })
 }
 
+const COLLECTION_OPTIONS = [
+  { id: 'col-1', name: 'React Patterns' },
+  { id: 'col-2', name: 'Python' },
+]
+
 beforeEach(() => {
-  vi.mocked(apiGet).mockResolvedValue(MOCK_ITEM_TYPES)
+  vi.mocked(apiGet).mockImplementation(((path: string) =>
+    Promise.resolve(path === '/api/collections/options/' ? COLLECTION_OPTIONS : MOCK_ITEM_TYPES)) as typeof apiGet)
 })
 
 afterEach(() => {
@@ -86,9 +92,31 @@ describe('NewItemDialog', () => {
       url: '',
       language: 'typescript',
       tags: ['React', 'hooks'],
+      collection_ids: [],
     })
     await waitFor(() => expect(onClose).toHaveBeenCalled())
     expect(toast.success).toHaveBeenCalledWith('Item created')
+  })
+
+  it('puts the new item in the collections ticked in the picker', async () => {
+    vi.mocked(apiPost).mockResolvedValue({})
+    renderDialog('note')
+    type('Title', 'Reading list')
+    const picker = screen.getByLabelText('Collections')
+    await waitFor(() => expect(picker).toBeEnabled())
+    expect(picker).toHaveTextContent('None')
+
+    fireEvent.keyDown(picker, { key: 'Enter' })
+    fireEvent.click(await screen.findByRole('menuitemcheckbox', { name: 'Python' }))
+    fireEvent.click(screen.getByRole('menuitemcheckbox', { name: 'React Patterns' }))
+    fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' })
+    expect(picker).toHaveTextContent('React Patterns, Python')
+    await submit()
+
+    expect(apiPost).toHaveBeenCalledWith(
+      '/api/items/',
+      expect.objectContaining({ collection_ids: ['col-2', 'col-1'] }),
+    )
   })
 
   it("shows the server's field errors under their fields", async () => {

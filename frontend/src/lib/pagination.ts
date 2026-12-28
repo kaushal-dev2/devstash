@@ -18,3 +18,10 @@ export function pageEntries(currentPage: number, totalPages: number): PageEntry[
   entries.push(totalPages)
   return entries
 }
+
+/** `?page=` as a whole number from 1; anything else counts as page 1. */
+export function pageFromQuery(value: string | null): number {
+  const page = Number(value)
+  return Number.isInteger(page) && page >= 1 ? page : 1
+}
+

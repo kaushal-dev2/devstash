@@ -1,8 +1,8 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { ItemFormFields, type ItemFormValues } from '@/components/items/ItemFormFields'
-import { chooseOption } from '@/test/utils'
+import { chooseOption, renderWithQueryClient } from '@/test/utils'
 
 const VALUES: ItemFormValues = {
   description: 'About it',
@@ -10,10 +10,11 @@ const VALUES: ItemFormValues = {
   url: 'https://example.com',
   language: 'bash',
   tags: 'cli',
+  collection_ids: [],
 }
 
 function renderFields(type: string, errors = {}, onChange = vi.fn()) {
-  render(<ItemFormFields type={type} values={VALUES} onChange={onChange} errors={errors} disabled={false} />)
+  renderWithQueryClient(<ItemFormFields type={type} values={VALUES} onChange={onChange} errors={errors} disabled={false} />)
   return onChange
 }
 
@@ -65,7 +66,7 @@ describe('ItemFormFields', () => {
   })
 
   it('keeps a language that is not in the list', () => {
-    render(
+    renderWithQueryClient(
       <ItemFormFields
         type="snippet"
         values={{ ...VALUES, language: 'elixir' }}
