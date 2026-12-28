@@ -3,6 +3,8 @@ export const queryKeys = {
   health: ['health'] as const,
   auth: {
     session: ['auth', 'session'] as const,
+    config: ['auth', 'config'] as const,
+    githubReturn: ['auth', 'github-return'] as const,
     verifyEmail: (key: string) => ['auth', 'verify-email', key] as const,
     resetKey: (key: string) => ['auth', 'reset-key', key] as const,
   },

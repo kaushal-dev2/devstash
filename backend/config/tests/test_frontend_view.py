@@ -28,7 +28,9 @@ def test_page_routes_get_index_html(built_frontend: Path, path: str) -> None:
     assert "no-cache" in response["Cache-Control"]
 
 
-@pytest.mark.parametrize("path", ["/api/unknown/", "/api", "/static/missing.js"])
+@pytest.mark.parametrize(
+    "path", ["/api/unknown/", "/api", "/static/missing.js", "/accounts/unknown/"]
+)
 def test_api_and_static_paths_are_never_caught(built_frontend: Path, path: str) -> None:
     response = Client().get(path)
 

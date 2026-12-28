@@ -1,12 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useCallback, useEffect } from 'react'
 
 import { ApiError, apiDelete, apiGet, apiPost } from '@/api/client'
 import { queryKeys } from '@/api/queryKeys'
 import type {
+  AuthConfig,
   AuthFlow,
   AuthResponse,
   AuthResult,
   ForgotPasswordInput,
+  GitHubReturn,
   ResetKeyInfo,
   ResetPasswordInput,
   SessionUser,
@@ -47,21 +50,24 @@ function isFlow(value: unknown): value is AuthFlow {
 }
 
 /**
- * allauth answers 401 with a pending `verify_email` flow when the email must be
- * confirmed first. That's a step, not a failure. The body is untyped JSON, so
- * it's checked piece by piece.
+ * The flow allauth is waiting for, from a 401's body: `verify_email` when the
+ * email must be confirmed first, `provider_signup` when GitHub gave no usable
+ * email. That's a step, not a failure. The body is untyped JSON, so it's
+ * checked piece by piece.
  */
-export function isEmailVerificationPending(error: unknown): boolean {
-  if (!(error instanceof ApiError) || error.status !== 401) return false
+function pendingFlowId(error: unknown): string | undefined {
+  if (!(error instanceof ApiError) || error.status !== 401) return undefined
   const body = error.data
-  if (typeof body !== 'object' || body === null || !('data' in body)) return false
+  if (typeof body !== 'object' || body === null || !('data' in body)) return undefined
   const data = body.data
-  if (typeof data !== 'object' || data === null || !('flows' in data)) return false
+  if (typeof data !== 'object' || data === null || !('flows' in data)) return undefined
   const flows = data.flows
-  return (
-    Array.isArray(flows) &&
-    flows.some((flow) => isFlow(flow) && flow.id === 'verify_email' && flow.is_pending)
-  )
+  if (!Array.isArray(flows)) return undefined
+  return flows.find((flow): flow is AuthFlow => isFlow(flow) && flow.is_pending === true)?.id
+}
+
+export function isEmailVerificationPending(error: unknown): boolean {
+  return pendingFlowId(error) === 'verify_email'
 }
 
 /**
@@ -72,12 +78,15 @@ export function isEmailVerificationPending(error: unknown): boolean {
  */
 function useStoreSignedInUser() {
   const queryClient = useQueryClient()
-  return (user: SessionUser) => {
-    queryClient.removeQueries({
-      predicate: (query) => query.queryKey[0] !== queryKeys.auth.session[0],
-    })
-    queryClient.setQueryData(queryKeys.auth.session, user)
-  }
+  return useCallback(
+    (user: SessionUser) => {
+      queryClient.removeQueries({
+        predicate: (query) => query.queryKey[0] !== queryKeys.auth.session[0],
+      })
+      queryClient.setQueryData(queryKeys.auth.session, user)
+    },
+    [queryClient],
+  )
 }
 
 /** Sign-in and sign-up answer with the user, or ask for the email to be confirmed. */
@@ -188,4 +197,49 @@ export function useResetPassword() {
       }
     },
   })
+}
+
+/** Whether allauth offers GitHub: it lists it only when the server has its keys. */
+export function useGitHubAvailable(): boolean {
+  const config = useQuery({
+    queryKey: queryKeys.auth.config,
+    queryFn: () => apiGet<AuthConfig>('/_allauth/browser/v1/config'),
+    staleTime: Infinity, // the server's keys don't change while the page is open
+  })
+  const providers = config.data?.data.socialaccount?.providers ?? []
+  return providers.some(
+    (provider) => provider.id === 'github' && provider.flows.includes('provider_redirect'),
+  )
+}
+
+async function fetchGitHubReturn(): Promise<GitHubReturn> {
+  try {
+    const response = await apiGet<AuthResponse>(SESSION_URL)
+    return { kind: 'signed_in', user: response.data.user }
+  } catch (error) {
+    const pending = pendingFlowId(error)
+    if (pending === 'verify_email' || pending === 'provider_signup') return { kind: pending }
+    if (isSignedOut(error)) return { kind: 'signed_out' }
+    throw error
+  }
+}
+
+/**
+ * Where GitHub sign-in ended, for /auth/callback. useSession turns every 401
+ * into "signed out", which would lose the pending flows, so this reads the
+ * session itself. A signed-in user is then stored as the session, as after a
+ * password sign-in (outside the query function, which only fetches).
+ */
+export function useGitHubReturn() {
+  const storeSignedInUser = useStoreSignedInUser()
+  const result = useQuery({
+    queryKey: queryKeys.auth.githubReturn,
+    queryFn: fetchGitHubReturn,
+    gcTime: 0, // each visit reads the session afresh
+  })
+  const signedInUser = result.data?.kind === 'signed_in' ? result.data.user : null
+  useEffect(() => {
+    if (signedInUser) storeSignedInUser(signedInUser)
+  }, [signedInUser, storeSignedInUser])
+  return result
 }

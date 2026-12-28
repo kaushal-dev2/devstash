@@ -2,6 +2,7 @@ import { createBrowserRouter, type RouteObject } from 'react-router'
 
 import { RequireAuth } from '@/components/auth/RequireAuth'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
+import { AuthCallbackPage } from '@/pages/AuthCallbackPage'
 import { DashboardPage } from '@/pages/DashboardPage'
 import { ForgotPasswordPage } from '@/pages/ForgotPasswordPage'
 import { HomePage } from '@/pages/HomePage'
@@ -30,6 +31,7 @@ export const routes: RouteObject[] = [
   { path: '/register', element: <RegisterPage /> },
   { path: '/verify-email/:key', element: <VerifyEmailPage /> },
   { path: '/forgot-password', element: <ForgotPasswordPage /> },
+  { path: '/auth/callback', element: <AuthCallbackPage /> },
   { path: '/reset-password/:key', element: <ResetPasswordPage /> },
   {
     // Layout routes: no path of their own. RequireAuth sends signed-out visitors

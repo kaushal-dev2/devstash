@@ -85,6 +85,16 @@ describe('routes', () => {
     },
   )
 
+  it('routes /auth/callback to the GitHub return page', async () => {
+    mockApiGetByPath({ [SESSION_URL]: NO_SESSION })
+
+    renderAt('/auth/callback?error=cancelled')
+
+    expect(
+      await screen.findByRole('heading', { name: "GitHub sign-in didn't finish" }),
+    ).toBeInTheDocument()
+  })
+
   it('shows "Page not found" for an unknown path', () => {
     renderAt('/no-such-page')
 

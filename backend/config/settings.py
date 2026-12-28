@@ -49,6 +49,8 @@ INSTALLED_APPS = [
     "allauth",
     "allauth.account",
     "allauth.headless",
+    "allauth.socialaccount",
+    "allauth.socialaccount.providers.github",
     "accounts",
     "stash",
 ]
@@ -85,7 +87,27 @@ HEADLESS_FRONTEND_URLS = {
     "account_reset_password": "/forgot-password",  # in "account already exists"
     "account_reset_password_from_key": "/reset-password/{key}",
     "account_signup": "/register",
+    # GitHub sign-in: errors, and a GitHub account with no usable verified email.
+    "socialaccount_login_error": "/auth/callback",
+    "socialaccount_signup": "/auth/callback",
 }
+
+# Sign in with GitHub. The keys come from the environment, never a SocialApp row
+# in the admin; without them GitHub is off and allauth doesn't list it.
+GITHUB_CLIENT_ID = env("GITHUB_CLIENT_ID", default="")
+GITHUB_CLIENT_SECRET = env("GITHUB_CLIENT_SECRET", default="")
+SOCIALACCOUNT_PROVIDERS: dict[str, dict] = {"github": {}}
+if GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET:
+    SOCIALACCOUNT_PROVIDERS["github"]["APP"] = {
+        "client_id": GITHUB_CLIENT_ID,
+        "secret": GITHUB_CLIENT_SECRET,
+    }
+SOCIALACCOUNT_QUERY_EMAIL = True  # asks for user:email, so private emails arrive
+# A GitHub-verified email that matches an account signs in to that account and
+# links GitHub to it. allauth uses only emails GitHub marks verified for this.
+SOCIALACCOUNT_EMAIL_AUTHENTICATION = True
+SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
+SOCIALACCOUNT_STORE_TOKENS = False  # we never call GitHub after sign-in
 
 # No email is delivered: every email is printed to the log (see the overview).
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"

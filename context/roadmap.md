@@ -2,7 +2,7 @@
 
 I own this order. Re-order it any time a feature teaches me something.
 
-- **Status:** done · in progress · next · backlog
+- **Status:** done · in progress · next · backlog · merged (its work moved into the step named in the row)
 - **Size:** S = 1 slice · M = 2–3 slices · L = split into phases before starting
 - **Rule:** a feature starts only when everything in "Depends on" is done, and only after its phase gate passed.
 - **Spec:** file name in `context/features/` (written just before the feature starts)
@@ -40,22 +40,22 @@ I own this order. Re-order it any time a feature teaches me something.
 | 10 | Research: deploying on Vercel as one project. Build React inside the Django build, `collectstatic`, catch-all view, migrations, regions, env vars; fallbacks: two projects, Render → `docs/deploy-plan.md` | done | 9 | S | research/vercel-deploy-research |
 | 11 | First production deploy on Vercel: one project serving React and Django, Neon `production` branch, migrations applied, `check --deploy` clean | done | 10 | M | first-deploy-spec |
 
-### Phase 4 · Auth (gate: auth audit clean)
+### Phase 4 · Auth (gate: GitHub sign-in works live; the auth audit runs in step 39)
 
 | # | Feature | Status | Depends on | Size | Spec |
 |---|---------|--------|------------|------|------|
 | 12 | Auth phase 1: allauth headless, register, sign in/out, session hook, `RequireAuth`, API locked to signed-in users, case-insensitive unique email (lowercase on save + `Lower("email")` constraint, found in the step 2 review); remove the DEBUG-only `/api/dev-auth/` sign-in page (added in step 9) | done | 11 | M | auth-phase-1-spec |
 | 13 | Auth phase 2: email verification and password reset with the console email backend; verification required in dev, optional in production; "emails aren't delivered" notice | done | 12 | M | auth-phase-2-spec |
-| 14 | Auth phase 3: sign in with GitHub | next | 12 | S | auth-phase-3-spec |
-| 15 | Profile: `/api/me/` (usage, plan, feature flags), change password, delete account | backlog | 13 | M | profile-spec |
-| 16 | Rate limits: allauth limits for login, signup and reset; DRF throttle settings | backlog | 13 | S | rate-limiting-spec |
-| 17 | Auth audit: cookie and CSRF settings on Vercel, session security, rate limits, `auth-auditor` review | backlog | 14, 15, 16 | S | — |
+| 14 | Auth phase 3: sign in with GitHub | done | 12 | S | auth-phase-3-spec |
+| 15 | ~~Profile~~: `/api/me/` moved into 34; change password, delete account and the "verify your email" banner moved to S8 (2026-12-28) | merged | — | — | — |
+| 16 | ~~Rate limits~~: moved into 39; allauth's default limits already apply (2026-12-28) | merged | — | — | — |
+| 17 | ~~Auth audit~~: moved into 39 (2026-12-28) | merged | — | — | — |
 
 ### Phase 5 · Core features (gate: unit tests and E2E tests green)
 
 | # | Feature | Status | Depends on | Size | Spec |
 |---|---------|--------|------------|------|------|
-| 18 | Items list by type: `/api/items/?type=`, `/items/:type`, pinned first, pagination, ownership tests | backlog | 12 | M | item-list-spec |
+| 18 | Items list by type: `/api/items/?type=`, `/items/:type`, pinned first, pagination, ownership tests | next | 12 | M | item-list-spec |
 | 19 | Item drawer: detail endpoint, drawer UI with type badges, actions and copy button | backlog | 18 | M | item-drawer-spec |
 | 20 | Item create: POST endpoint, New Item dialog with type-based fields, tags created on the fly; check the item type and tags belong to the user, and decide whether tag names are lowercased (found in the step 7 review) | backlog | 19 | M | item-create-spec |
 | 21 | Item edit and delete: PATCH and DELETE, edit mode in drawer, confirm dialog | backlog | 20 | M | item-edit-delete-spec |
@@ -76,7 +76,7 @@ I own this order. Re-order it any time a feature teaches me something.
 | 31 | Uploads phase 2: image gallery view, file list view, preview in drawer, "Experimental" notice and "Deletes in X min" badges | backlog | 30 | M | uploads-phase-2-spec |
 | 32 | Export and import: JSON export, import preview, import in one transaction with duplicate detection | backlog | 21, 23 | M | import-export-spec |
 | 33 | AI skeleton: `ai` app, `AIProvider` interface, 4 endpoints returning "coming soon", `features.ai` flag, 4 buttons with "Coming soon" badge | backlog | 15, 22 | M | ai-skeleton-spec |
-| 34 | Plans and limits: `pro_until`, free-tier limits (50 items, 3 collections), Pro-only files, images and AI, INR plans endpoint, `/upgrade` page with ₹1,000/year | backlog | 15, 31 | M | plans-limits-spec |
+| 34 | Plans and limits: `/api/me/` (usage, plan, feature flags; from step 15), `pro_until`, free-tier limits (50 items, 3 collections), Pro-only files, images and AI, INR plans endpoint, `/upgrade` page with ₹1,000/year | backlog | 13, 31 | M | plans-limits-spec |
 | 35 | Payments phase 1: `billing` app, `Payment` model, provider interface, mock provider with simulated checkout, orders + verify endpoints | backlog | 34 | M | payments-phase-1-spec |
 | 36 | Research: Razorpay test mode. Test keys, Orders API, Checkout, signature verification, webhooks, test cards and UPI → `docs/razorpay-plan.md` | backlog | 35 | S | research/razorpay-research |
 | 37 | Payments phase 2: Razorpay test-mode provider, Checkout in the browser, server signature check, webhook, refuse `rzp_live_` keys | backlog | 36 | M | payments-phase-2-spec |
@@ -86,7 +86,7 @@ I own this order. Re-order it any time a feature teaches me something.
 | # | Feature | Status | Depends on | Size | Spec |
 |---|---------|--------|------------|------|------|
 | 38 | Homepage: port the DevStash homepage sections, INR pricing | backlog | 11, 34 | M | homepage-spec |
-| 39 | Security and code audit: `/security-review`, `code-scanner`, ownership test sweep, payment safety rules, `check --deploy` | backlog | 28, 31, 32, 33, 37 | M | — |
+| 39 | Security and code audit: `/security-review`, `code-scanner`, ownership test sweep, payment safety rules, `check --deploy`; auth audit from step 17 (cookie and CSRF settings on Vercel, session security, `auth-auditor` review); rate limits from step 16 (check allauth's limits, which use the per-instance cache on Vercel, and add DRF throttle settings) | backlog | 14, 28, 31, 32, 33, 37 | M | — |
 | 40 | README and API docs: architecture diagram, local setup, Swagger at `/api/docs/`, credits | backlog | 39 | S | readme-spec |
 | 41 | Production launch: custom domain (optional), final live test of every flow (payments stay mock or test, emails stay in the logs) | backlog | 38, 40 | S | launch-spec |
 
@@ -101,6 +101,7 @@ I own this order. Re-order it any time a feature teaches me something.
 | S5 | Custom item types | backlog | 41 | M | custom-types-spec |
 | S6 | Permanent file storage: object storage (for example Cloudflare R2) behind the `FileStorage` interface, presigned URLs, no 1-hour expiry | backlog | 41 | M | permanent-storage-spec |
 | S7 | Real email delivery: free SMTP provider (Brevo, or Resend with a domain), verification required in production | backlog | 41 | S | email-delivery-spec |
+| S8 | Account settings: change password, delete account, "verify your email" banner in optional mode (from step 15) | backlog | 41 | M | account-settings-spec |
 
 ## Ideas (unordered, not committed)
 

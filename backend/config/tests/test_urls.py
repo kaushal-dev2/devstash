@@ -5,7 +5,7 @@ from collections.abc import Callable, Iterator
 from typing import Any
 
 import pytest
-from django.urls import clear_url_caches
+from django.urls import clear_url_caches, resolve
 
 import config.urls
 
@@ -38,3 +38,7 @@ def test_allauth_is_mounted_before_the_react_catch_all(
     paths = url_paths(debug)
 
     assert paths.index("_allauth/") < len(paths) - 1  # the catch-all stays last
+
+
+def test_githubs_callback_reaches_allauth() -> None:
+    assert resolve("/accounts/github/login/callback/").url_name == "github_callback"
