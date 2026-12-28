@@ -100,3 +100,25 @@ class ItemListQuerySerializer(serializers.Serializer):
         if item_type is None:
             raise serializers.ValidationError("Unknown item type.")
         return item_type
+
+
+class ItemCollectionRefSerializer(serializers.Serializer):
+    """A collection an item is in, as the drawer names it."""
+
+    id = serializers.UUIDField(read_only=True)
+    name = serializers.CharField(read_only=True)
+
+
+class ItemDetailSerializer(ItemSummarySerializer):
+    """One item in full, as the drawer shows it. TypeScript: `ItemDetail`."""
+
+    collections = ItemCollectionRefSerializer(many=True, read_only=True)
+
+    class Meta(ItemSummarySerializer.Meta):
+        fields = [
+            *ItemSummarySerializer.Meta.fields,
+            "content_type",
+            "language",
+            "collections",
+            "created_at",
+        ]
