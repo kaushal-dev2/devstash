@@ -34,9 +34,9 @@ export class ApiError extends Error {
   }
 }
 
-type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE'
+type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 
-const UNSAFE_METHODS: ReadonlySet<Method> = new Set(['POST', 'PATCH', 'DELETE'])
+const UNSAFE_METHODS: ReadonlySet<Method> = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
 
 export function getCookie(name: string): string | undefined {
   const prefix = `${name}=`
@@ -117,6 +117,10 @@ export function apiGet<T>(path: string): Promise<T> {
 
 export function apiPost<T>(path: string, body?: unknown): Promise<T> {
   return request<T>('POST', path, body)
+}
+
+export function apiPut<T>(path: string, body: unknown): Promise<T> {
+  return request<T>('PUT', path, body)
 }
 
 export function apiPatch<T>(path: string, body: unknown): Promise<T> {

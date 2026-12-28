@@ -15,7 +15,7 @@ I own this order. Re-order it any time a feature teaches me something.
 |---|---------|--------|------------|------|------|
 | 1 | Repo and tooling: install Python 3.12 and a current Node LTS, git, `.gitignore`, `.env.example`, `CLAUDE.md` (auto-loads only `coding-standards.md`, `roadmap.md` and `current-feature.md`; each feature spec names the `project-overview.md` sections to read), context files, skills, Neon project with `development` and `production` branches | done | — | S | foundation-repo-spec |
 | 2 | Django skeleton: Python 3.12 venv, settings from env, `DATABASE_URL` → Neon dev branch, custom email User + manager, admin, DRF, pytest-django (`--reuse-db`), Ruff, `/api/health/` | done | 1 | M | django-skeleton-spec |
-| 3 | React skeleton: Vite + TS, Tailwind v4 + shadcn/ui, React Router, TanStack Query, API client with CSRF, Vite proxy | next | 1 | M | react-skeleton-spec |
+| 3 | React skeleton: Vite + TS, Tailwind v4 + shadcn/ui, React Router, TanStack Query, API client with CSRF, Vite proxy | done | 1 | M | react-skeleton-spec |
 
 ### Phase 1 · Plan (gate: I approve spec and roadmap)
 
@@ -27,7 +27,7 @@ I own this order. Re-order it any time a feature teaches me something.
 
 | # | Feature | Status | Depends on | Size | Spec |
 |---|---------|--------|------------|------|------|
-| 5 | Dashboard layout: top bar, collapsible sidebar, mobile drawer (ported) | backlog | 3 | M | dashboard-layout-spec |
+| 5 | Dashboard layout: top bar, collapsible sidebar, mobile drawer (ported) | next | 3 | M | dashboard-layout-spec |
 | 6 | Dashboard content on mock data: stats, collections, pinned and recent items | backlog | 5 | M | dashboard-content-spec |
 
 ### Phase 3 · Data and first deploy (gate: live on Vercel, migrations clean)

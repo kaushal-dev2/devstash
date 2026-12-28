@@ -49,19 +49,19 @@ Every frontend feature needs a running React app with the project's styling, rou
 
 ## Acceptance criteria
 
-- [ ] With Django running, `npm run dev` serves http://localhost:5173 and the home page shows "API: ok".
-- [ ] With Django stopped, the home page shows "API: can't reach the server", with no crash.
-- [ ] http://localhost:5173/dashboard shows its placeholder, and an unknown path shows "Page not found".
-- [ ] http://localhost:5173/admin/ shows the Django admin through the proxy.
-- [ ] The page is dark by default, and the shadcn `Button` renders with the theme.
-- [ ] No `tailwind.config.js` or `tailwind.config.ts` exists.
-- [ ] `npm run test` passes, with tests that the client:
+- [x] With Django running, `npm run dev` serves http://localhost:5173 and the home page shows "API: ok".
+- [x] With Django stopped, the home page shows "API: can't reach the server", with no crash.
+- [x] http://localhost:5173/dashboard shows its placeholder, and an unknown path shows "Page not found".
+- [x] http://localhost:5173/admin/ shows the Django admin through the proxy.
+- [x] The page is dark by default, and the shadcn `Button` renders with the theme.
+- [x] No `tailwind.config.js` or `tailwind.config.ts` exists.
+- [x] `npm run test` passes, with tests that the client:
   - sends `X-CSRFToken` on POST and not on GET
   - sends cookies
   - turns a 400 into an `ApiError` with field errors
   - reads `code` from a 403 or 503 body
-- [ ] `npm run test` also checks that the home page shows each of the three API states.
-- [ ] `npm run lint` and `npm run build` pass, and the build has no TypeScript errors.
+- [x] `npm run test` also checks that the home page shows each of the three API states.
+- [x] `npm run lint` and `npm run build` pass, and the build has no TypeScript errors.
 
 ## Slices
 

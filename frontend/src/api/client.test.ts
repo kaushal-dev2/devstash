@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { ApiError, apiDelete, apiGet, apiPost, getCookie } from '@/api/client'
+import { ApiError, apiDelete, apiGet, apiPost, apiPut, getCookie } from '@/api/client'
 
 // The one test file that fakes fetch: client.ts is the code that calls it.
 // Every other test mocks client.ts instead.
@@ -71,6 +71,18 @@ describe('requests', () => {
     await apiPost('/api/items/', { title: 'Hello' })
 
     expect(lastRequestInit().headers).not.toHaveProperty('X-CSRFToken')
+  })
+
+  it('PUT sends the CSRF token and a JSON body', async () => {
+    document.cookie = 'csrftoken=token-123; path=/'
+    fetchMock.mockResolvedValue(jsonResponse(200, { id: 1 }))
+
+    await apiPut('/api/items/1/', { title: 'Hello' })
+
+    const init = lastRequestInit()
+    expect(init.method).toBe('PUT')
+    expect(init.headers).toMatchObject({ 'X-CSRFToken': 'token-123' })
+    expect(init.body).toBe(JSON.stringify({ title: 'Hello' }))
   })
 
   it('DELETE sends the CSRF token and returns nothing for a 204', async () => {
