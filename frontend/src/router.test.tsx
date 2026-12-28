@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { apiGet } from '@/api/client'
 import { routes } from '@/router'
-import { mockApiGetByPath, NO_SESSION, SESSION_URL } from '@/test/apiMocks'
+import { mockApiGetByPath, mockApiGetPending, NO_SESSION, SESSION_URL } from '@/test/apiMocks'
 import { renderWithQueryClient } from '@/test/utils'
 
 vi.mock('@/api/client', async (importOriginal) => ({
@@ -63,9 +63,7 @@ describe('routes', () => {
   it.each([
     ['/sign-in', 'Sign in to DevStash'],
     ['/register', 'Create an account'],
-    ['/verify-email/some-key', 'Confirm your email'],
     ['/forgot-password', 'Reset your password'],
-    ['/reset-password/some-key', 'Choose a new password'],
   ])('shows the %s page when signed out', async (path, heading) => {
     mockApiGetByPath({ [SESSION_URL]: NO_SESSION })
 
@@ -73,6 +71,19 @@ describe('routes', () => {
 
     expect(await screen.findByRole('heading', { name: heading })).toBeInTheDocument()
   })
+
+  // The pages' own tests cover their states; here the route only has to reach
+  // the page, which starts by checking the link's key.
+  it.each(['/verify-email/some-key', '/reset-password/some-key'])(
+    'routes %s to its page, which checks the link first',
+    async (path) => {
+      mockApiGetPending() // the key check stays in flight
+
+      renderAt(path)
+
+      expect(await screen.findByText('Checking your link…')).toBeInTheDocument()
+    },
+  )
 
   it('shows "Page not found" for an unknown path', () => {
     renderAt('/no-such-page')
