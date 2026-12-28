@@ -77,9 +77,9 @@ Step 9 replaces the dashboard's mock data with the real API, and it needs real r
 
 ## Acceptance criteria
 
-- [ ] `uv run python manage.py seed_demo` on the development branch prints the summary line, and the admin shows the demo user's 5 collections, 18 items and 17 tags, with the links, pins and favourites in the tables above.
-- [ ] Running it a second time leaves exactly the same counts, with no duplicates.
-- [ ] `uv run pytest` passes, with tests for:
+- [x] `uv run python manage.py seed_demo` on the development branch prints the summary line, and the admin shows the demo user's 5 collections, 18 items and 17 tags, with the links, pins and favourites in the tables above.
+- [x] Running it a second time leaves exactly the same counts, with no duplicates.
+- [x] `uv run pytest` passes, with tests for:
   - the counts, each collection's items, pins, favourites and default types
   - every item's type, content type, and URL or content
   - the tags of 2 or 3 sample items
@@ -87,7 +87,7 @@ Step 9 replaces the dashboard's mock data with the real API, and it needs real r
   - an unusable password by default, and `--password` setting one
   - the `CommandError` when `DEBUG` is `False`, and `--allow-production` overriding it
   - the `CommandError` when the system types are missing
-- [ ] `ruff check`, `ruff format --check` and `makemigrations --check --dry-run` pass.
+- [x] `ruff check`, `ruff format --check` and `makemigrations --check --dry-run` pass.
 
 ## Slices
 

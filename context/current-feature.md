@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+In Review
 
 ## Spec
 
@@ -21,7 +21,7 @@ In Progress
 ## Slices
 
 - [x] 1. Command, user and collections
-- [ ] 2. Items, tags and links
+- [x] 2. Items, tags and links
 
 ## Notes
 
@@ -31,7 +31,12 @@ In Progress
 - Approved with the slice 1 plan: `--password` is checked with Django's password rules (`validate_password`); a rerun without `--password` keeps the existing password.
 - Tests turn `DEBUG` on with an autouse fixture: Django and pytest-django run tests with it off, which the guard refuses.
 - Ran on the development branch twice: one demo user, 5 collections. A weak `--password` (12345678) was refused with exit code 1.
+- The 18 items were generated from DevStash's `seed.ts` by a parser script (scratchpad, not in the repo) and checked field by field: 0 mismatches.
+- `pyproject.toml` ignores E501 in `stash/demo_data.py` only: the content is verbatim, and wrapping its lines would change it.
+- Saves use `bulk_create` after `full_clean()`, which skips only the checks that cost a query each and can't fail here (linked rows exist, new UUIDs, unique rules after clearing). A rerun makes about 22 queries (a test allows at most 30); one save per row took about 10 s per run on Neon, and the test suite 7 minutes.
+- `bulk_create` gives every row the same timestamp, so `keep_creation_order` spaces items and collections 1 ms apart in creation order with one `bulk_update`. Newest first is the reverse of the demo data (Lucide Icons first). This keeps the spec's "creation order", without back-dating.
+- Ran twice on the development branch: 5 collections, 18 items, 17 tags, 18 links; nobody else's data. Admin checked: list order, a snippet's line breaks, tags, pin and collection link.
 
 ## Last step
 
-Branch feature/seed-demo created. Slice 1 committed. Slice 2 plan presented. Waiting for approval.
+Branch feature/seed-demo created. All slices committed. Waiting for /feature review.
