@@ -34,8 +34,8 @@ I own this order. Re-order it any time a feature teaches me something.
 
 | # | Feature | Status | Depends on | Size | Spec |
 |---|---------|--------|------------|------|------|
-| 7 | Core models: ItemType (+ system-type data migration), Item, Tag, Collection, ItemCollection, indexes, admin | next | 2 | M | core-models-spec |
-| 8 | Demo seed command: `seed_demo` (demo user, 5 collections, 17 items) | backlog | 7 | S | seed-demo-spec |
+| 7 | Core models: ItemType (+ system-type data migration), Item, Tag, Collection, ItemCollection, indexes, admin | done | 2 | M | core-models-spec |
+| 8 | Demo seed command: `seed_demo` (demo user, 5 collections, 17 items) | next | 7 | S | seed-demo-spec |
 | 9 | Dashboard API with real data: `/api/dashboard/`, `/api/item-types/`, replace mock data | backlog | 6, 7 | M | dashboard-api-spec |
 | 10 | Research: deploying on Vercel as one project. Build React inside the Django build, `collectstatic`, catch-all view, migrations, regions, env vars; fallbacks: two projects, Render → `docs/deploy-plan.md` | backlog | 9 | S | research/vercel-deploy-research |
 | 11 | First production deploy on Vercel: one project serving React and Django, Neon `production` branch, migrations applied, `check --deploy` clean | backlog | 10 | M | first-deploy-spec |
@@ -57,11 +57,11 @@ I own this order. Re-order it any time a feature teaches me something.
 |---|---------|--------|------------|------|------|
 | 18 | Items list by type: `/api/items/?type=`, `/items/:type`, pinned first, pagination, ownership tests | backlog | 12 | M | item-list-spec |
 | 19 | Item drawer: detail endpoint, drawer UI with type badges, actions and copy button | backlog | 18 | M | item-drawer-spec |
-| 20 | Item create: POST endpoint, New Item dialog with type-based fields, tags created on the fly | backlog | 19 | M | item-create-spec |
+| 20 | Item create: POST endpoint, New Item dialog with type-based fields, tags created on the fly; check the item type and tags belong to the user, and decide whether tag names are lowercased (found in the step 7 review) | backlog | 19 | M | item-create-spec |
 | 21 | Item edit and delete: PATCH and DELETE, edit mode in drawer, confirm dialog | backlog | 20 | M | item-edit-delete-spec |
 | 22 | Editors: Monaco with language selector, markdown Write/Preview (ported) | backlog | 21 | M | editors-spec |
 | 23 | Collections: CRUD endpoints, `/collections` and `/collections/:id` with pagination, dialogs | backlog | 18 | M | collections-spec |
-| 24 | Assign items to collections: collection picker in create and edit | backlog | 21, 23 | S | item-collections-spec |
+| 24 | Assign items to collections: collection picker in create and edit; only the user's own collections (found in the step 7 review) | backlog | 21, 23 | S | item-collections-spec |
 | 25 | Favorites and pins: toggle endpoints, `/favorites` page with sorting | backlog | 21, 23 | M | favorites-pins-spec |
 | 26 | Global search: `/api/search/`, Ctrl+K command palette | backlog | 23 | M | global-search-spec |
 | 27 | Editor preferences: JSON field, settings page, Monaco applies them | backlog | 22 | S | editor-settings-spec |

@@ -18,7 +18,8 @@ MODELS = ["itemtype", "tag", "collection", "item", "itemcollection"]
 
 @pytest.fixture
 def admin_client(client_for: Callable[[User], APIClient]) -> APIClient:
-    superuser = User.objects.create_superuser("admin@example.com", "test-pass-42")
+    # No password: force_login (in client_for) signs in without one.
+    superuser = User.objects.create_superuser("admin@example.com")
     return client_for(superuser)
 
 
