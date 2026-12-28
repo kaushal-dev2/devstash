@@ -10,6 +10,9 @@ export const queryKeys = {
   },
   dashboard: ['dashboard'] as const,
   itemTypes: ['item-types'] as const,
+  items: {
+    list: (type: string, page: number) => ['items', 'list', type, page] as const,
+  },
   collections: {
     sidebar: ['collections', 'sidebar'] as const,
   },

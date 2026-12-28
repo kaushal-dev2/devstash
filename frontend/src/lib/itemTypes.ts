@@ -10,6 +10,8 @@ import {
   Terminal,
 } from 'lucide-react'
 
+import type { ItemType } from '@/types/itemType'
+
 /** Maps an item type's `icon` name from the API to its lucide icon. */
 export const ITEM_TYPE_ICONS: Record<string, LucideIcon> = {
   Code,
@@ -24,4 +26,14 @@ export const ITEM_TYPE_ICONS: Record<string, LucideIcon> = {
 /** The icon for a type, or the Code icon for an unknown name. */
 export function getItemTypeIcon(iconName: string): LucideIcon {
   return ITEM_TYPE_ICONS[iconName] ?? Code
+}
+
+/** "snippet" → "Snippets", as the sidebar and the list page title it. */
+export function typePluralLabel(name: string): string {
+  return `${name.charAt(0).toUpperCase()}${name.slice(1)}s`
+}
+
+/** The type an /items/:type word names: its name plus "s" ("snippets"). */
+export function typeFromRoute(word: string, types: ItemType[]): ItemType | undefined {
+  return types.find((type) => `${type.name}s` === word)
 }

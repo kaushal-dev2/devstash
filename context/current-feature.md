@@ -19,7 +19,7 @@ In Progress
 ## Slices
 
 - [x] 1. Backend: list endpoint, pagination class, tests
-- [ ] 2. React: hook, page, pagination, route, tests; one browser check
+- [x] 2. React: hook, page, pagination, route, tests; one browser check
 
 ## Notes
 

@@ -51,10 +51,18 @@ describe('DashboardLayout', () => {
   })
 
   it('shows "Not built yet" inside the layout for an unbuilt page', async () => {
-    renderAt('/items/snippets')
+    renderAt('/favorites')
 
     expect(
       within(await screen.findByRole('main')).getByRole('heading', { name: 'Not built yet' }),
+    ).toBeInTheDocument()
+  })
+
+  it('marks the open type page in the sidebar', async () => {
+    renderAt('/items/snippets')
+
+    expect(
+      await within(await screen.findByRole('main')).findByRole('heading', { name: 'Snippets' }),
     ).toBeInTheDocument()
     expect(await screen.findByRole('link', { name: /^Snippets/ })).toHaveAttribute(
       'aria-current',
@@ -109,7 +117,7 @@ describe('DashboardLayout', () => {
     const drawer = screen.getByRole('dialog', { name: 'Navigation' })
     fireEvent.click(within(drawer).getByRole('link', { name: /^Prompts/ }))
 
-    expect(await screen.findByRole('heading', { name: 'Not built yet' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Prompts' })).toBeInTheDocument()
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   })
 

@@ -17,3 +17,13 @@ export interface ItemSummary {
   /** ISO 8601, UTC. */
   updated_at: string
 }
+
+/** GET /api/items/?type=: one page of a type's items, pinned first. */
+export interface PaginatedItems {
+  count: number
+  total_pages: number
+  /** Absolute URLs from DRF; the page uses `page` and `total_pages` instead. */
+  next: string | null
+  previous: string | null
+  results: ItemSummary[]
+}

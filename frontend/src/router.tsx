@@ -6,6 +6,7 @@ import { AuthCallbackPage } from '@/pages/AuthCallbackPage'
 import { DashboardPage } from '@/pages/DashboardPage'
 import { ForgotPasswordPage } from '@/pages/ForgotPasswordPage'
 import { HomePage } from '@/pages/HomePage'
+import { ItemsPage } from '@/pages/ItemsPage'
 import { NotBuiltPage } from '@/pages/NotBuiltPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { RegisterPage } from '@/pages/RegisterPage'
@@ -15,7 +16,6 @@ import { VerifyEmailPage } from '@/pages/VerifyEmailPage'
 
 // App pages that later roadmap steps build. Each step replaces its own route.
 const NOT_BUILT_PATHS = [
-  '/items/:type',
   '/collections',
   '/collections/:id',
   '/favorites',
@@ -42,6 +42,7 @@ export const routes: RouteObject[] = [
         element: <DashboardLayout />,
         children: [
           { path: '/dashboard', element: <DashboardPage /> },
+          { path: '/items/:type', element: <ItemsPage /> },
           ...NOT_BUILT_PATHS.map((path) => ({ path, element: <NotBuiltPage /> })),
         ],
       },
