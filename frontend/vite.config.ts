@@ -13,12 +13,21 @@ const DJANGO_URL = 'http://127.0.0.1:8000'
 const TO_DJANGO = { target: DJANGO_URL, changeOrigin: false }
 
 // https://vite.dev/config/
-export default defineConfig({
+// The function form tells us whether this is a build or the dev server.
+export default defineConfig(({ command }) => ({
+  // Built files are served by Django under /static/; the dev server stays at /.
+  base: command === 'build' ? '/static/' : '/',
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
       '@': path.resolve(import.meta.dirname, './src'),
     },
+  },
+  build: {
+    // Inside backend/, so the Vercel function and collectstatic can reach it.
+    outDir: '../backend/frontend_build',
+    // Vite only clears a folder outside the frontend when told to.
+    emptyOutDir: true,
   },
   server: {
     port: 5173,
@@ -35,4 +44,4 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
   },
-})
+}))

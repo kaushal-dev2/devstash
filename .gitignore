@@ -16,6 +16,7 @@ htmlcov/
 
 # Django
 backend/staticfiles/
+backend/frontend_build/
 backend/media/
 db.sqlite3
 

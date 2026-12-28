@@ -1,4 +1,8 @@
+from django.conf import settings
 from django.db import DatabaseError, connection
+from django.http import HttpRequest, HttpResponse, HttpResponseNotFound
+from django.utils.cache import patch_cache_control
+from django.views import View
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import serializers, status
 from rest_framework.permissions import AllowAny
@@ -35,3 +39,23 @@ class HealthView(APIView):
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
             )
         return Response({"status": "ok", "database": "ok"})
+
+
+class FrontendView(View):
+    """React's index.html for page routes, so React Router can take over.
+
+    Read on each request: the file is small, and a new build shows up at once.
+    """
+
+    def get(self, request: HttpRequest) -> HttpResponse:
+        index = settings.FRONTEND_BUILD_DIR / "index.html"
+        if not index.exists():
+            return HttpResponseNotFound(
+                "The frontend isn't built. Run build_frontend.sh.",
+                content_type="text/plain",
+            )
+        response = HttpResponse(index.read_text(encoding="utf-8"))
+        # Always check for a new deploy; the hashed assets under /static/ can be
+        # cached for long.
+        patch_cache_control(response, no_cache=True)
+        return response

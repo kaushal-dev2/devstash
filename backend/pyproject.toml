@@ -17,6 +17,11 @@ dev = [
     "ruff>=0.17.8",
 ]
 
+[tool.vercel.scripts]
+# Vercel runs this after installing the Python dependencies. Step 11 checks
+# whether it runs before or after Vercel's own collectstatic.
+build = "bash build_frontend.sh"
+
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings"
 # Keep the test database between runs; use --create-db after changing migrations.
