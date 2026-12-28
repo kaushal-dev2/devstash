@@ -21,7 +21,7 @@ In Progress
 ## Slices
 
 - [x] 1. Project and settings (no `migrate`)
-- [ ] 2. Custom User, first migration, `createsuperuser`
+- [x] 2. Custom User, first migration, `createsuperuser`
 - [ ] 3. Tests
 
 ## Notes
@@ -32,7 +32,9 @@ In Progress
 - Ruff keeps its default line length (88), as I asked.
 - `requires-python` is `>=3.12,<3.13`, so uv and Vercel can't pick a newer Python.
 - With an unreachable database, `runserver` stops at startup, so the 503 health response is tested in slice 3 with a simulated failure.
+- `startapp` files `tests.py` and `views.py` removed: tests go in `accounts/tests/` (slice 3), views come with the profile (step 15).
+- First `migrate` applied to the Neon development branch on 2026-12-28. The User table is fixed from here: change it only with new migrations.
 
 ## Last step
 
-Slice 1 committed. Slice 2 plan presented. Waiting for approval.
+Slice 2 committed; superuser created and admin sign-in checked. Slice 3 plan presented. Waiting for approval.
