@@ -1,0 +1,19 @@
+import type { ItemTypeSummary } from '@/types/itemType'
+
+// An item as lists show it: the dashboard now, item lists from step 18.
+export interface ItemSummary {
+  id: string
+  title: string
+  description: string
+  /** Text content; empty for links and files. */
+  content: string
+  /** Address for links; empty for other types. */
+  url: string
+  is_favorite: boolean
+  is_pinned: boolean
+  item_type: ItemTypeSummary
+  /** Tag names. */
+  tags: string[]
+  /** ISO 8601, UTC. */
+  updated_at: string
+}

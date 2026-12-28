@@ -1,3 +1,5 @@
+import type { ItemTypeSummary } from '@/types/itemType'
+
 // A collection as the sidebar lists it.
 export interface SidebarCollection {
   id: string
@@ -11,4 +13,11 @@ export interface SidebarCollection {
 export interface SidebarCollections {
   favorites: SidebarCollection[]
   recents: SidebarCollection[]
+}
+
+// A collection card on the dashboard: the sidebar fields plus what the card shows.
+export interface DashboardCollection extends SidebarCollection {
+  description: string
+  /** The types of the items it holds, one entry per type. */
+  item_types: ItemTypeSummary[]
 }

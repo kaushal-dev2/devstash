@@ -28,13 +28,13 @@ I own this order. Re-order it any time a feature teaches me something.
 | # | Feature | Status | Depends on | Size | Spec |
 |---|---------|--------|------------|------|------|
 | 5 | Dashboard layout: top bar, collapsible sidebar, mobile drawer (ported) | done | 3 | M | dashboard-layout-spec |
-| 6 | Dashboard content on mock data: stats, collections, pinned and recent items | next | 5 | M | dashboard-content-spec |
+| 6 | Dashboard content on mock data: stats, collections, pinned and recent items | done | 5 | M | dashboard-content-spec |
 
 ### Phase 3 · Data and first deploy (gate: live on Vercel, migrations clean)
 
 | # | Feature | Status | Depends on | Size | Spec |
 |---|---------|--------|------------|------|------|
-| 7 | Core models: ItemType (+ system-type data migration), Item, Tag, Collection, ItemCollection, indexes, admin | backlog | 2 | M | core-models-spec |
+| 7 | Core models: ItemType (+ system-type data migration), Item, Tag, Collection, ItemCollection, indexes, admin | next | 2 | M | core-models-spec |
 | 8 | Demo seed command: `seed_demo` (demo user, 5 collections, 17 items) | backlog | 7 | S | seed-demo-spec |
 | 9 | Dashboard API with real data: `/api/dashboard/`, `/api/item-types/`, replace mock data | backlog | 6, 7 | M | dashboard-api-spec |
 | 10 | Research: deploying on Vercel as one project. Build React inside the Django build, `collectstatic`, catch-all view, migrations, regions, env vars; fallbacks: two projects, Render → `docs/deploy-plan.md` | backlog | 9 | S | research/vercel-deploy-research |
