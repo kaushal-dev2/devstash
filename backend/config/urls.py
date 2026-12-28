@@ -1,4 +1,3 @@
-from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path, re_path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
@@ -11,12 +10,9 @@ urlpatterns = [
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="docs"),
     path("api/", include("stash.urls")),
+    # Sign up, sign in, sign out and the session, for React (allauth headless).
+    path("_allauth/", include("allauth.headless.urls")),
 ]
-
-if settings.DEBUG:
-    # Development only: DRF's login page, to sign in as the demo user until
-    # allauth arrives. TODO(12): remove when allauth's sign-in exists.
-    urlpatterns += [path("api/dev-auth/", include("rest_framework.urls"))]
 
 # Last: every other path is a React page. API, auth, admin and static paths are
 # never caught (with or without the slash), so their unknown URLs keep Django's

@@ -46,12 +46,35 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "rest_framework",
     "drf_spectacular",
+    "allauth",
+    "allauth.account",
+    "allauth.headless",
     "accounts",
     "stash",
 ]
 
 # Must be set before the first migrate; changing it later is painful.
 AUTH_USER_MODEL = "accounts.User"
+
+AUTHENTICATION_BACKENDS = [
+    # The admin login (email and password against the User table).
+    "django.contrib.auth.backends.ModelBackend",
+    # Sign-in through allauth's API.
+    "allauth.account.auth_backends.AuthenticationBackend",
+]
+
+
+# Accounts (django-allauth, headless: React has the forms, allauth only the API)
+
+ACCOUNT_LOGIN_METHODS = {"email"}
+ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*"]  # React checks "confirm password"
+ACCOUNT_USER_MODEL_USERNAME_FIELD = None  # our User has no username
+# TODO(13): verification, switched by EMAIL_VERIFICATION_REQUIRED.
+ACCOUNT_EMAIL_VERIFICATION = "none"
+HEADLESS_ONLY = True  # never serve allauth's own HTML pages
+
+# No email is delivered: every email is printed to the log (see the overview).
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -60,6 +83,7 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
+    "allauth.account.middleware.AccountMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
