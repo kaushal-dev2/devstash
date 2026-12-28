@@ -151,7 +151,7 @@ if not DEBUG:
     # Start small: a wrong HSTS value can lock browsers out for its whole length.
     # Raise to 31536000 once production is known to work.
     SECURE_HSTS_SECONDS = 3600
-    # Covers only *.devstash.vercel.app, which has no subdomains. Vercel's
+    # Covers only *.devstash-five-pearl.vercel.app, which has no subdomains. Vercel's
     # preview addresses sit beside it, not under it.
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 

@@ -38,13 +38,13 @@ I own this order. Re-order it any time a feature teaches me something.
 | 8 | Demo seed command: `seed_demo` (demo user, 5 collections, 18 items) | done | 7 | S | seed-demo-spec |
 | 9 | Dashboard API with real data: `/api/dashboard/`, `/api/item-types/`, replace mock data | done | 6, 7 | M | dashboard-api-spec |
 | 10 | Research: deploying on Vercel as one project. Build React inside the Django build, `collectstatic`, catch-all view, migrations, regions, env vars; fallbacks: two projects, Render → `docs/deploy-plan.md` | done | 9 | S | research/vercel-deploy-research |
-| 11 | First production deploy on Vercel: one project serving React and Django, Neon `production` branch, migrations applied, `check --deploy` clean | next | 10 | M | first-deploy-spec |
+| 11 | First production deploy on Vercel: one project serving React and Django, Neon `production` branch, migrations applied, `check --deploy` clean | done | 10 | M | first-deploy-spec |
 
 ### Phase 4 · Auth (gate: auth audit clean)
 
 | # | Feature | Status | Depends on | Size | Spec |
 |---|---------|--------|------------|------|------|
-| 12 | Auth phase 1: allauth headless, register, sign in/out, session hook, `RequireAuth`, API locked to signed-in users, case-insensitive unique email (lowercase on save + `Lower("email")` constraint, found in the step 2 review); remove the DEBUG-only `/api/dev-auth/` sign-in page (added in step 9) | backlog | 11 | M | auth-phase-1-spec |
+| 12 | Auth phase 1: allauth headless, register, sign in/out, session hook, `RequireAuth`, API locked to signed-in users, case-insensitive unique email (lowercase on save + `Lower("email")` constraint, found in the step 2 review); remove the DEBUG-only `/api/dev-auth/` sign-in page (added in step 9) | next | 11 | M | auth-phase-1-spec |
 | 13 | Auth phase 2: email verification and password reset with the console email backend; verification required in dev, optional in production; "emails aren't delivered" notice | backlog | 12 | M | auth-phase-2-spec |
 | 14 | Auth phase 3: sign in with GitHub | backlog | 12 | S | auth-phase-3-spec |
 | 15 | Profile: `/api/me/` (usage, plan, feature flags), change password, delete account | backlog | 13 | M | profile-spec |

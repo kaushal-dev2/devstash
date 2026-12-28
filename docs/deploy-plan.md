@@ -38,7 +38,7 @@ Every **To test** is listed at the end.
 - **Settings:**
   - `STATIC_ROOT = BASE_DIR / "staticfiles"` (already in `.gitignore`)
   - `STATICFILES_DIRS = [BASE_DIR / "frontend_build"]`, only when that folder exists. Otherwise local `runserver` and the tests warn that the folder is missing.
-- **Vite `base: "/static/"`:** Vite rewrites the asset URLs in `index.html`, CSS and JavaScript imports to start with the base (Vite build guide). So `/static/assets/index-<hash>.js` reaches Django's `STATIC_URL`. The dev server ignores `base` for the app's own paths, so `npm run dev` keeps working.
+- **Vite `base: "/static/"`:** Vite rewrites the asset URLs in `index.html`, CSS and JavaScript imports to start with the base (Vite build guide). So `/static/assets/index-<hash>.js` reaches Django's `STATIC_URL`. **Correction (step 11):** the dev server does use `base`, so `npm run dev` would move to `localhost:5173/static/`. The config sets `base` only for builds: `base: command === 'build' ? '/static/' : '/'`.
 - **Keep Django's default static storage for now.**
   - Vite already gives its files hashed names.
   - `ManifestStaticFilesStorage` raises `ValueError` at runtime for any file missing from its manifest, and it rewrites `url()` in CSS, which can break on Vite's output.
@@ -47,7 +47,7 @@ Every **To test** is listed at the end.
 
 ### 4. The catch-all view
 
-- **The route:** add it last in `config/urls.py`, as a `re_path` that skips the reserved prefixes: `^(?!api/|_allauth/|admin/|static/).*$`.
+- **The route:** add it last in `config/urls.py`, as a `re_path` that skips the reserved prefixes: `^(?!(?:api|_allauth|admin|static)(?:/|$)).*$`. (Step 11 changed it from `^(?!api/|...)`, which let `/admin` and `/api` without the slash reach React.)
   - Unknown `/api/...` paths still get Django's 404, so the API never returns HTML.
   - Page routes such as `/dashboard` and `/items/snippets` get `index.html`, and React Router takes over. React's own "Page not found" page handles unknown pages.
 - **The view:** it reads `settings.BASE_DIR / "frontend_build" / "index.html"` once and returns it with `Cache-Control: no-cache`, so a new deploy is picked up straight away. The hashed assets under `/static/` can be cached for a long time.
@@ -115,7 +115,7 @@ Everything goes in one `if not DEBUG:` block in `settings.py`, so local developm
 | `SECURE_PROXY_SSL_HEADER` | `("HTTP_X_FORWARDED_PROTO", "https")` | Vercel ends HTTPS at its edge. **Without this, Django thinks requests are HTTP and the CSRF origin check fails**, for the same reason as the Vite proxy bug in step 9. Safe only if Vercel sets the header itself and overwrites any value the client sends. **To test.** |
 | `SECURE_SSL_REDIRECT` | `True` | Vercel already redirects HTTP to HTTPS. With the proxy header right, this does no harm. Without it, it causes an endless redirect loop. |
 | `SESSION_COOKIE_SECURE`, `CSRF_COOKIE_SECURE` | `True` | Cookies only over HTTPS |
-| `SECURE_HSTS_SECONDS` | `3600` at first, then `31536000` once it works | Django warns that a wrong value "can irreversibly (for some time) break your site". No `INCLUDE_SUBDOMAINS` or `PRELOAD` on `vercel.app`. |
+| `SECURE_HSTS_SECONDS` | `3600` at first, then `31536000` once it works | Django warns that a wrong value "can irreversibly (for some time) break your site". Step 11 also sets `SECURE_HSTS_INCLUDE_SUBDOMAINS` (it covers only the project's own `*.devstash-five-pearl.vercel.app`) and silences `security.W021`: a `vercel.app` address can't be preloaded. |
 | `CSRF_TRUSTED_ORIGINS` | not needed | It's for cross-origin requests. Pages and API share one origin. Only the two-project fallback needs it. |
 | `LOGGING` | a console handler at `INFO` for `django` | With `DEBUG` off, Django's default logging prints no errors. Vercel keeps runtime logs for 1 hour on Hobby. The console email backend (step 13) writes to stdout either way. |
 
@@ -207,7 +207,7 @@ build: {
   outDir: '../backend/frontend_build',
   emptyOutDir: true,
 },
-base: '/static/',
+base: command === 'build' ? '/static/' : '/', // function form: defineConfig(({ command }) => ({ ... }))
 ```
 
 **`backend/config/settings.py`:**
@@ -232,6 +232,9 @@ if not DEBUG:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_HSTS_SECONDS = 3600  # raise to 31536000 once production works
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+
+SILENCED_SYSTEM_CHECKS = ["security.W021"]  # no preload on vercel.app
 
 LOGGING = {
     "version": 1,
@@ -244,7 +247,7 @@ LOGGING = {
 **`backend/config/views.py` and `config/urls.py`:** the catch-all view, added last.
 
 ```python
-re_path(r"^(?!api/|_allauth/|admin/|static/).*$", FrontendView.as_view(), name="frontend")
+re_path(r"^(?!(?:api|_allauth|admin|static)(?:/|$)).*$", FrontendView.as_view(), name="frontend")
 ```
 
 `FrontendView` returns `FRONTEND_BUILD_DIR / "index.html"` with `Cache-Control: no-cache`, or a 404 when the file doesn't exist. It needs tests for:
@@ -296,6 +299,31 @@ re_path(r"^(?!api/|_allauth/|admin/|static/).*$", FrontendView.as_view(), name="
 8. **The cold start time** after 5 or more idle minutes.
 9. **Whether a CLI-created project can link to GitHub later.** This only matters if we deploy from the CLI first.
 10. **The commercial-use wording** in Vercel's current terms, before stretch S3.
+
+### Results from step 11 (2026-12-28)
+
+Live at `https://devstash-five-pearl.vercel.app` (the name `devstash.vercel.app` was taken). Build log: about 22 s, Vercel CLI 69.8.0, uv 0.13.9, Python 3.12.
+
+| # | Result |
+| --- | --- |
+| 1 | **Yes.** `npm ci` and `npm run build` run in the Python build (npm prints a harmless `Unknown env config "cache-dir"` warning). No fallback needed. |
+| 2 | **Yes.** Order: install from `uv.lock`, then `bash build_frontend.sh`, then Vercel loads Django's settings and runs `collectstatic`. Settings load after the build, so `STATICFILES_DIRS` sees `frontend_build/`. |
+| 3 | **Yes.** `/items/snippets` returns `index.html`, so `FrontendView` can read it inside the function. |
+| 4 | **Yes.** `/dashboard` and `/items/snippets` reach Django; `/api/unknown/` stays a Django 404. No rewrites needed. |
+| 5 | **Yes.** Admin sign-in works over HTTPS, and a test POST with a wrong password got the normal form error, not a CSRF 403. `http://` gets a 308 to `https://` from Vercel before Django. |
+| 6 | **Partly.** The log says "Installing required dependencies from uv.lock". It doesn't show whether the `dev` group is left out. |
+| 7 | **Not shown.** The build log doesn't print the function size. The function works and deploys in about 12 s; check the size in the deployment's Functions tab if it ever matters. |
+| 8 | **Not measured yet.** Warm requests take about 0.14–0.25 s. A cold start showed "Loading your dashboard…" for about a second. |
+| 9 | **Not needed:** the project was imported from GitHub. |
+| 10 | **Not checked:** only matters before stretch S3. |
+
+**Also learned:**
+
+- **The function region is `sin1`** (`x-vercel-id: bom1::sin1::…`: Mumbai edge, Singapore function). The build itself runs in `iad1`, which doesn't matter.
+- **The first deploy fails by design:** with no variables, Vercel can't load Django's settings (`DJANGO_SETTINGS_FAILED`). Add the 4 Production variables, then redeploy.
+- **`DJANGO_ALLOWED_HOSTS` must be the domain under Settings → Domains.** A wrong one gives `Bad Request (400)` and `DisallowedHost` in the runtime log. Per-deployment URLs (`devstash-<id>-kaushals-projects.vercel.app`) also give 400, and are behind Vercel Authentication anyway.
+- **Security headers on every response:** HSTS 3600 with `includeSubDomains`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy` and `Cross-Origin-Opener-Policy` `same-origin`.
+- **The runtime log prints `/var/.env not found`** on each cold start. It's django-environ looking for a `.env` that production doesn't need; harmless.
 
 ---
 

@@ -18,8 +18,8 @@ dev = [
 ]
 
 [tool.vercel.scripts]
-# Vercel runs this after installing the Python dependencies. Step 11 checks
-# whether it runs before or after Vercel's own collectstatic.
+# Vercel runs this after installing the Python dependencies and before its own
+# collectstatic (confirmed in step 11), so the React files get collected.
 build = "bash build_frontend.sh"
 
 [tool.pytest.ini_options]
