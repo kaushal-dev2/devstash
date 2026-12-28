@@ -21,7 +21,7 @@ In Progress
 ## Slices
 
 - [x] 1. Vite, Tailwind and shadcn
-- [ ] 2. Router, data and API client
+- [x] 2. Router, data and API client
 - [ ] 3. Tests
 
 ## Notes
@@ -32,7 +32,13 @@ In Progress
 - create-vite now defaults to Oxlint; `--eslint` kept ESLint, as the standards say.
 - shadcn 4 setup: Radix base (so DevStash's `components/ui/` ports cleanly), "Vega" preset (the classic shadcn look), neutral colours, lucide icons. It also added the Inter font, `tw-animate-css`, and `cn`: shadcn's own package that replaces `clsx` + `tailwind-merge`. All checked: published by shadcn, no install scripts, `npm audit` clean.
 - ESLint's fast-refresh rule is off for `src/components/ui/` only, because shadcn files export variants next to components.
+- React Router 8: `createBrowserRouter` and `Link` come from `react-router`; `RouterProvider` comes from `react-router/dom`, the browser entry point.
+- Queries retry once, and never on 4xx errors, so "can't reach the server" shows in about a second.
+- With Django stopped, Vite's proxy returns 502, which the page shows as "can't reach the server".
+- The first health call can take a few seconds while Neon wakes up.
+- "Database unreachable" can't be shown in the browser, because `runserver` won't start with a bad `DATABASE_URL`. Slice 3 covers it with a unit test.
+- Cookies on `localhost` are shared between ports, so a Django admin session from :8000 also signs you in at :5173.
 
 ## Last step
 
-Slice 1 committed. Slice 2 plan presented. Waiting for approval.
+Slice 2 committed. Slice 3 plan presented. Waiting for approval.

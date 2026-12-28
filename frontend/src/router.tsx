@@ -1,0 +1,11 @@
+import { createBrowserRouter } from 'react-router'
+
+import { DashboardPage } from '@/pages/DashboardPage'
+import { HomePage } from '@/pages/HomePage'
+import { NotFoundPage } from '@/pages/NotFoundPage'
+
+export const router = createBrowserRouter([
+  { path: '/', element: <HomePage /> },
+  { path: '/dashboard', element: <DashboardPage /> },
+  { path: '*', element: <NotFoundPage /> },
+])
