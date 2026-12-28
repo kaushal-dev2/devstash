@@ -21,7 +21,7 @@ In Progress
 
 - [x] 1. Backend accounts
 - [x] 2. Sign-in and register pages
-- [ ] 3. Guard and layout, then a live check
+- [x] 3. Guard and layout, then a live check (local part; the live check runs after the push)
 
 ## Notes
 
@@ -32,4 +32,4 @@ In Progress
 
 ## Last step
 
-Slice 1 committed (154d29a). Slice 2 built: auth hooks, allauth error mapping, /sign-in and /register with safe next; 113 Vitest tests; checked in the browser (2 throwaway dev users: step12-4m94ku@ and step12-signin-d47lih@example.com). Waiting for commit.
+All 3 slices committed (154d29a, beb765b, slice 3). Slice 3: RequireAuth, real email in the menu, Sign out, 403 links to /sign-in; 122 Vitest and 145 pytest pass; whole flow checked locally (throwaway dev user step12-s3-qwzdj1@example.com). Next: review; you migrate production before the push.

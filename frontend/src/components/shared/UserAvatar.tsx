@@ -7,8 +7,10 @@ interface UserAvatarProps {
   className?: string
 }
 
+// A name gives its initials ("John Doe" → "JD"); an email its first letter.
 function getInitials(name: string | undefined): string {
   if (!name) return '?'
+  if (name.includes('@')) return name[0].toUpperCase()
   return name
     .split(' ')
     .map((part) => part[0])

@@ -5,16 +5,16 @@ import { SidebarNav } from '@/components/layout/SidebarNav'
 import { UserMenu } from '@/components/layout/UserMenu'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import type { SessionUser } from '@/types/auth'
 import type { SidebarCollections } from '@/types/collection'
 import type { ItemType } from '@/types/itemType'
-import type { User } from '@/types/user'
 
 interface SidebarProps {
   isCollapsed: boolean
   onToggle: () => void
   itemTypes: ItemType[]
   collections: SidebarCollections
-  user: User
+  user: SessionUser
 }
 
 // The desktop sidebar (1024px and wider). Smaller screens use MobileSidebar.

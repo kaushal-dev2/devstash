@@ -1,11 +1,10 @@
-// Test data shaped like the API's responses. The app itself uses only MOCK_USER,
-// until the session provides the user in step 12.
+// Test data shaped like the API's responses. Only tests use it.
 // Values follow DevStash's mock data and the dashboard screenshot.
+import type { SessionUser } from '@/types/auth'
 import type { DashboardCollection, SidebarCollection, SidebarCollections } from '@/types/collection'
 import type { Dashboard } from '@/types/dashboard'
 import type { ItemSummary } from '@/types/item'
 import type { ItemType, ItemTypeSummary } from '@/types/itemType'
-import type { User } from '@/types/user'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -15,9 +14,11 @@ function daysAgo(days: number): string {
   return new Date(Date.now() - days * DAY_MS).toISOString()
 }
 
-export const MOCK_USER: User = {
+export const MOCK_SESSION_USER: SessionUser = {
+  id: 1,
+  display: 'demo@devstash.io',
   email: 'demo@devstash.io',
-  name: 'John Doe',
+  has_usable_password: true,
 }
 
 export const MOCK_ITEM_TYPES: ItemType[] = [

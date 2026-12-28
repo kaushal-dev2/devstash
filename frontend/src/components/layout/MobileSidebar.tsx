@@ -8,16 +8,16 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
+import type { SessionUser } from '@/types/auth'
 import type { SidebarCollections } from '@/types/collection'
 import type { ItemType } from '@/types/itemType'
-import type { User } from '@/types/user'
 
 interface MobileSidebarProps {
   isOpen: boolean
   onClose: () => void
   itemTypes: ItemType[]
   collections: SidebarCollections
-  user: User
+  user: SessionUser
 }
 
 // The sidebar as a left-side drawer, for screens narrower than 1024px.

@@ -1,5 +1,6 @@
 import { createBrowserRouter, type RouteObject } from 'react-router'
 
+import { RequireAuth } from '@/components/auth/RequireAuth'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
 import { DashboardPage } from '@/pages/DashboardPage'
 import { HomePage } from '@/pages/HomePage'
@@ -25,11 +26,17 @@ export const routes: RouteObject[] = [
   { path: '/sign-in', element: <SignInPage /> },
   { path: '/register', element: <RegisterPage /> },
   {
-    // Layout route: no path of its own, it wraps the signed-in pages.
-    element: <DashboardLayout />,
+    // Layout routes: no path of their own. RequireAuth sends signed-out visitors
+    // to /sign-in; DashboardLayout draws the frame around the signed-in pages.
+    element: <RequireAuth />,
     children: [
-      { path: '/dashboard', element: <DashboardPage /> },
-      ...NOT_BUILT_PATHS.map((path) => ({ path, element: <NotBuiltPage /> })),
+      {
+        element: <DashboardLayout />,
+        children: [
+          { path: '/dashboard', element: <DashboardPage /> },
+          ...NOT_BUILT_PATHS.map((path) => ({ path, element: <NotBuiltPage /> })),
+        ],
+      },
     ],
   },
   { path: '*', element: <NotFoundPage /> },

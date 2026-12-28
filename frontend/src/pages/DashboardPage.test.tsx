@@ -19,17 +19,18 @@ afterEach(() => {
   vi.mocked(apiGet).mockReset()
 })
 
-function renderDashboard() {
+// RequireAuth checks the session first, so the page's <main> appears a moment later.
+async function renderDashboard() {
   const router = createMemoryRouter(routes, { initialEntries: ['/dashboard'] })
   renderWithQueryClient(<RouterProvider router={router} />)
-  return within(screen.getByRole('main'))
+  return within(await screen.findByRole('main'))
 }
 
 describe('DashboardPage', () => {
   it('shows the stats and the Collections, Pinned and Recent Items sections', async () => {
     mockApiGetByPath()
 
-    const main = renderDashboard()
+    const main = await renderDashboard()
 
     expect(await main.findByText('Total Items')).toBeInTheDocument()
     expect(main.getByRole('heading', { name: 'Dashboard' })).toBeInTheDocument()
@@ -39,31 +40,31 @@ describe('DashboardPage', () => {
     expect(vi.mocked(apiGet)).toHaveBeenCalledWith('/api/dashboard/')
   })
 
-  it('shows a loading line until the data arrives', () => {
+  it('shows a loading line until the data arrives', async () => {
     mockApiGetPending()
 
-    const main = renderDashboard()
+    const main = await renderDashboard()
 
     expect(main.getByText('Loading your dashboard…')).toBeInTheDocument()
     expect(main.queryByText('Total Items')).not.toBeInTheDocument()
   })
 
-  it('says when you are signed out and links to the dev sign-in page', async () => {
+  it('says when the session ended and links to sign in again', async () => {
     mockApiGetByPath({ '/api/dashboard/': SIGNED_OUT })
 
-    const main = renderDashboard()
+    const main = await renderDashboard()
 
     expect(await main.findByText("You're signed out.")).toBeInTheDocument()
-    expect(main.getByRole('link', { name: 'Sign in (development)' })).toHaveAttribute(
+    expect(main.getByRole('link', { name: 'Sign in again' })).toHaveAttribute(
       'href',
-      '/api/dev-auth/login/?next=/dashboard',
+      '/sign-in?next=%2Fdashboard',
     )
   })
 
   it('says the dashboard could not load for other errors', async () => {
     mockApiGetByPath({ '/api/dashboard/': new ApiError('Server error', { status: 500 }) })
 
-    const main = renderDashboard()
+    const main = await renderDashboard()
 
     expect(
       await main.findByText("Couldn't load your dashboard. Try again later."),
@@ -79,7 +80,7 @@ describe('DashboardPage', () => {
         <RouterProvider router={router} />
       </QueryClientProvider>,
     )
-    const main = within(screen.getByRole('main'))
+    const main = within(await screen.findByRole('main'))
     expect(await main.findByText('Total Items')).toBeInTheDocument()
 
     mockApiGetByPath({ '/api/dashboard/': SIGNED_OUT })
