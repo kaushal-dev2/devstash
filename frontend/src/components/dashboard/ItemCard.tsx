@@ -1,28 +1,38 @@
 // Adapted from DevStash by Brad Traversy, MIT License.
 import { Check, Copy, Pin, Star } from 'lucide-react'
-import { createElement, useEffect, useRef, useState } from 'react'
+import { createElement } from 'react'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { useCopy } from '@/hooks/useCopy'
+import { useItemDrawer } from '@/hooks/useItemDrawer'
 import { formatRelativeDate } from '@/lib/format'
 import { getItemTypeIcon } from '@/lib/itemTypes'
 import type { ItemSummary } from '@/types/item'
 
 const MAX_TAGS = 3
-const COPIED_MS = 2000
 
 interface ItemCardProps {
   item: ItemSummary
 }
 
-// Clicking the card opens the item drawer from step 19.
+// Clicking anywhere on the card (or Enter on it) opens the item drawer. A full-size
+// button lies over the content; the Copy button sits above it, so copying never
+// opens the drawer, and no button is nested inside another.
 export function ItemCard({ item }: ItemCardProps) {
   const color = item.item_type.color
   const copyText = item.content || item.url
+  const { openItem } = useItemDrawer()
 
   return (
     <Card className="group relative border-l-3 border-transparent py-0" style={{ borderLeftColor: color }}>
+      <button
+        type="button"
+        className="absolute inset-0 z-10 cursor-pointer rounded-[inherit] outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        onClick={() => openItem(item.id)}
+        aria-label={`Open ${item.title}`}
+      />
       <CardContent className="flex-row items-start gap-3 px-4 pt-6 pb-14">
         <div
           className="flex size-10 shrink-0 items-center justify-center rounded-full"
@@ -91,7 +101,7 @@ function ItemTags({ tags }: ItemTagsProps) {
   }
 
   return (
-    <ul className="absolute bottom-3 left-4 flex flex-wrap gap-1" aria-label="Tags">
+    <ul className="pointer-events-none absolute bottom-3 left-4 flex flex-wrap gap-1" aria-label="Tags">
       {tags.slice(0, MAX_TAGS).map((tag) => (
         <li key={tag}>
           <Badge variant="secondary" className="text-xs text-muted-foreground">
@@ -108,30 +118,14 @@ interface CopyButtonProps {
 }
 
 function CopyButton({ text }: CopyButtonProps) {
-  const [copied, setCopied] = useState(false)
-  const timerRef = useRef<number | undefined>(undefined)
-
-  // Stop the "copied" timer if the card leaves the page first.
-  useEffect(() => () => window.clearTimeout(timerRef.current), [])
-
-  async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(text)
-    } catch {
-      // Copying can fail (no permission, insecure page). The icon just stays as it was.
-      return
-    }
-    setCopied(true)
-    window.clearTimeout(timerRef.current)
-    timerRef.current = window.setTimeout(() => setCopied(false), COPIED_MS)
-  }
+  const { copied, copy } = useCopy()
 
   return (
     <Button
       variant="ghost"
       size="icon-sm"
-      className="absolute right-2 bottom-3 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
-      onClick={handleCopy}
+      className="absolute right-2 bottom-3 z-20 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100"
+      onClick={() => copy(text)}
       aria-label={copied ? 'Copied' : 'Copy'}
     >
       {copied ? (

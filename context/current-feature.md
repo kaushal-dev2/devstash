@@ -19,7 +19,7 @@ In Progress
 ## Slices
 
 - [x] 1. Backend: detail endpoint, serializer, tests
-- [ ] 2. React: provider, hook, drawer, clickable cards, scroll fix, tests; one browser check
+- [x] 2. React: provider, hook, drawer, clickable cards, scroll fix, tests; one browser check
 
 ## Notes
 

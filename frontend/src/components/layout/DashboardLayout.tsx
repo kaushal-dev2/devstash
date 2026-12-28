@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { Outlet } from 'react-router'
 
+import { ItemDrawerProvider } from '@/components/items/ItemDrawerProvider'
 import { MobileSidebar } from '@/components/layout/MobileSidebar'
 import { Sidebar } from '@/components/layout/Sidebar'
 import { TopBar } from '@/components/layout/TopBar'
@@ -24,6 +25,7 @@ export function DashboardLayout() {
   if (!user) return null
 
   return (
+    <ItemDrawerProvider>
     <div className="flex h-svh flex-col">
       <TopBar onMenuClick={() => setIsMobileSidebarOpen(true)} />
       <div className="flex flex-1 overflow-hidden">
@@ -50,5 +52,6 @@ export function DashboardLayout() {
         </main>
       </div>
     </div>
+    </ItemDrawerProvider>
   )
 }

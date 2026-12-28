@@ -24,3 +24,9 @@ export function formatRelativeDate(date: Date | string): string {
     year: diffDays > 365 ? 'numeric' : undefined,
   })
 }
+
+/** A full date for item details: "15 January 2026" (Indian English). */
+export function formatLongDate(date: Date | string): string {
+  const dateObj = typeof date === 'string' ? new Date(date) : date
+  return dateObj.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
+}

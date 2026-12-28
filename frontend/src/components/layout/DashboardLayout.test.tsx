@@ -4,6 +4,7 @@ import { RouterProvider } from 'react-router/dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { apiDelete, apiGet } from '@/api/client'
+import { MOCK_DASHBOARD } from '@/lib/mockData'
 import { routes } from '@/router'
 import { mockApiGetByPath, NO_SESSION, SESSION_URL, SIGNED_OUT } from '@/test/apiMocks'
 import { renderWithQueryClient } from '@/test/utils'
@@ -119,6 +120,27 @@ describe('DashboardLayout', () => {
 
     expect(await screen.findByRole('heading', { name: 'Prompts' })).toBeInTheDocument()
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  })
+
+  it('opens an item in the drawer, closes it with Escape and refocuses the card', async () => {
+    const item = MOCK_DASHBOARD.recent_items[0]
+    const detail = { ...item, content_type: 'TEXT', language: '', collections: [], created_at: item.updated_at }
+    const fallback = vi.mocked(apiGet).getMockImplementation()!
+    vi.mocked(apiGet).mockImplementation(((path: string) =>
+      path === `/api/items/${item.id}/` ? Promise.resolve(detail) : fallback(path)) as typeof apiGet)
+    renderAt('/dashboard')
+
+    // The item can show in both Pinned and Recent; either card opens the same item.
+    const card = (await screen.findAllByRole('button', { name: `Open ${item.title}` }))[0]
+    card.focus()
+    fireEvent.click(card)
+
+    const drawer = await screen.findByRole('dialog', { name: item.title })
+    expect(within(drawer).getByRole('heading', { name: 'Details' })).toBeInTheDocument()
+    fireEvent.keyDown(drawer, { key: 'Escape' })
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    // Focus goes back to the card that opened the drawer.
+    await waitFor(() => expect(card).toHaveFocus())
   })
 
   it('opens the user menu with Profile, Settings and Sign out', async () => {

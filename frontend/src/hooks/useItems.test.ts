@@ -2,7 +2,7 @@ import { renderHook, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { apiGet } from '@/api/client'
-import { itemsUrl, useItems } from '@/hooks/useItems'
+import { itemsUrl, useItem, useItems } from '@/hooks/useItems'
 import { MOCK_DASHBOARD } from '@/lib/mockData'
 import { createQueryWrapper } from '@/test/utils'
 import type { PaginatedItems } from '@/types/item'
@@ -75,3 +75,23 @@ describe('useItems', () => {
     expect(result.current.isPending).toBe(true)
   })
 })
+
+describe('useItem', () => {
+  it('fetches one item in full', async () => {
+    const detail = { ...PAGE.results[0], content_type: 'TEXT', language: '', collections: [], created_at: PAGE.results[0].updated_at }
+    apiGetMock.mockResolvedValue(detail)
+
+    const { result } = renderHook(() => useItem('abc'), { wrapper: createQueryWrapper() })
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    expect(apiGetMock).toHaveBeenCalledWith('/api/items/abc/')
+    expect(result.current.data).toEqual(detail)
+  })
+
+  it('fetches nothing without an id', () => {
+    renderHook(() => useItem(null), { wrapper: createQueryWrapper() })
+
+    expect(apiGetMock).not.toHaveBeenCalled()
+  })
+})
+

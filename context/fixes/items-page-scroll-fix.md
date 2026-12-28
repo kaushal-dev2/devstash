@@ -1,6 +1,6 @@
 # Items page doesn't scroll to the top on a page change
 
-Found while loading step 19 (2026-12-29).
+Found while loading step 19 (2026-12-29). **Fixed in step 19** (`ItemsPage.tsx` now scrolls `<main>`; a test pins it).
 
 ## What happens
 
