@@ -215,6 +215,7 @@ AI, payments and file storage use the same pattern:
 - `conftest.py` switches to a fast password hasher for every test. Never copy that setting into `config/settings.py`.
 - External services are never called in tests. Use the fake providers, and `unittest.mock.patch` for anything else.
 - Time-dependent code calls `timezone.now()`; tests patch it to a fixed time.
+- To test a model's `full_clean()` errors, build or change the object in memory (`Item(...)`, or set the field after saving). Don't save invalid values first: the database may refuse them (for example a value longer than the column) before Django's validation runs.
 - `uv run pytest` reuses the test database (`--reuse-db` is set in `pyproject.toml`). Run `uv run pytest --create-db` after changing migrations.
 
 ### Frontend (Vitest + React Testing Library)
