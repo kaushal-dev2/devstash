@@ -471,3 +471,195 @@ class TestCreateTags:
         assert calls == ["react", "hooks"]
         assert not Item.objects.exists()
         assert not Tag.objects.exists()
+
+
+class TestUpdate:
+    def test_the_owner_changes_every_field(
+        self, user: User, client_for: ClientFor, make_item: MakeItem
+    ) -> None:
+        item = make_item(user, title="Old", language="javascript")
+        body = {
+            "title": "New",
+            "description": "Now described",
+            "content": "export const x = 1",
+            "language": "typescript",
+            "tags": ["React", "hooks"],
+        }
+
+        response = client_for(user).patch(detail_url(item.pk), body, format="json")
+
+        assert response.status_code == 200
+        assert response.data["title"] == "New"
+        assert response.data["description"] == "Now described"
+        assert response.data["content"] == "export const x = 1"
+        assert response.data["language"] == "typescript"
+        assert sorted(response.data["tags"]) == ["hooks", "react"]
+        item.refresh_from_db()
+        assert item.title == "New"
+
+    def test_tags_sent_replace_the_old_ones(
+        self, user: User, client_for: ClientFor, make_item: MakeItem
+    ) -> None:
+        item = make_item(user)
+        item.tags.add(Tag.objects.create(user=user, name="old"))
+
+        response = client_for(user).patch(
+            detail_url(item.pk), {"tags": ["new"]}, format="json"
+        )
+
+        assert response.data["tags"] == ["new"]
+        assert Tag.objects.filter(user=user, name="old").exists()  # kept, unused
+
+    def test_tags_left_out_stay(
+        self, user: User, client_for: ClientFor, make_item: MakeItem
+    ) -> None:
+        item = make_item(user)
+        item.tags.add(Tag.objects.create(user=user, name="react"))
+
+        response = client_for(user).patch(
+            detail_url(item.pk), {"title": "Renamed"}, format="json"
+        )
+
+        assert response.data["tags"] == ["react"]
+        assert response.data["content"] == "const useAuth = () => {}"
+
+    def test_the_type_cant_change(
+        self, user: User, client_for: ClientFor, make_item: MakeItem
+    ) -> None:
+        item = make_item(user)
+
+        response = client_for(user).patch(
+            detail_url(item.pk), {"type": "note"}, format="json"
+        )
+
+        assert response.status_code == 400
+        assert "type" in response.data
+        item.refresh_from_db()
+        assert item.item_type.name == "snippet"
+
+    @pytest.mark.parametrize("url", ["", "ftp://example.com/file"])
+    def test_a_link_keeps_a_valid_url(
+        self, user: User, client_for: ClientFor, make_item: MakeItem, url: str
+    ) -> None:
+        link = make_item(
+            user,
+            item_type=system_type("link"),
+            content_type=Item.ContentType.URL,
+            content="",
+            url="https://tailwindcss.com",
+        )
+
+        response = client_for(user).patch(
+            detail_url(link.pk), {"url": url}, format="json"
+        )
+
+        assert response.status_code == 400
+        assert "url" in response.data
+        link.refresh_from_db()
+        assert link.url == "https://tailwindcss.com"
+
+    def test_fields_the_type_doesnt_use_stay_empty(
+        self, user: User, client_for: ClientFor, make_item: MakeItem
+    ) -> None:
+        note = make_item(user, item_type=system_type("note"))
+
+        response = client_for(user).patch(
+            detail_url(note.pk),
+            {"url": "https://example.com", "language": "python"},
+            format="json",
+        )
+
+        assert response.status_code == 200
+        assert response.data["url"] == ""
+        assert response.data["language"] == ""
+
+    def test_a_blank_title_is_refused(
+        self, user: User, client_for: ClientFor, make_item: MakeItem
+    ) -> None:
+        item = make_item(user)
+
+        response = client_for(user).patch(
+            detail_url(item.pk), {"title": "  "}, format="json"
+        )
+
+        assert response.status_code == 400
+        assert "title" in response.data
+
+    def test_signed_out_is_refused(
+        self, user: User, api_client: APIClient, make_item: MakeItem
+    ) -> None:
+        item = make_item(user)
+
+        response = api_client.patch(
+            detail_url(item.pk), {"title": "Hacked"}, format="json"
+        )
+
+        assert response.status_code == 403
+
+    def test_another_users_item_is_a_404_and_unchanged(
+        self,
+        user: User,
+        other_user: User,
+        client_for: ClientFor,
+        make_item: MakeItem,
+    ) -> None:
+        item = make_item(user, title="Mine")
+
+        response = client_for(other_user).patch(
+            detail_url(item.pk), {"title": "Theirs", "tags": ["x"]}, format="json"
+        )
+
+        assert response.status_code == 404
+        item.refresh_from_db()
+        assert item.title == "Mine"
+        assert not item.tags.exists()
+
+    def test_put_is_not_offered(
+        self, user: User, client_for: ClientFor, make_item: MakeItem
+    ) -> None:
+        item = make_item(user)
+
+        response = client_for(user).put(
+            detail_url(item.pk), {"title": "x"}, format="json"
+        )
+
+        assert response.status_code == 405
+
+
+class TestDelete:
+    def test_the_owner_deletes_and_tags_stay(
+        self, user: User, client_for: ClientFor, make_item: MakeItem
+    ) -> None:
+        item = make_item(user)
+        item.tags.add(Tag.objects.create(user=user, name="react"))
+        collection = Collection.objects.create(user=user, name="Kept")
+        item.collections.add(collection)
+
+        response = client_for(user).delete(detail_url(item.pk))
+
+        assert response.status_code == 204
+        assert not Item.objects.filter(pk=item.pk).exists()
+        assert Tag.objects.filter(user=user, name="react").exists()
+        assert Collection.objects.filter(pk=collection.pk).exists()
+
+    def test_signed_out_is_refused(
+        self, user: User, api_client: APIClient, make_item: MakeItem
+    ) -> None:
+        item = make_item(user)
+
+        assert api_client.delete(detail_url(item.pk)).status_code == 403
+        assert Item.objects.filter(pk=item.pk).exists()
+
+    def test_another_users_item_is_a_404_and_kept(
+        self,
+        user: User,
+        other_user: User,
+        client_for: ClientFor,
+        make_item: MakeItem,
+    ) -> None:
+        item = make_item(user)
+
+        response = client_for(other_user).delete(detail_url(item.pk))
+
+        assert response.status_code == 404
+        assert Item.objects.filter(pk=item.pk).exists()

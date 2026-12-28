@@ -132,11 +132,33 @@ UPLOAD_TYPES = frozenset({"file", "image"})
 CODE_TYPES = frozenset({"snippet", "command"})
 
 
-class ItemWriteSerializer(serializers.Serializer):
-    """A new item: `POST /api/items/`. Needs `user` in context.
-    TypeScript: `ItemCreateInput`."""
+TEXT_FIELDS = ("title", "description", "content", "url", "language")
 
-    type = serializers.CharField(help_text="A type's name, e.g. snippet.")
+
+def apply_type_rules(type_name: str, values: dict) -> dict:
+    """Keep only the fields the type uses, so a note never keeps a stray URL, and
+    make a link's URL required and http(s). Create and update both use it."""
+    values = dict(values)
+    if type_name == "link":
+        if not values["url"]:
+            raise serializers.ValidationError({"url": ["Enter a URL."]})
+        # The model's own validators: http or https only, a real address.
+        for validator in Item._meta.get_field("url").validators:
+            try:
+                validator(values["url"])
+            except DjangoValidationError as error:
+                raise serializers.ValidationError({"url": error.messages}) from error
+        values["content"] = ""
+    else:
+        values["url"] = ""
+    if type_name not in CODE_TYPES:
+        values["language"] = ""
+    return values
+
+
+class ItemFieldsSerializer(serializers.Serializer):
+    """The fields create and update share, with their rules."""
+
     title = serializers.CharField(max_length=200)
     description = serializers.CharField(required=False, allow_blank=True, default="")
     content = serializers.CharField(
@@ -157,6 +179,22 @@ class ItemWriteSerializer(serializers.Serializer):
         max_length=MAX_TAGS_PER_ITEM,
     )
 
+    def validate_tags(self, value: list[str]) -> list[str]:
+        """Trimmed, lowercased, empty names dropped, each name once, in order."""
+        names = [name.strip().lower() for name in value]
+        if any(len(name) > MAX_TAG_LENGTH for name in names):
+            raise serializers.ValidationError(
+                f"Each tag can be at most {MAX_TAG_LENGTH} characters."
+            )
+        return list(dict.fromkeys(name for name in names if name))
+
+
+class ItemWriteSerializer(ItemFieldsSerializer):
+    """A new item: `POST /api/items/`. Needs `user` in context.
+    TypeScript: `ItemCreateInput`."""
+
+    type = serializers.CharField(help_text="A type's name, e.g. snippet.")
+
     def validate_type(self, value: str) -> ItemType:
         item_type = (
             services.visible_item_types(self.context["user"]).filter(name=value).first()
@@ -167,32 +205,25 @@ class ItemWriteSerializer(serializers.Serializer):
             raise serializers.ValidationError("Files and images can't be added yet.")
         return item_type
 
-    def validate_tags(self, value: list[str]) -> list[str]:
-        """Trimmed, lowercased, empty names dropped, each name once, in order."""
-        names = [name.strip().lower() for name in value]
-        if any(len(name) > MAX_TAG_LENGTH for name in names):
-            raise serializers.ValidationError(
-                f"Each tag can be at most {MAX_TAG_LENGTH} characters."
-            )
-        return list(dict.fromkeys(name for name in names if name))
+    def validate(self, attrs: dict) -> dict:
+        return apply_type_rules(attrs["type"].name, attrs)
+
+
+class ItemUpdateSerializer(ItemFieldsSerializer):
+    """Changes to an item: `PATCH /api/items/{id}/`, used with `partial=True` and
+    the item as `instance`. The type can't change. TypeScript: `ItemUpdateInput`."""
 
     def validate(self, attrs: dict) -> dict:
-        """Keep only the fields the type uses, so a note never keeps a stray URL."""
-        type_name = attrs["type"].name
-        if type_name == "link":
-            if not attrs["url"]:
-                raise serializers.ValidationError({"url": ["Enter a URL."]})
-            # The model's own validators: http or https only, a real address.
-            for validator in Item._meta.get_field("url").validators:
-                try:
-                    validator(attrs["url"])
-                except DjangoValidationError as error:
-                    raise serializers.ValidationError(
-                        {"url": error.messages}
-                    ) from error
-            attrs["content"] = ""
-        else:
-            attrs["url"] = ""
-        if type_name not in CODE_TYPES:
-            attrs["language"] = ""
-        return attrs
+        if "type" in self.initial_data:
+            raise serializers.ValidationError(
+                {"type": ["The type of an item can't be changed."]}
+            )
+        item: Item = self.instance
+        # The rules apply to the item as it will be: saved values plus the changes.
+        merged = {
+            field: attrs.get(field, getattr(item, field)) for field in TEXT_FIELDS
+        }
+        values = apply_type_rules(item.item_type.name, merged)
+        if "tags" in attrs:
+            values["tags"] = attrs["tags"]
+        return values

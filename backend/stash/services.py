@@ -206,8 +206,23 @@ def create_item(user: User, data: dict) -> Item:
             url=data["url"],
             language=data["language"],
         )
-        tags = [
-            Tag.objects.get_or_create(user=user, name=name)[0] for name in data["tags"]
-        ]
-        item.tags.set(tags)
+        item.tags.set(_user_tags(user, data["tags"]))
     return items_for_detail(user).get(pk=item.pk)
+
+
+def update_item(item: Item, data: dict) -> Item:
+    """Save validated `ItemUpdateSerializer` changes in one transaction. `tags`,
+    when present, replace the item's tags; the type never changes."""
+    with transaction.atomic():
+        for field in ("title", "description", "content", "url", "language"):
+            setattr(item, field, data[field])
+        item.save()
+        if "tags" in data:
+            item.tags.set(_user_tags(item.user, data["tags"]))
+    return items_for_detail(item.user).get(pk=item.pk)
+
+
+def _user_tags(user: User, names: list[str]) -> list[Tag]:
+    """The user's tags with these clean names, made when missing. Always under
+    `user`, so another user's tag can't be attached."""
+    return [Tag.objects.get_or_create(user=user, name=name)[0] for name in names]
