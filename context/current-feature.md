@@ -22,7 +22,7 @@ In Progress
 ## Slices
 
 - [x] 1. Frame and top bar
-- [ ] 2. Sidebar and drawer
+- [x] 2. Sidebar and drawer
 - [ ] 3. Tests and responsive check
 
 ## Notes
@@ -35,7 +35,11 @@ In Progress
 - The top bar's compact breakpoint is `md` (768px), not DevStash's `sm` (640px), to match the overview's viewport table.
 - `UserAvatar` moved to slice 2, where the sidebar first uses it.
 - After switching branches with Vite running, restart the dev server: the merge recreated `frontend/` and Vite came back without the `@/` alias.
+- One `UserMenu` (button + menu) is shared by the desktop sidebar and the drawer; DevStash repeated it. Collections fold in the drawer too.
+- Collapsed sidebar: type links keep a hidden label and a `title`, so they still have a name; collections and the user details hide.
+- "View all collections" uses `end`, so it isn't highlighted on `/collections/:id`.
+- Fixed in the top bar during the tablet check: the search box shrinks and truncates, and `Ctrl K` shows only from 1024px (it wrapped at 768px).
 
 ## Last step
 
-Slice 1 committed. Slice 2 plan presented. Waiting for approval.
+Slice 2 committed. Slice 3 plan presented. Waiting for approval.

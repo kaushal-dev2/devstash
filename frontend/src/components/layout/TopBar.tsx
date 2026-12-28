@@ -46,11 +46,12 @@ export function TopBar({ onMenuClick }: TopBarProps) {
 
       <button
         type="button"
-        className="relative mx-auto hidden h-9 max-w-md flex-1 items-center rounded-md border border-input bg-background px-3 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground md:flex"
+        className="relative mx-auto hidden h-9 max-w-md min-w-0 flex-1 items-center rounded-md border border-input bg-background px-3 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground md:flex"
       >
-        <Search className="mr-2 size-4" aria-hidden="true" />
-        <span className="flex-1 text-left">Search items...</span>
-        <kbd className="pointer-events-none flex h-5 items-center gap-1 rounded border border-border bg-muted px-1.5 font-mono text-xs font-medium select-none">
+        <Search className="mr-2 size-4 shrink-0" aria-hidden="true" />
+        <span className="flex-1 truncate text-left">Search items...</span>
+        {/* Hidden on tablets, where the top bar is tight. */}
+        <kbd className="pointer-events-none hidden h-5 shrink-0 items-center gap-1 rounded border border-border bg-muted px-1.5 font-mono text-xs font-medium select-none lg:flex">
           Ctrl K
         </kbd>
       </button>
