@@ -29,4 +29,4 @@ In Progress
 
 ## Last step
 
-Slice 1 committed (1cc6e5a). Slice 2 built: build script, Vercel hook, Vite outDir and base, vercel.json, .gitignore, .gitattributes; built and served locally from port 8000. Waiting for commit.
+Slices 1 (1cc6e5a) and 2 (20e03d7) committed and merged into main for the first deploy (option 1). Slice 3 in progress: waiting for the user's Neon, migrate and Vercel steps.
