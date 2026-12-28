@@ -5,8 +5,18 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { ApiError, apiDelete, apiGet, apiPost } from '@/api/client'
 import { queryKeys } from '@/api/queryKeys'
-import { useSession, useSignIn, useSignOut, useSignUp } from '@/hooks/useAuth'
-import { NO_SESSION, SESSION_URL } from '@/test/apiMocks'
+import {
+  useEmailVerificationKey,
+  usePasswordResetKey,
+  useRequestPasswordReset,
+  useResetPassword,
+  useSession,
+  useSignIn,
+  useSignOut,
+  useSignUp,
+  useVerifyEmail,
+} from '@/hooks/useAuth'
+import { EMAIL_VERIFICATION_PENDING, NO_SESSION, SESSION_URL } from '@/test/apiMocks'
 import { createTestQueryClient } from '@/test/utils'
 import type { AuthResponse } from '@/types/auth'
 
@@ -91,6 +101,120 @@ describe('useSignIn and useSignUp', () => {
 
     expect(client.getQueryData(queryKeys.dashboard)).toBeUndefined()
     expect(client.getQueryData(queryKeys.auth.session)).toEqual(USER)
+  })
+})
+
+describe('email verification', () => {
+  it.each([
+    ['useSignIn', useSignIn],
+    ['useSignUp', useSignUp],
+  ])('%s turns a pending verification into a result, not an error', async (_, hook) => {
+    vi.mocked(apiPost).mockRejectedValue(EMAIL_VERIFICATION_PENDING)
+    const { client, wrapper } = setup()
+    const { result } = renderHook(() => hook(), { wrapper })
+
+    const outcome = await act(() =>
+      result.current.mutateAsync({ email: 'ana@example.com', password: 'pw' }),
+    )
+
+    expect(outcome).toEqual({ kind: 'verify_email' })
+    expect(client.getQueryData(queryKeys.auth.session)).toBeUndefined()
+  })
+
+  it('a plain 401 is still an error', async () => {
+    vi.mocked(apiPost).mockRejectedValue(NO_SESSION)
+    const { wrapper } = setup()
+    const { result } = renderHook(() => useSignIn(), { wrapper })
+
+    await act(() =>
+      result.current.mutateAsync({ email: 'a@b.co', password: 'pw' }).catch(() => undefined),
+    )
+
+    await waitFor(() => expect(result.current.isError).toBe(true))
+  })
+
+  it('useEmailVerificationKey sends the key in the header allauth reads', async () => {
+    vi.mocked(apiGet).mockResolvedValue({ status: 200, data: { email: 'ana@example.com', user: USER } })
+
+    const { result } = renderHook(() => useEmailVerificationKey('MQ:abc'), setup())
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    expect(apiGet).toHaveBeenCalledWith('/_allauth/browser/v1/auth/email/verify', {
+      'X-Email-Verification-Key': 'MQ:abc',
+    })
+  })
+
+  it('useVerifyEmail stores the user when allauth signs in', async () => {
+    vi.mocked(apiPost).mockResolvedValue(SIGNED_IN)
+    const { client, wrapper } = setup()
+    const { result } = renderHook(() => useVerifyEmail(), { wrapper })
+
+    const outcome = await act(() => result.current.mutateAsync('MQ:abc'))
+
+    expect(apiPost).toHaveBeenCalledWith('/_allauth/browser/v1/auth/email/verify', {
+      key: 'MQ:abc',
+    })
+    expect(outcome).toEqual({ kind: 'signed_in', user: USER })
+    expect(client.getQueryData(queryKeys.auth.session)).toEqual(USER)
+  })
+
+  it('useVerifyEmail says "sign in" when confirmed in another browser', async () => {
+    vi.mocked(apiPost).mockRejectedValue(NO_SESSION)
+    const { client, wrapper } = setup()
+    const { result } = renderHook(() => useVerifyEmail(), { wrapper })
+
+    const outcome = await act(() => result.current.mutateAsync('MQ:abc'))
+
+    expect(outcome).toEqual({ kind: 'sign_in' })
+    expect(client.getQueryData(queryKeys.auth.session)).toBeUndefined()
+  })
+})
+
+describe('password reset', () => {
+  it('useRequestPasswordReset posts the email', async () => {
+    vi.mocked(apiPost).mockResolvedValue({ status: 200 })
+    const { result } = renderHook(() => useRequestPasswordReset(), setup())
+
+    await act(() => result.current.mutateAsync({ email: 'ana@example.com' }))
+
+    expect(apiPost).toHaveBeenCalledWith('/_allauth/browser/v1/auth/password/request', {
+      email: 'ana@example.com',
+    })
+  })
+
+  it('usePasswordResetKey sends the key in the header allauth reads', async () => {
+    vi.mocked(apiGet).mockResolvedValue({ status: 200, data: { user: USER } })
+
+    const { result } = renderHook(() => usePasswordResetKey('2-abc'), setup())
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    expect(apiGet).toHaveBeenCalledWith('/_allauth/browser/v1/auth/password/reset', {
+      'X-Password-Reset-Key': '2-abc',
+    })
+  })
+
+  it("useResetPassword treats allauth's 401 as done", async () => {
+    vi.mocked(apiPost).mockRejectedValue(NO_SESSION)
+    const { result } = renderHook(() => useResetPassword(), setup())
+
+    await act(() => result.current.mutateAsync({ key: '2-abc', password: 'new-pw' }))
+
+    expect(apiPost).toHaveBeenCalledWith('/_allauth/browser/v1/auth/password/reset', {
+      key: '2-abc',
+      password: 'new-pw',
+    })
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+  })
+
+  it('useResetPassword fails on a 400', async () => {
+    vi.mocked(apiPost).mockRejectedValue(new ApiError('x', { status: 400 }))
+    const { result } = renderHook(() => useResetPassword(), setup())
+
+    await act(() =>
+      result.current.mutateAsync({ key: 'k', password: 'p' }).catch(() => undefined),
+    )
+
+    await waitFor(() => expect(result.current.isError).toBe(true))
   })
 })
 

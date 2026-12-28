@@ -21,3 +21,37 @@ export interface SignInInput {
 }
 
 export type SignUpInput = SignInInput
+
+/** A step allauth lists in `data.flows`; `is_pending` marks the one it waits for. */
+export interface AuthFlow {
+  id: string
+  is_pending?: boolean
+}
+
+/** What signing in or up led to: a session, or an email to confirm first. */
+export type AuthResult = { kind: 'signed_in'; user: SessionUser } | { kind: 'verify_email' }
+
+/** GET auth/email/verify: the key is good; this is the address it confirms. */
+export interface VerifyEmailInfo {
+  status: number
+  data: { email: string; user: SessionUser }
+  meta: { is_authenticating: boolean }
+}
+
+/** What confirming led to: signed in here, or confirmed but signed out. */
+export type VerifyEmailResult = { kind: 'signed_in'; user: SessionUser } | { kind: 'sign_in' }
+
+export interface ForgotPasswordInput {
+  email: string
+}
+
+export interface ResetPasswordInput {
+  key: string
+  password: string
+}
+
+/** GET auth/password/reset: the key is good; this is whose password it resets. */
+export interface ResetKeyInfo {
+  status: number
+  data: { user: SessionUser }
+}

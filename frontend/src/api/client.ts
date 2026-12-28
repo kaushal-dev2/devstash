@@ -102,8 +102,13 @@ async function readJson(response: Response): Promise<unknown> {
   }
 }
 
-async function request<T>(method: Method, path: string, body?: unknown): Promise<T> {
-  const headers: Record<string, string> = { Accept: 'application/json' }
+async function request<T>(
+  method: Method,
+  path: string,
+  body?: unknown,
+  extraHeaders: Record<string, string> = {},
+): Promise<T> {
+  const headers: Record<string, string> = { ...extraHeaders, Accept: 'application/json' }
   if (body !== undefined) headers['Content-Type'] = 'application/json'
   if (UNSAFE_METHODS.has(method)) {
     const csrfToken = getCookie('csrftoken')
@@ -131,8 +136,9 @@ async function request<T>(method: Method, path: string, body?: unknown): Promise
   return data as T
 }
 
-export function apiGet<T>(path: string): Promise<T> {
-  return request<T>('GET', path)
+/** `headers` is for APIs that take a value in a header, such as allauth's keys. */
+export function apiGet<T>(path: string, headers?: Record<string, string>): Promise<T> {
+  return request<T>('GET', path, undefined, headers)
 }
 
 export function apiPost<T>(path: string, body?: unknown): Promise<T> {

@@ -5,6 +5,7 @@ from collections.abc import Sequence
 from datetime import timedelta
 from typing import Any
 
+from allauth.account.models import EmailAddress
 from django.conf import settings
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
@@ -99,7 +100,16 @@ def get_demo_user(password: str | None) -> User:
         user.set_password(password)
     user.full_clean()
     user.save()
+    mark_email_verified(user)
     return user
+
+
+def mark_email_verified(user: User) -> None:
+    """So the demo user can sign in while email verification is required."""
+    address, _ = EmailAddress.objects.get_or_create(user=user, email=user.email)
+    address.verified = True
+    address.primary = True
+    address.save()
 
 
 def clear_demo_data(user: User) -> None:

@@ -35,6 +35,16 @@ export const SIGNED_OUT = new ApiError('Authentication credentials were not prov
 /** allauth's answer to GET session when nobody is signed in. */
 export const NO_SESSION = new ApiError('Request failed with status 401', { status: 401 })
 
+/** allauth's 401 when the email must be confirmed before signing in. */
+export const EMAIL_VERIFICATION_PENDING = new ApiError('Request failed with status 401', {
+  status: 401,
+  data: {
+    status: 401,
+    data: { flows: [{ id: 'login' }, { id: 'signup' }, { id: 'verify_email', is_pending: true }] },
+    meta: { is_authenticated: false },
+  },
+})
+
 /** Answer each path with its mock data; paths in `failures` reject with their error.
  * The mock user is signed in; pass `{ [SESSION_URL]: NO_SESSION }` to sign out. */
 export function mockApiGetByPath(failures: Record<string, ApiError> = {}): void {

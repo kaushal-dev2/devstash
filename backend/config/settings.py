@@ -69,9 +69,23 @@ AUTHENTICATION_BACKENDS = [
 ACCOUNT_LOGIN_METHODS = {"email"}
 ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*"]  # React checks "confirm password"
 ACCOUNT_USER_MODEL_USERNAME_FIELD = None  # our User has no username
-# TODO(13): verification, switched by EMAIL_VERIFICATION_REQUIRED.
-ACCOUNT_EMAIL_VERIFICATION = "none"
+# Required locally, so the flow is real; optional on Vercel, where nobody can
+# read the emails in the log (see "Email (Console Only)" in the overview).
+EMAIL_VERIFICATION_REQUIRED = env.bool("EMAIL_VERIFICATION_REQUIRED", default=True)
+ACCOUNT_EMAIL_VERIFICATION = "mandatory" if EMAIL_VERIFICATION_REQUIRED else "optional"
+# Confirming the link signs in, but only in the browser that has the pending
+# sign-up or sign-in (allauth checks the session), so a leaked link can't.
+ACCOUNT_LOGIN_ON_EMAIL_CONFIRMATION = True
 HEADLESS_ONLY = True  # never serve allauth's own HTML pages
+# The React pages the emails link to. allauth makes a relative path absolute from
+# the request's host, so links point at whichever site sent them (Vite, runserver
+# or Vercel). HEADLESS_ONLY raises ImproperlyConfigured if one is missing.
+HEADLESS_FRONTEND_URLS = {
+    "account_confirm_email": "/verify-email/{key}",
+    "account_reset_password": "/forgot-password",  # in "account already exists"
+    "account_reset_password_from_key": "/reset-password/{key}",
+    "account_signup": "/register",
+}
 
 # No email is delivered: every email is printed to the log (see the overview).
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"

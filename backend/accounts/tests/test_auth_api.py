@@ -1,7 +1,7 @@
 """Sign up, sign in, the session and sign out, through allauth's browser API.
 
-The client enforces CSRF like a browser: it reads the csrftoken cookie that
-GET session sets, then sends it back in the X-CSRFToken header.
+These run with email verification optional, so sign-up signs in at once.
+test_email_verification.py covers the required mode.
 """
 
 import json
@@ -12,14 +12,22 @@ from django.core.cache import cache
 from django.test import Client
 
 from accounts.models import User
+from accounts.tests.allauth_client import (
+    LOGIN,
+    SESSION,
+    SIGNUP,
+    error_params,
+    new_browser,
+    send,
+)
 from conftest import TEST_PASSWORD
 
 pytestmark = pytest.mark.django_db
 
-BASE = "/_allauth/browser/v1/auth"
-SESSION = f"{BASE}/session"
-LOGIN = f"{BASE}/login"
-SIGNUP = f"{BASE}/signup"
+
+@pytest.fixture(autouse=True)
+def verification_optional(settings: Any) -> None:
+    settings.ACCOUNT_EMAIL_VERIFICATION = "optional"
 
 
 @pytest.fixture(autouse=True)
@@ -30,23 +38,7 @@ def no_rate_limit_carry_over() -> None:
 
 @pytest.fixture
 def browser() -> Client:
-    client = Client(enforce_csrf_checks=True)
-    client.get(SESSION)  # sets the csrftoken cookie, as React's first call does
-    return client
-
-
-def send(client: Client, method: str, url: str, body: Any = None) -> Any:
-    response = getattr(client, method)(
-        url,
-        data=json.dumps(body) if body is not None else "",
-        content_type="application/json",
-        HTTP_X_CSRFTOKEN=client.cookies["csrftoken"].value,
-    )
-    return response
-
-
-def error_params(response: Any) -> set[str | None]:
-    return {error.get("param") for error in response.json()["errors"]}
+    return new_browser()
 
 
 def test_get_session_sets_the_csrf_cookie_and_says_signed_out() -> None:
@@ -158,8 +150,7 @@ def test_signup_refuses_the_same_email_in_another_case(browser: Client) -> None:
     send(
         browser, "post", SIGNUP, {"email": "ana@example.com", "password": TEST_PASSWORD}
     )
-    other = Client(enforce_csrf_checks=True)
-    other.get(SESSION)
+    other = new_browser()
 
     response = send(
         other, "post", SIGNUP, {"email": "ANA@example.com", "password": TEST_PASSWORD}

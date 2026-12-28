@@ -4,6 +4,7 @@ from io import StringIO
 from typing import Any
 
 import pytest
+from allauth.account.models import EmailAddress
 from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.db.models import Count, QuerySet
@@ -72,6 +73,26 @@ class TestDemoUser:
 
         assert not demo_user().is_staff
         assert demo_user().first_name == "Demo"
+
+
+class TestDemoEmail:
+    def test_is_verified_and_primary(self) -> None:
+        seed()
+
+        address = EmailAddress.objects.get(user=demo_user())
+        assert (address.email, address.verified, address.primary) == (
+            DEMO_EMAIL,
+            True,
+            True,
+        )
+
+    def test_a_rerun_keeps_one_verified_address(self) -> None:
+        seed()
+        EmailAddress.objects.filter(user=demo_user()).update(verified=False)
+
+        seed()
+
+        assert EmailAddress.objects.filter(user=demo_user(), verified=True).count() == 1
 
 
 class TestCollections:

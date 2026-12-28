@@ -45,8 +45,8 @@ I own this order. Re-order it any time a feature teaches me something.
 | # | Feature | Status | Depends on | Size | Spec |
 |---|---------|--------|------------|------|------|
 | 12 | Auth phase 1: allauth headless, register, sign in/out, session hook, `RequireAuth`, API locked to signed-in users, case-insensitive unique email (lowercase on save + `Lower("email")` constraint, found in the step 2 review); remove the DEBUG-only `/api/dev-auth/` sign-in page (added in step 9) | done | 11 | M | auth-phase-1-spec |
-| 13 | Auth phase 2: email verification and password reset with the console email backend; verification required in dev, optional in production; "emails aren't delivered" notice | next | 12 | M | auth-phase-2-spec |
-| 14 | Auth phase 3: sign in with GitHub | backlog | 12 | S | auth-phase-3-spec |
+| 13 | Auth phase 2: email verification and password reset with the console email backend; verification required in dev, optional in production; "emails aren't delivered" notice | done | 12 | M | auth-phase-2-spec |
+| 14 | Auth phase 3: sign in with GitHub | next | 12 | S | auth-phase-3-spec |
 | 15 | Profile: `/api/me/` (usage, plan, feature flags), change password, delete account | backlog | 13 | M | profile-spec |
 | 16 | Rate limits: allauth limits for login, signup and reset; DRF throttle settings | backlog | 13 | S | rate-limiting-spec |
 | 17 | Auth audit: cookie and CSRF settings on Vercel, session security, rate limits, `auth-auditor` review | backlog | 14, 15, 16 | S | — |

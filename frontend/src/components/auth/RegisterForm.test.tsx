@@ -1,8 +1,10 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { ApiError, apiPost } from '@/api/client'
 import { RegisterForm } from '@/components/auth/RegisterForm'
+import { EMAIL_VERIFICATION_PENDING } from '@/test/apiMocks'
 import { renderWithQueryClient } from '@/test/utils'
 
 vi.mock('@/api/client', async (importOriginal) => ({
@@ -75,5 +77,16 @@ describe('RegisterForm', () => {
     fillAndSubmit()
 
     expect(await screen.findByRole('button', { name: 'Creating account…' })).toBeDisabled()
+  })
+
+  it('shows "Check your email" instead of the form when allauth waits for the link', async () => {
+    vi.mocked(apiPost).mockRejectedValue(EMAIL_VERIFICATION_PENDING)
+    renderWithQueryClient(<MemoryRouter><RegisterForm /></MemoryRouter>)
+
+    fillAndSubmit()
+
+    expect(await screen.findByRole('heading', { name: 'Check your email' })).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('ana@example.com')
+    expect(screen.queryByRole('button', { name: 'Create account' })).not.toBeInTheDocument()
   })
 })
