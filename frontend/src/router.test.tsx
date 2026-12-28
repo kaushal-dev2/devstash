@@ -1,0 +1,51 @@
+import { fireEvent, screen } from '@testing-library/react'
+import { createMemoryRouter } from 'react-router'
+import { RouterProvider } from 'react-router/dom'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import { apiGet } from '@/api/client'
+import { routes } from '@/router'
+import { renderWithQueryClient } from '@/test/utils'
+
+vi.mock('@/api/client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/api/client')>()),
+  apiGet: vi.fn(),
+}))
+
+const apiGetMock = vi.mocked(apiGet)
+
+afterEach(() => {
+  apiGetMock.mockReset()
+})
+
+function renderAt(path: string): void {
+  const router = createMemoryRouter(routes, { initialEntries: [path] })
+  renderWithQueryClient(<RouterProvider router={router} />)
+}
+
+describe('routes', () => {
+  it('shows the home page with the API status at /', async () => {
+    apiGetMock.mockResolvedValue({ status: 'ok', database: 'ok' })
+
+    renderAt('/')
+
+    expect(screen.getByRole('heading', { name: 'DevStash' })).toBeInTheDocument()
+    expect(await screen.findByText('API: ok')).toBeInTheDocument()
+  })
+
+  it('opens the dashboard from the home page link', async () => {
+    apiGetMock.mockResolvedValue({ status: 'ok', database: 'ok' })
+    renderAt('/')
+
+    fireEvent.click(screen.getByRole('link', { name: 'Go to dashboard' }))
+
+    expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeInTheDocument()
+  })
+
+  it('shows "Page not found" for an unknown path', () => {
+    renderAt('/no-such-page')
+
+    expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Go home' })).toHaveAttribute('href', '/')
+  })
+})
