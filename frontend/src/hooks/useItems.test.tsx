@@ -3,8 +3,8 @@ import { renderHook, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { apiGet, apiPost } from '@/api/client'
-import { itemsUrl, useCreateItem, useItem, useItems } from '@/hooks/useItems'
+import { apiDelete, apiGet, apiPatch, apiPost } from '@/api/client'
+import { itemsUrl, useCreateItem, useDeleteItem, useItem, useItems, useUpdateItem } from '@/hooks/useItems'
 import { MOCK_DASHBOARD } from '@/lib/mockData'
 import { createQueryWrapper, createTestQueryClient } from '@/test/utils'
 import type { PaginatedItems } from '@/types/item'
@@ -13,6 +13,8 @@ vi.mock('@/api/client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/api/client')>()),
   apiGet: vi.fn(),
   apiPost: vi.fn(),
+  apiPatch: vi.fn(),
+  apiDelete: vi.fn(),
 }))
 
 const apiGetMock = vi.mocked(apiGet)
@@ -130,3 +132,53 @@ describe('useCreateItem', () => {
   })
 })
 
+function clientWrapper() {
+  const client = createTestQueryClient()
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  )
+  return { client, wrapper }
+}
+
+describe('useUpdateItem', () => {
+  it('patches the item, stores the saved item, then refreshes lists and the dashboard', async () => {
+    const saved = { id: 'abc', title: 'Renamed' }
+    vi.mocked(apiPatch).mockResolvedValue(saved)
+    const { client, wrapper } = clientWrapper()
+    const invalidate = vi.spyOn(client, 'invalidateQueries')
+    const { result } = renderHook(() => useUpdateItem('abc'), { wrapper })
+
+    result.current.mutate({ title: 'Renamed', tags: ['react'] })
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    expect(apiPatch).toHaveBeenCalledWith('/api/items/abc/', { title: 'Renamed', tags: ['react'] })
+    expect(client.getQueryData(['items', 'detail', 'abc'])).toEqual(saved)
+    expect(invalidate.mock.calls.map(([filters]) => filters?.queryKey)).toEqual([
+      ['items', 'list'],
+      ['dashboard'],
+    ])
+    vi.mocked(apiPatch).mockReset()
+  })
+})
+
+describe('useDeleteItem', () => {
+  it('deletes the item, drops its detail, then refreshes lists, the dashboard and type counts', async () => {
+    vi.mocked(apiDelete).mockResolvedValue(undefined)
+    const { client, wrapper } = clientWrapper()
+    client.setQueryData(['items', 'detail', 'abc'], { id: 'abc' })
+    const invalidate = vi.spyOn(client, 'invalidateQueries')
+    const { result } = renderHook(() => useDeleteItem(), { wrapper })
+
+    result.current.mutate('abc')
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    expect(apiDelete).toHaveBeenCalledWith('/api/items/abc/')
+    expect(client.getQueryData(['items', 'detail', 'abc'])).toBeUndefined()
+    expect(invalidate.mock.calls.map(([filters]) => filters?.queryKey)).toEqual([
+      ['items', 'list'],
+      ['dashboard'],
+      ['item-types'],
+    ])
+    vi.mocked(apiDelete).mockReset()
+  })
+})

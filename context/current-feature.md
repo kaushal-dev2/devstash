@@ -20,7 +20,7 @@ In Progress
 ## Slices
 
 - [x] 1. Backend: update serializer, update_item service, update and destroy actions, tests
-- [ ] 2. React: shared form fields, edit mode, delete dialog, hooks, tests; one browser check
+- [x] 2. React: shared form fields, edit mode, delete dialog, hooks, tests; one browser check
 
 ## Notes
 

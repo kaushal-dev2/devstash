@@ -21,3 +21,9 @@ export function toFormErrors(error: unknown): FormErrors {
   }
   return { fields: {}, general: error.detail ?? TRY_AGAIN }
 }
+
+/** aria attributes that tie a field to its error messages. */
+export function invalidProps(id: string, errors: string[] | undefined) {
+  const invalid = (errors?.length ?? 0) > 0
+  return { 'aria-invalid': invalid, 'aria-describedby': invalid ? `${id}-error` : undefined }
+}

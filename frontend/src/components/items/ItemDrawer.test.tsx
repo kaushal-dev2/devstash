@@ -11,6 +11,8 @@ vi.mock('@/api/client', async (importOriginal) => ({
   apiGet: vi.fn(),
 }))
 
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
+
 const apiGetMock = vi.mocked(apiGet)
 
 function makeDetail(overrides: Partial<ItemDetail> = {}): ItemDetail {
@@ -158,5 +160,28 @@ describe('ItemDrawer', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Close' }))
 
     expect(onClose).toHaveBeenCalled()
+  })
+
+  it('switches to edit mode and back', async () => {
+    apiGetMock.mockResolvedValue(makeDetail())
+    renderDrawer()
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit' }))
+
+    expect(screen.getByRole('heading', { name: 'Edit Snippet' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Title')).toHaveValue('useAuth Hook')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+
+    expect(screen.getByRole('heading', { name: 'useAuth Hook' })).toBeInTheDocument()
+  })
+
+  it('asks before deleting', async () => {
+    apiGetMock.mockResolvedValue(makeDetail())
+    renderDrawer()
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete' }))
+
+    expect(await screen.findByRole('alertdialog', { name: 'Delete item?' })).toBeInTheDocument()
   })
 })
