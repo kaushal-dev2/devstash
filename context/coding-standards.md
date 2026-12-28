@@ -212,6 +212,7 @@ AI, payments and file storage use the same pattern:
   3. User B gets 404 reading, editing or deleting user A's object.
   4. Invalid input returns 400 with field errors.
 - Also test free-tier limits, Pro gating, throttles, expiry and the payment signature (good and bad).
+- `conftest.py` switches to a fast password hasher for every test. Never copy that setting into `config/settings.py`.
 - External services are never called in tests. Use the fake providers, and `unittest.mock.patch` for anything else.
 - Time-dependent code calls `timezone.now()`; tests patch it to a fixed time.
 - `uv run pytest` reuses the test database (`--reuse-db` is set in `pyproject.toml`). Run `uv run pytest --create-db` after changing migrations.

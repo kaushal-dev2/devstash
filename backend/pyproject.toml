@@ -17,6 +17,12 @@ dev = [
     "ruff>=0.17.8",
 ]
 
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+# Keep the test database between runs; use --create-db after changing migrations.
+addopts = "--reuse-db"
+python_files = ["test_*.py"]
+
 [tool.ruff]
 target-version = "py312"
 extend-exclude = ["*/migrations/*"]

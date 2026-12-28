@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+In Review
 
 ## Spec
 
@@ -22,7 +22,7 @@ In Progress
 
 - [x] 1. Project and settings (no `migrate`)
 - [x] 2. Custom User, first migration, `createsuperuser`
-- [ ] 3. Tests
+- [x] 3. Tests
 
 ## Notes
 
@@ -33,8 +33,10 @@ In Progress
 - `requires-python` is `>=3.12,<3.13`, so uv and Vercel can't pick a newer Python.
 - With an unreachable database, `runserver` stops at startup, so the 503 health response is tested in slice 3 with a simulated failure.
 - `startapp` files `tests.py` and `views.py` removed: tests go in `accounts/tests/` (slice 3), views come with the profile (step 15).
+- The Neon role can create databases: pytest uses `test_neondb` on the development branch and keeps it between runs.
+- Tests use a fast password hasher (set in `conftest.py`), which cut a run from about 16 s to 7 s. The real app keeps secure hashing.
 - First `migrate` applied to the Neon development branch on 2026-12-28. The User table is fixed from here: change it only with new migrations.
 
 ## Last step
 
-Slice 2 committed; superuser created and admin sign-in checked. Slice 3 plan presented. Waiting for approval.
+All three slices committed. 17 tests pass. Next: /feature review.
