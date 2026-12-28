@@ -46,7 +46,7 @@ I own this order. Re-order it any time a feature teaches me something.
 |---|---------|--------|------------|------|------|
 | 12 | Auth phase 1: allauth headless, register, sign in/out, session hook, `RequireAuth`, API locked to signed-in users, case-insensitive unique email (lowercase on save + `Lower("email")` constraint, found in the step 2 review); remove the DEBUG-only `/api/dev-auth/` sign-in page (added in step 9) | done | 11 | M | auth-phase-1-spec |
 | 13 | Auth phase 2: email verification and password reset with the console email backend; verification required in dev, optional in production; "emails aren't delivered" notice | done | 12 | M | auth-phase-2-spec |
-| 14 | Auth phase 3: sign in with GitHub | next | 12 | S | auth-phase-3-spec |
+| 14 | Auth phase 3: sign in with GitHub | done | 12 | S | auth-phase-3-spec |
 | 15 | ~~Profile~~: `/api/me/` moved into 34; change password, delete account and the "verify your email" banner moved to S8 (2026-12-28) | merged | — | — | — |
 | 16 | ~~Rate limits~~: moved into 39; allauth's default limits already apply (2026-12-28) | merged | — | — | — |
 | 17 | ~~Auth audit~~: moved into 39 (2026-12-28) | merged | — | — | — |
@@ -55,7 +55,7 @@ I own this order. Re-order it any time a feature teaches me something.
 
 | # | Feature | Status | Depends on | Size | Spec |
 |---|---------|--------|------------|------|------|
-| 18 | Items list by type: `/api/items/?type=`, `/items/:type`, pinned first, pagination, ownership tests | backlog | 12 | M | item-list-spec |
+| 18 | Items list by type: `/api/items/?type=`, `/items/:type`, pinned first, pagination, ownership tests | next | 12 | M | item-list-spec |
 | 19 | Item drawer: detail endpoint, drawer UI with type badges, actions and copy button | backlog | 18 | M | item-drawer-spec |
 | 20 | Item create: POST endpoint, New Item dialog with type-based fields, tags created on the fly; check the item type and tags belong to the user, and decide whether tag names are lowercased (found in the step 7 review) | backlog | 19 | M | item-create-spec |
 | 21 | Item edit and delete: PATCH and DELETE, edit mode in drawer, confirm dialog | backlog | 20 | M | item-edit-delete-spec |

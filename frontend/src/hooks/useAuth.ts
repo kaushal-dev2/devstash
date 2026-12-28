@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useCallback, useEffect } from 'react'
 
 import { ApiError, apiDelete, apiGet, apiPost } from '@/api/client'
 import { queryKeys } from '@/api/queryKeys'
@@ -77,12 +78,15 @@ export function isEmailVerificationPending(error: unknown): boolean {
  */
 function useStoreSignedInUser() {
   const queryClient = useQueryClient()
-  return (user: SessionUser) => {
-    queryClient.removeQueries({
-      predicate: (query) => query.queryKey[0] !== queryKeys.auth.session[0],
-    })
-    queryClient.setQueryData(queryKeys.auth.session, user)
-  }
+  return useCallback(
+    (user: SessionUser) => {
+      queryClient.removeQueries({
+        predicate: (query) => query.queryKey[0] !== queryKeys.auth.session[0],
+      })
+      queryClient.setQueryData(queryKeys.auth.session, user)
+    },
+    [queryClient],
+  )
 }
 
 /** Sign-in and sign-up answer with the user, or ask for the email to be confirmed. */
@@ -208,28 +212,34 @@ export function useGitHubAvailable(): boolean {
   )
 }
 
+async function fetchGitHubReturn(): Promise<GitHubReturn> {
+  try {
+    const response = await apiGet<AuthResponse>(SESSION_URL)
+    return { kind: 'signed_in', user: response.data.user }
+  } catch (error) {
+    const pending = pendingFlowId(error)
+    if (pending === 'verify_email' || pending === 'provider_signup') return { kind: pending }
+    if (isSignedOut(error)) return { kind: 'signed_out' }
+    throw error
+  }
+}
+
 /**
  * Where GitHub sign-in ended, for /auth/callback. useSession turns every 401
  * into "signed out", which would lose the pending flows, so this reads the
- * session itself. A signed-in user is stored as the session, as after a
- * password sign-in.
+ * session itself. A signed-in user is then stored as the session, as after a
+ * password sign-in (outside the query function, which only fetches).
  */
 export function useGitHubReturn() {
   const storeSignedInUser = useStoreSignedInUser()
-  return useQuery({
+  const result = useQuery({
     queryKey: queryKeys.auth.githubReturn,
-    queryFn: async (): Promise<GitHubReturn> => {
-      try {
-        const response = await apiGet<AuthResponse>(SESSION_URL)
-        storeSignedInUser(response.data.user)
-        return { kind: 'signed_in', user: response.data.user }
-      } catch (error) {
-        const pending = pendingFlowId(error)
-        if (pending === 'verify_email' || pending === 'provider_signup') return { kind: pending }
-        if (isSignedOut(error)) return { kind: 'signed_out' }
-        throw error
-      }
-    },
+    queryFn: fetchGitHubReturn,
     gcTime: 0, // each visit reads the session afresh
   })
+  const signedInUser = result.data?.kind === 'signed_in' ? result.data.user : null
+  useEffect(() => {
+    if (signedInUser) storeSignedInUser(signedInUser)
+  }, [signedInUser, storeSignedInUser])
+  return result
 }
