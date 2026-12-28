@@ -8,6 +8,7 @@ from unittest.mock import patch
 import pytest
 from django.db import IntegrityError, connection
 from django.test.utils import CaptureQueriesContext
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from accounts.models import User
@@ -115,14 +116,21 @@ class TestRefused:
 
         assert titles(response) == ["Theirs"]
 
-    @pytest.mark.parametrize("params", [{}, {"type": ""}, {"type": "widget"}])
-    def test_a_missing_or_unknown_type_is_a_400(
+    def test_an_unknown_type_is_a_400(self, user: User, client_for: ClientFor) -> None:
+        response = client_for(user).get(URL, {"type": "widget"})
+
+        assert response.status_code == 400
+        assert set(response.data) == {"type"}
+
+    # An empty `?type=` counts as no type, since the field is optional now.
+    @pytest.mark.parametrize("params", [{}, {"type": ""}])
+    def test_no_type_or_collection_is_a_400(
         self, user: User, client_for: ClientFor, params: dict[str, str]
     ) -> None:
         response = client_for(user).get(URL, params)
 
         assert response.status_code == 400
-        assert set(response.data) == {"type"}
+        assert set(response.data) == {"non_field_errors"}
 
     def test_another_users_own_type_is_unknown(
         self,
@@ -663,3 +671,165 @@ class TestDelete:
 
         assert response.status_code == 404
         assert Item.objects.filter(pk=item.pk).exists()
+
+
+class TestListByCollection:
+    def test_lists_a_collections_items_of_every_type(
+        self,
+        user: User,
+        client_for: ClientFor,
+        make_item: MakeItem,
+        make_collection: Callable[..., Collection],
+    ) -> None:
+        collection = make_collection(user)
+        snippet = make_item(user, title="Snippet")
+        note = make_item(user, title="Note", item_type=system_type("note"))
+        make_item(user, title="Outside")
+        age(snippet, 5)
+        age(note, 1)
+        for item in (snippet, note):
+            item.collections.add(collection)
+
+        response = client_for(user).get(URL, {"collection": str(collection.pk)})
+
+        assert response.status_code == 200
+        assert titles(response) == ["Note", "Snippet"]
+
+    def test_another_users_collection_is_unknown(
+        self,
+        user: User,
+        other_user: User,
+        client_for: ClientFor,
+        make_collection: Callable[..., Collection],
+    ) -> None:
+        theirs = make_collection(other_user)
+
+        response = client_for(user).get(URL, {"collection": str(theirs.pk)})
+
+        assert response.status_code == 400
+        assert set(response.data) == {"collection"}
+
+    def test_type_and_collection_together_is_a_400(
+        self,
+        user: User,
+        client_for: ClientFor,
+        make_collection: Callable[..., Collection],
+    ) -> None:
+        collection = make_collection(user)
+
+        response = client_for(user).get(
+            URL, {"type": "snippet", "collection": str(collection.pk)}
+        )
+
+        assert response.status_code == 400
+
+
+class TestItemCollections:
+    def test_create_puts_the_item_in_own_collections(
+        self,
+        user: User,
+        client_for: ClientFor,
+        make_collection: Callable[..., Collection],
+    ) -> None:
+        first = make_collection(user, name="First")
+        second = make_collection(user, name="Second")
+
+        response = client_for(user).post(
+            URL,
+            snippet_body(collection_ids=[str(first.pk), str(second.pk), str(first.pk)]),
+            format="json",
+        )
+
+        assert response.status_code == 201
+        assert sorted(c["name"] for c in response.data["collections"]) == [
+            "First",
+            "Second",
+        ]
+
+    def test_create_refuses_another_users_collection(
+        self,
+        user: User,
+        other_user: User,
+        client_for: ClientFor,
+        make_collection: Callable[..., Collection],
+    ) -> None:
+        theirs = make_collection(other_user)
+
+        response = client_for(user).post(
+            URL, snippet_body(collection_ids=[str(theirs.pk)]), format="json"
+        )
+
+        assert response.status_code == 400
+        assert response.data["collection_ids"] == ["Choose only your own collections."]
+        assert not Item.objects.exists()
+
+    def test_edit_replaces_collections_and_touches_them(
+        self,
+        user: User,
+        client_for: ClientFor,
+        make_item: MakeItem,
+        make_collection: Callable[..., Collection],
+    ) -> None:
+        kept = make_collection(user, name="Kept")
+        left = make_collection(user, name="Left")
+        joined = make_collection(user, name="Joined")
+        untouched = make_collection(user, name="Untouched")
+        # A day ago, so any update by the request is certainly later.
+        long_ago = timezone.now() - timedelta(days=1)
+        for collection in (kept, left, joined, untouched):
+            Collection.objects.filter(pk=collection.pk).update(updated_at=long_ago)
+        item = make_item(user)
+        item.collections.add(kept, left)
+
+        response = client_for(user).patch(
+            detail_url(item.pk),
+            {"collection_ids": [str(kept.pk), str(joined.pk)]},
+            format="json",
+        )
+
+        assert response.status_code == 200
+        assert sorted(c["name"] for c in response.data["collections"]) == [
+            "Joined",
+            "Kept",
+        ]
+        moved = {
+            c.name
+            for c in Collection.objects.filter(user=user, updated_at__gt=long_ago)
+        }
+        assert moved == {"Left", "Joined"}
+
+    def test_edit_without_collection_ids_keeps_them(
+        self,
+        user: User,
+        client_for: ClientFor,
+        make_item: MakeItem,
+        make_collection: Callable[..., Collection],
+    ) -> None:
+        collection = make_collection(user)
+        item = make_item(user)
+        item.collections.add(collection)
+
+        response = client_for(user).patch(
+            detail_url(item.pk), {"title": "Renamed"}, format="json"
+        )
+
+        assert [c["name"] for c in response.data["collections"]] == ["React Patterns"]
+
+    def test_edit_refuses_another_users_collection(
+        self,
+        user: User,
+        other_user: User,
+        client_for: ClientFor,
+        make_item: MakeItem,
+        make_collection: Callable[..., Collection],
+    ) -> None:
+        theirs = make_collection(other_user)
+        item = make_item(user)
+
+        response = client_for(user).patch(
+            detail_url(item.pk), {"collection_ids": [str(theirs.pk)]}, format="json"
+        )
+
+        assert response.status_code == 400
+        assert "collection_ids" in response.data
+        assert not item.collections.exists()
