@@ -16,6 +16,7 @@ from stash.serializers import (
     ItemListQuerySerializer,
     ItemSummarySerializer,
     ItemTypeWithCountSerializer,
+    ItemUpdateSerializer,
     ItemWriteSerializer,
     SidebarCollectionsSerializer,
 )
@@ -58,18 +59,25 @@ class DashboardView(APIView):
 
 
 class ItemViewSet(
-    mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet
+    mixins.ListModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.DestroyModelMixin,
+    viewsets.GenericViewSet,
 ):
-    """The signed-in user's items: list by type, detail and create. Step 21 adds
-    edit and delete. Another user's item is never in the queryset, so it gives 404."""
+    """The signed-in user's items: list by type, detail, create, edit and delete.
+    Another user's item is never in the queryset, so it gives 404."""
 
     pagination_class = ItemPagination
+    # PATCH edits; there's no PUT, since the browser only sends what changed.
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
 
     def get_serializer_class(self) -> type[serializers.BaseSerializer]:
         if self.action == "retrieve":
             return ItemDetailSerializer
         if self.action == "create":
             return ItemWriteSerializer
+        if self.action == "partial_update":
+            return ItemUpdateSerializer
         return ItemSummarySerializer
 
     def get_queryset(self) -> QuerySet[Item]:
@@ -110,3 +118,21 @@ class ItemViewSet(
         serializer.is_valid(raise_exception=True)
         item = services.create_item(request.user, serializer.validated_data)
         return Response(ItemDetailSerializer(item).data, status=status.HTTP_201_CREATED)
+
+    @extend_schema(
+        summary="Change an item's fields or tags (not its type)",
+        request=ItemUpdateSerializer,
+        responses=ItemDetailSerializer,
+    )
+    def partial_update(
+        self, request: Request, *args: object, **kwargs: object
+    ) -> Response:
+        item = self.get_object()
+        serializer = ItemUpdateSerializer(item, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        item = services.update_item(item, serializer.validated_data)
+        return Response(ItemDetailSerializer(item).data)
+
+    @extend_schema(summary="Delete an item for good (its tags are kept)")
+    def destroy(self, request: Request, *args: object, **kwargs: object) -> Response:
+        return super().destroy(request, *args, **kwargs)

@@ -1,8 +1,10 @@
 // Adapted from DevStash by Brad Traversy, MIT License.
-import { Calendar, Check, Copy, FolderOpen, Pin, Star, Tag } from 'lucide-react'
-import { createElement, type ReactNode } from 'react'
+import { Calendar, Check, Copy, FolderOpen, Pencil, Pin, Star, Tag, Trash2 } from 'lucide-react'
+import { createElement, type ReactNode, useState } from 'react'
 
 import { ApiError } from '@/api/client'
+import { DeleteItemDialog } from '@/components/items/DeleteItemDialog'
+import { ItemEditForm } from '@/components/items/ItemEditForm'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
@@ -46,7 +48,8 @@ export function ItemDrawer({ itemId, onClose, onClosed }: ItemDrawerProps) {
         }}
       >
         {item ? (
-          <ItemView item={item} />
+          // Keyed by id, so edit mode and the delete dialog reset for each item.
+          <ItemPanel key={item.id} item={item} onDeleted={onClose} />
         ) : isPending ? (
           <DrawerSkeleton />
         ) : (
@@ -96,16 +99,63 @@ function DrawerError({ error }: DrawerErrorProps) {
   )
 }
 
-interface ItemViewProps {
+interface ItemProps {
   item: ItemDetail
 }
 
-function ItemView({ item }: ItemViewProps) {
+interface ItemPanelProps {
+  item: ItemDetail
+  onDeleted: () => void
+}
+
+/** View or edit mode for one item, and the delete dialog. */
+function ItemPanel({ item, onDeleted }: ItemPanelProps) {
+  const [editing, setEditing] = useState(false)
+  const [confirmingDelete, setConfirmingDelete] = useState(false)
+
+  if (editing) return <ItemEditForm item={item} onDone={() => setEditing(false)} />
+  return (
+    <>
+      <ItemView
+        item={item}
+        onEdit={() => setEditing(true)}
+        onDelete={() => setConfirmingDelete(true)}
+      />
+      <DeleteItemDialog
+        item={item}
+        open={confirmingDelete}
+        onOpenChange={setConfirmingDelete}
+        onDeleted={onDeleted}
+      />
+    </>
+  )
+}
+
+interface ItemViewProps {
+  item: ItemDetail
+  onEdit: () => void
+  onDelete: () => void
+}
+
+function ItemView({ item, onEdit, onDelete }: ItemViewProps) {
   return (
     <>
       <ItemHeader item={item} />
-      <div className="px-6 py-3">
+      <div className="flex items-center gap-1 px-6 py-3">
         <CopyAction text={item.content || item.url || item.title} />
+        <Button variant="ghost" size="sm" onClick={onEdit}>
+          <Pencil className="size-4" aria-hidden="true" />
+          Edit
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="ml-auto text-muted-foreground hover:text-destructive"
+          onClick={onDelete}
+        >
+          <Trash2 className="size-4" aria-hidden="true" />
+          Delete
+        </Button>
       </div>
       <Separator />
       <div className="space-y-6 p-6">
@@ -152,7 +202,7 @@ function ItemView({ item }: ItemViewProps) {
   )
 }
 
-function ItemHeader({ item }: ItemViewProps) {
+function ItemHeader({ item }: ItemProps) {
   const color = item.item_type.color
   return (
     <SheetHeader className="p-6 pr-12 pb-0">
@@ -212,7 +262,7 @@ function CopyAction({ text }: CopyActionProps) {
   )
 }
 
-function ItemContent({ item }: ItemViewProps) {
+function ItemContent({ item }: ItemProps) {
   if (CODE_TYPES.has(item.item_type.name)) {
     return (
       <pre className="overflow-x-auto rounded-lg border border-border bg-muted/30 p-4 font-mono text-sm">

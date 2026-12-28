@@ -12,6 +12,7 @@ export const queryKeys = {
   itemTypes: ['item-types'] as const,
   items: {
     all: ['items'] as const,
+    lists: ['items', 'list'] as const,
     list: (type: string, page: number) => ['items', 'list', type, page] as const,
     detail: (id: string) => ['items', 'detail', id] as const,
   },

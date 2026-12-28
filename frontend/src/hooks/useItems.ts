@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { apiGet, apiPost } from '@/api/client'
+import { apiDelete, apiGet, apiPatch, apiPost } from '@/api/client'
 import { queryKeys } from '@/api/queryKeys'
-import type { ItemCreateInput, ItemDetail, PaginatedItems } from '@/types/item'
+import type { ItemCreateInput, ItemDetail, ItemUpdateInput, PaginatedItems } from '@/types/item'
 
 /** The URL for one page of a type's items; page 1 has no `page`. */
 export function itemsUrl(type: string, page: number): string {
@@ -27,7 +27,7 @@ export function useItems(type: string, page: number) {
 export function useItem(id: string | null) {
   return useQuery({
     queryKey: queryKeys.items.detail(id ?? ''),
-    queryFn: () => apiGet<ItemDetail>(`/api/items/${encodeURIComponent(id ?? '')}/`),
+    queryFn: () => apiGet<ItemDetail>(itemUrl(id ?? '')),
     enabled: id !== null,
   })
 }
@@ -41,6 +41,40 @@ export function useCreateItem() {
     mutationFn: (input: ItemCreateInput) => apiPost<ItemDetail>('/api/items/', input),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.items.all })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.itemTypes })
+    },
+  })
+}
+
+function itemUrl(id: string): string {
+  return `/api/items/${encodeURIComponent(id)}/`
+}
+
+/** Edit an item. The saved item goes straight into the drawer's query; item lists
+ * and the dashboard refetch in the background, since the title, order or tags shown
+ * there may have changed. */
+export function useUpdateItem(id: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: ItemUpdateInput) => apiPatch<ItemDetail>(itemUrl(id), input),
+    onSuccess: (item) => {
+      queryClient.setQueryData(queryKeys.items.detail(id), item)
+      void queryClient.invalidateQueries({ queryKey: queryKeys.items.lists })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard })
+    },
+  })
+}
+
+/** Delete an item for good. Its detail query is dropped rather than refetched (it
+ * would only 404); lists, the dashboard and the sidebar's type counts refetch. */
+export function useDeleteItem() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => apiDelete(itemUrl(id)),
+    onSuccess: (_data, id) => {
+      queryClient.removeQueries({ queryKey: queryKeys.items.detail(id), exact: true })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.items.lists })
       void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard })
       void queryClient.invalidateQueries({ queryKey: queryKeys.itemTypes })
     },
