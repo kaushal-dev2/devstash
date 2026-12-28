@@ -115,14 +115,22 @@ describe('ItemDrawer', () => {
     expect(within(drawer).getByRole('heading', { name: 'Details' })).toBeInTheDocument()
   })
 
-  it('shows a note as wrapped text, not code', async () => {
+  it('shows a note as formatted Markdown', async () => {
     apiGetMock.mockResolvedValue(
-      makeDetail({ content: 'Line one', item_type: { name: 'note', icon: 'StickyNote', color: '#fde047' } }),
+      makeDetail({
+        content: '# Standup\n\n- done',
+        item_type: { name: 'note', icon: 'StickyNote', color: '#fde047' },
+      }),
     )
     renderDrawer()
 
     const drawer = await screen.findByRole('dialog', { name: 'useAuth Hook' })
-    expect(within(drawer).getByText('Line one').tagName).toBe('P')
+    // The first lazy load of react-markdown in a test run can take over a second.
+    expect(
+      await within(drawer).findByRole('heading', { name: 'Standup' }, { timeout: 5000 }),
+    ).toBeInTheDocument()
+    expect(within(drawer).getByText('done').tagName).toBe('LI')
+    expect(within(drawer).getByText('Markdown')).toBeInTheDocument()
   })
 
   it('copies the content', async () => {
@@ -184,4 +192,15 @@ describe('ItemDrawer', () => {
 
     expect(await screen.findByRole('alertdialog', { name: 'Delete item?' })).toBeInTheDocument()
   })
+
+  it("shows a snippet's code read-only with its language", async () => {
+    apiGetMock.mockResolvedValue(makeDetail())
+    renderDrawer()
+
+    const code = await screen.findByLabelText('useAuth Hook code')
+    expect(code).toHaveValue('export function useAuth() {}')
+    expect(code).toHaveAttribute('readonly')
+    expect(screen.getByText('TypeScript')).toBeInTheDocument()
+  })
 })
+

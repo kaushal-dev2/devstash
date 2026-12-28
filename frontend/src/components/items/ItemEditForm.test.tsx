@@ -63,7 +63,7 @@ describe('ItemEditForm', () => {
     expect(screen.getByRole('heading', { name: 'Edit Snippet' })).toBeInTheDocument()
     expect(screen.getByLabelText('Title')).toHaveValue('useAuth Hook')
     expect(screen.getByLabelText('Content')).toHaveValue('export function useAuth() {}')
-    expect(screen.getByLabelText('Language')).toHaveValue('typescript')
+    expect(screen.getByLabelText('Language')).toHaveTextContent('TypeScript')
     expect(screen.getByLabelText('Tags')).toHaveValue('react, auth')
   })
 

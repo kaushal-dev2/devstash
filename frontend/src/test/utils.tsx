@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import type { ReactElement, ReactNode } from 'react'
 
 /** A fresh client per test: no shared cache, no retry delays. */
@@ -23,4 +23,10 @@ export function createQueryWrapper() {
 
 export function renderWithQueryClient(ui: ReactElement) {
   return render(ui, { wrapper: createQueryWrapper() })
+}
+
+/** Pick an option from a Radix Select by its label and the option's name. */
+export async function chooseOption(label: string, option: string): Promise<void> {
+  fireEvent.keyDown(screen.getByLabelText(label), { key: 'Enter' })
+  fireEvent.click(await screen.findByRole('option', { name: option }))
 }
