@@ -1,6 +1,6 @@
 # <Feature name>
 
-Roadmap step <number>.
+Roadmap step <number>. Track: <fast | gated> (from the roadmap).
 
 ## Why
 
@@ -26,6 +26,8 @@ Roadmap step <number>.
 
 1. <Smallest piece that works on its own>
 2. ...
+
+On the fast track, each slice also gets its plan here: files to create or change, tests, and risks. Approving the spec approves building them.
 
 ## Depends on
 

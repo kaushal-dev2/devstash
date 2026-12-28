@@ -35,20 +35,24 @@ The full list of checks to pass before committing is under "Checks before every 
 
 Every feature goes through the `/feature` skill:
 
-1. **Load:** `/feature load <spec-name>` fills `current-feature.md` from the spec.
-2. **Start:** `/feature start` creates `feature/<name>`, plans the first slice and stops for my approval.
-3. **Build:** after I approve the plan, build that slice only, run the checks, tick it, propose a commit message and stop.
-4. **Next:** I reply "commit", "next" or what to change.
-5. **Review and explain:** `/feature review`, then `/feature explain`.
-6. **Complete:** `/feature complete` asks before the final commit and merge, and again before pushing.
+Each roadmap step runs on one of two tracks (see "Track" in `roadmap.md` and the table in `.claude/skills/feature/SKILL.md`):
+
+- **Fast track (default):** I approve the spec, which includes a plan for every slice. Claude builds the slices one after another, committing each on the feature branch once its checks pass, then runs one browser check and the review, fixes nits, and stops once to ask "Commit and merge?". Then "Push main?".
+- **Gated track (file storage and payments: steps 30, 31, 35, 37):**
+  1. **Load:** `/feature load <spec-name>` fills `current-feature.md` from the spec.
+  2. **Start:** `/feature start` creates `feature/<name>`, plans the first slice and stops for my approval.
+  3. **Build:** after I approve the plan, build that slice only, run the checks, tick it, propose a commit message and stop.
+  4. **Next:** I reply "commit", "next" or what to change.
+  5. **Review and explain:** `/feature review`, then `/feature explain`.
+  6. **Complete:** `/feature complete` asks before the final commit and merge, and again before pushing.
 
 Research steps use `/research <prompt-name>` and only write documentation.
 
 ## Control rules
 
-- Never write code in Plan mode, or before I approve the slice plan.
-- Build one slice at a time and stop after each one.
-- Never commit, merge, push or delete files without asking me first.
+- Never write code in Plan mode, or before I approve the spec (fast track) or the slice plan (gated track).
+- Gated track: build one slice at a time and stop after each one. Fast track: build the approved slices in order, and stop at once for a failing check after 2–3 attempts, a new package, an open question, a change to the plan, a security or data-loss risk, or anything that touches production.
+- Never commit, merge, push or delete files without asking me first. The one exception: on the fast track, approving the spec approves one commit per passing slice on the feature branch.
 - Don't add features that aren't in the spec, and don't refactor unrelated code.
 - If you find an unrelated bug, write it up in `context/fixes/` and carry on. Don't fix it now.
 - After 2–3 failed attempts at the same problem, stop and explain what is blocking.

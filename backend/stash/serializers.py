@@ -1,7 +1,8 @@
-"""Output serializers for the stash API. Field names match `frontend/src/types/`."""
+"""Serializers for the stash API. Output field names match `frontend/src/types/`."""
 
 from rest_framework import serializers
 
+from stash import services
 from stash.models import Item, ItemType
 
 
@@ -85,3 +86,17 @@ class DashboardSerializer(serializers.Serializer):
     collections = DashboardCollectionSerializer(many=True, read_only=True)
     pinned_items = ItemSummarySerializer(many=True, read_only=True)
     recent_items = ItemSummarySerializer(many=True, read_only=True)
+
+
+class ItemListQuerySerializer(serializers.Serializer):
+    """The item list's query string: `?type=snippet`. Needs `user` in context."""
+
+    type = serializers.CharField(help_text="A type's name, e.g. snippet.")
+
+    def validate_type(self, value: str) -> ItemType:
+        item_type = (
+            services.visible_item_types(self.context["user"]).filter(name=value).first()
+        )
+        if item_type is None:
+            raise serializers.ValidationError("Unknown item type.")
+        return item_type

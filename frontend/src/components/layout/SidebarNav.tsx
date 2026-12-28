@@ -5,7 +5,7 @@ import { NavLink } from 'react-router'
 
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
-import { getItemTypeIcon } from '@/lib/itemTypes'
+import { getItemTypeIcon, typePluralLabel } from '@/lib/itemTypes'
 import { cn } from '@/lib/utils'
 import type { SidebarCollection, SidebarCollections } from '@/types/collection'
 import type { ItemType } from '@/types/itemType'
@@ -20,11 +20,6 @@ function linkClassName(isActive: boolean, extra?: string): string {
     extra,
     isActive && 'bg-accent font-medium text-accent-foreground',
   )
-}
-
-/** "snippet" → "Snippets" */
-function typeLabel(name: string): string {
-  return `${name.charAt(0).toUpperCase()}${name.slice(1)}s`
 }
 
 interface SidebarNavProps {
@@ -72,7 +67,7 @@ function TypeLinks({ itemTypes, collapsed, onLinkClick }: TypeLinksProps) {
       )}
       {itemTypes.map((type) => {
         const Icon = getItemTypeIcon(type.icon)
-        const label = typeLabel(type.name)
+        const label = typePluralLabel(type.name)
         return (
           <NavLink
             key={type.id}

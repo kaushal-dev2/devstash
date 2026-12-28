@@ -1,6 +1,11 @@
 from django.urls import path
+from rest_framework.routers import SimpleRouter
 
 from stash import views
+
+# SimpleRouter, not DefaultRouter: no browsable API root at /api/.
+router = SimpleRouter()
+router.register("items", views.ItemViewSet, basename="item")
 
 urlpatterns = [
     path("dashboard/", views.DashboardView.as_view(), name="dashboard"),
@@ -11,3 +16,4 @@ urlpatterns = [
         name="sidebar-collections",
     ),
 ]
+urlpatterns += router.urls
