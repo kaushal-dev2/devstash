@@ -38,21 +38,7 @@ export function ItemCard({ item }: ItemCardProps) {
           })}
         </div>
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <h3 className="truncate font-semibold">{item.title}</h3>
-            {item.is_pinned && (
-              <span className="shrink-0" title="Pinned">
-                <Pin className="size-4 text-muted-foreground" aria-hidden="true" />
-                <span className="sr-only">Pinned</span>
-              </span>
-            )}
-            {item.is_favorite && (
-              <span className="shrink-0" title="Favorite">
-                <Star className="size-4 fill-yellow-500 text-yellow-500" aria-hidden="true" />
-                <span className="sr-only">Favorite</span>
-              </span>
-            )}
-          </div>
+          <ItemTitle item={item} />
           {item.description && (
             <p className="mt-1 line-clamp-1 text-sm text-muted-foreground">{item.description}</p>
           )}
@@ -62,20 +48,58 @@ export function ItemCard({ item }: ItemCardProps) {
         </span>
       </CardContent>
 
-      {item.tags.length > 0 && (
-        <ul className="absolute bottom-3 left-4 flex flex-wrap gap-1" aria-label="Tags">
-          {item.tags.slice(0, MAX_TAGS).map((tag) => (
-            <li key={tag}>
-              <Badge variant="secondary" className="text-xs text-muted-foreground">
-                {tag}
-              </Badge>
-            </li>
-          ))}
-        </ul>
-      )}
+      <ItemTags tags={item.tags} />
 
       {copyText && <CopyButton text={copyText} />}
     </Card>
+  )
+}
+
+interface ItemTitleProps {
+  item: ItemSummary
+}
+
+// The title, with the pin and star marks. Hidden text lets screen readers announce them.
+function ItemTitle({ item }: ItemTitleProps) {
+  return (
+    <div className="flex items-center gap-2">
+      <h3 className="truncate font-semibold">{item.title}</h3>
+      {item.is_pinned && (
+        <span className="shrink-0" title="Pinned">
+          <Pin className="size-4 text-muted-foreground" aria-hidden="true" />
+          <span className="sr-only">Pinned</span>
+        </span>
+      )}
+      {item.is_favorite && (
+        <span className="shrink-0" title="Favorite">
+          <Star className="size-4 fill-yellow-500 text-yellow-500" aria-hidden="true" />
+          <span className="sr-only">Favorite</span>
+        </span>
+      )}
+    </div>
+  )
+}
+
+interface ItemTagsProps {
+  tags: string[]
+}
+
+// Up to 3 tags, pinned to the card's bottom-left corner.
+function ItemTags({ tags }: ItemTagsProps) {
+  if (tags.length === 0) {
+    return null
+  }
+
+  return (
+    <ul className="absolute bottom-3 left-4 flex flex-wrap gap-1" aria-label="Tags">
+      {tags.slice(0, MAX_TAGS).map((tag) => (
+        <li key={tag}>
+          <Badge variant="secondary" className="text-xs text-muted-foreground">
+            {tag}
+          </Badge>
+        </li>
+      ))}
+    </ul>
   )
 }
 

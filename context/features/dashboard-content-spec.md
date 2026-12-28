@@ -96,25 +96,25 @@ The dashboard is the first page a signed-in user sees. It should show, at a glan
 
 ## Acceptance criteria
 
-- [ ] At http://localhost:5173/dashboard on a desktop-width window, these show inside the step 5 layout, with colours matching the DevStash screenshot:
+- [x] At http://localhost:5173/dashboard on a desktop-width window, these show inside the step 5 layout, with colours matching the DevStash screenshot:
   - the heading and subtitle
   - the 4 stats cards
   - Collections (6 cards in 3 columns)
   - Pinned (2 cards)
   - Recent Items (10 cards in 2 columns)
-- [ ] The stats read 85 Total Items, 6 Collections, 4 Favorite Items and 3 Favorite Collections, each with its coloured icon.
-- [ ] Each collection card shows its name, the star when it's a favorite, its item count, description, type icons in colour, and a left border in its dominant colour. Clicking a card shows "Not built yet" for `/collections/<id>`. "View all" goes to `/collections`.
-- [ ] Each item card shows the type icon in colour, title, pin and star icons where they apply, description, up to 3 tags, a relative date and a left border in the type colour.
-- [ ] At 768px, collections show in 2 columns. At 375px, every section is one column and nothing scrolls sideways.
-- [ ] Every ported file starts with the MIT notice.
-- [ ] `npm run test` passes, with tests for:
+- [x] The stats read 85 Total Items, 6 Collections, 4 Favorite Items and 3 Favorite Collections, each with its coloured icon.
+- [x] Each collection card shows its name, the star when it's a favorite, its item count, description, type icons in colour, and a left border in its dominant colour. Clicking a card shows "Not built yet" for `/collections/<id>`. "View all" goes to `/collections`.
+- [x] Each item card shows the type icon in colour, title, pin and star icons where they apply, description, up to 3 tags, a relative date and a left border in the type colour.
+- [x] At 768px, collections show in 2 columns. At 375px, every section is one column and nothing scrolls sideways.
+- [x] Every ported file starts with the MIT notice.
+- [x] `npm run test` passes, with tests for:
   - `formatRelativeDate`: today, yesterday, days, weeks, and an older date with and without the year
   - the stats values and labels
   - the collection cards, their links and "View all", the favorite star, "1 item" versus "N items", and "No collections yet."
   - the item card's details, with at most 3 tags shown
   - Pinned and Recent Items hidden when empty
   - the dashboard page showing all four sections
-- [ ] `npm run lint` and `npm run build` pass.
+- [x] `npm run lint` and `npm run build` pass.
 
 ## Slices
 
