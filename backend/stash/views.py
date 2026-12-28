@@ -6,7 +6,11 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from stash import services
-from stash.serializers import ItemTypeWithCountSerializer, SidebarCollectionsSerializer
+from stash.serializers import (
+    DashboardSerializer,
+    ItemTypeWithCountSerializer,
+    SidebarCollectionsSerializer,
+)
 
 
 class ItemTypeListView(APIView):
@@ -31,3 +35,15 @@ class SidebarCollectionsView(APIView):
     def get(self, request: Request) -> Response:
         collections = services.get_sidebar_collections(request.user)
         return Response(SidebarCollectionsSerializer(collections).data)
+
+
+class DashboardView(APIView):
+    """Stats, recent collections, pinned and recent items, in one call."""
+
+    @extend_schema(
+        summary="Everything the dashboard shows",
+        responses=DashboardSerializer,
+    )
+    def get(self, request: Request) -> Response:
+        dashboard = services.get_dashboard(request.user)
+        return Response(DashboardSerializer(dashboard).data)

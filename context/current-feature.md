@@ -21,7 +21,7 @@ In Progress
 ## Slices
 
 - [x] 1. Item types and sidebar collections API
-- [ ] 2. Dashboard API
+- [x] 2. Dashboard API
 - [ ] 3. Frontend on real data
 
 ## Notes
@@ -31,4 +31,4 @@ In Progress
 
 ## Last step
 
-Slice 1 built: /api/item-types/ and /api/collections/sidebar/, dev sign-in page, 15 tests (101 total). Waiting for commit.
+Slice 1 committed (8f8b918). Slice 2 built: /api/dashboard/ (8 queries), 11 tests (112 total). Waiting for commit.

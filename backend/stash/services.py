@@ -9,10 +9,12 @@ from uuid import UUID
 from django.db.models import Count, Q, QuerySet
 
 from accounts.models import User
-from stash.models import Collection, ItemCollection, ItemType
+from stash.models import Collection, Item, ItemCollection, ItemType
 
 SIDEBAR_FAVORITES_LIMIT = 5
 SIDEBAR_RECENTS_LIMIT = 3
+DASHBOARD_COLLECTIONS_LIMIT = 6
+DASHBOARD_RECENT_ITEMS_LIMIT = 10
 
 
 class TypeSummary(TypedDict):
@@ -24,6 +26,20 @@ class TypeSummary(TypedDict):
 class SidebarCollections(TypedDict):
     favorites: list[Collection]
     recents: list[Collection]
+
+
+class DashboardStats(TypedDict):
+    total_items: int
+    total_collections: int
+    favorite_items: int
+    favorite_collections: int
+
+
+class Dashboard(TypedDict):
+    stats: DashboardStats
+    collections: list[Collection]
+    pinned_items: list[Item]
+    recent_items: list[Item]
 
 
 def get_item_types_with_counts(user: User) -> QuerySet[ItemType]:
@@ -47,7 +63,7 @@ def get_sidebar_collections(user: User) -> SidebarCollections:
     )
     favorites = list(collections.filter(is_favorite=True)[:SIDEBAR_FAVORITES_LIMIT])
     recents = list(collections.filter(is_favorite=False)[:SIDEBAR_RECENTS_LIMIT])
-    add_dominant_colors([*favorites, *recents])
+    add_type_summaries([*favorites, *recents])
     return {"favorites": favorites, "recents": recents}
 
 
@@ -82,9 +98,65 @@ def type_counts_by_collection(
     return types
 
 
-def add_dominant_colors(collections: list[Collection]) -> None:
-    """Set `dominant_color` on each collection: its most-used type's colour."""
+def add_type_summaries(collections: list[Collection]) -> None:
+    """Set `item_types` (most-used first) and `dominant_color` on each collection.
+
+    `dominant_color` is the most-used type's colour, or None when it's empty.
+    """
     types = type_counts_by_collection(c.id for c in collections)
     for collection in collections:
-        held = types.get(collection.id)
+        collection.item_types = types.get(collection.id, [])
+        held = collection.item_types
         collection.dominant_color = held[0]["color"] if held else None
+
+
+def get_dashboard(user: User) -> Dashboard:
+    """Everything the dashboard shows, in a fixed number of queries."""
+    return {
+        "stats": get_dashboard_stats(user),
+        "collections": get_recent_collections(user),
+        "pinned_items": list(items_for_cards(user).filter(is_pinned=True)),
+        # Pinned items are left out, so no item shows in both sections.
+        "recent_items": list(
+            items_for_cards(user).filter(is_pinned=False)[:DASHBOARD_RECENT_ITEMS_LIMIT]
+        ),
+    }
+
+
+def get_dashboard_stats(user: User) -> DashboardStats:
+    """Two separate counts: one query over both tables would multiply the joins."""
+    items = Item.objects.filter(user=user).aggregate(
+        total_items=Count("id"),
+        favorite_items=Count("id", filter=Q(is_favorite=True)),
+    )
+    collections = Collection.objects.filter(user=user).aggregate(
+        total_collections=Count("id"),
+        favorite_collections=Count("id", filter=Q(is_favorite=True)),
+    )
+    return {
+        "total_items": items["total_items"],
+        "total_collections": collections["total_collections"],
+        "favorite_items": items["favorite_items"],
+        "favorite_collections": collections["favorite_collections"],
+    }
+
+
+def get_recent_collections(user: User) -> list[Collection]:
+    """The most recently updated collections, with counts and type summaries."""
+    collections = list(
+        Collection.objects.filter(user=user)
+        .annotate(item_count=Count("item_links"))
+        .order_by("-updated_at", "-created_at")[:DASHBOARD_COLLECTIONS_LIMIT]
+    )
+    add_type_summaries(collections)
+    return collections
+
+
+def items_for_cards(user: User) -> QuerySet[Item]:
+    """The user's items, newest first, with what an item card shows loaded."""
+    return (
+        Item.objects.filter(user=user)
+        .select_related("item_type")
+        .prefetch_related("tags")
+        .order_by("-updated_at", "-created_at")
+    )

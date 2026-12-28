@@ -2,7 +2,7 @@
 
 from rest_framework import serializers
 
-from stash.models import ItemType
+from stash.models import Item, ItemType
 
 
 class ItemTypeWithCountSerializer(serializers.ModelSerializer):
@@ -30,3 +30,58 @@ class SidebarCollectionsSerializer(serializers.Serializer):
 
     favorites = SidebarCollectionSerializer(many=True, read_only=True)
     recents = SidebarCollectionSerializer(many=True, read_only=True)
+
+
+class ItemTypeSummarySerializer(serializers.Serializer):
+    """The part of a type that items and collections carry. TS: `ItemTypeSummary`."""
+
+    name = serializers.CharField(read_only=True)
+    icon = serializers.CharField(read_only=True)
+    color = serializers.CharField(read_only=True)
+
+
+class ItemSummarySerializer(serializers.ModelSerializer):
+    """An item as lists show it. TypeScript: `ItemSummary`."""
+
+    item_type = ItemTypeSummarySerializer(read_only=True)
+    tags = serializers.SlugRelatedField(many=True, read_only=True, slug_field="name")
+
+    class Meta:
+        model = Item
+        fields = [
+            "id",
+            "title",
+            "description",
+            "content",
+            "url",
+            "is_favorite",
+            "is_pinned",
+            "item_type",
+            "tags",
+            "updated_at",
+        ]
+
+
+class DashboardCollectionSerializer(SidebarCollectionSerializer):
+    """A collection card on the dashboard. TypeScript: `DashboardCollection`."""
+
+    description = serializers.CharField(read_only=True)
+    item_types = ItemTypeSummarySerializer(many=True, read_only=True)
+
+
+class DashboardStatsSerializer(serializers.Serializer):
+    """TypeScript: `DashboardStats`."""
+
+    total_items = serializers.IntegerField(read_only=True)
+    total_collections = serializers.IntegerField(read_only=True)
+    favorite_items = serializers.IntegerField(read_only=True)
+    favorite_collections = serializers.IntegerField(read_only=True)
+
+
+class DashboardSerializer(serializers.Serializer):
+    """TypeScript: `Dashboard`."""
+
+    stats = DashboardStatsSerializer(read_only=True)
+    collections = DashboardCollectionSerializer(many=True, read_only=True)
+    pinned_items = ItemSummarySerializer(many=True, read_only=True)
+    recent_items = ItemSummarySerializer(many=True, read_only=True)
