@@ -1,15 +1,32 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { apiGet } from '@/api/client'
 import { routes } from '@/router'
+import { mockApiGetByPath, SIGNED_OUT } from '@/test/apiMocks'
+import { renderWithQueryClient } from '@/test/utils'
+
+vi.mock('@/api/client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/api/client')>()),
+  apiGet: vi.fn(),
+}))
+
+beforeEach(() => {
+  mockApiGetByPath()
+})
+
+afterEach(() => {
+  vi.mocked(apiGet).mockReset()
+})
 
 // The app's real routes, so these tests cover the layout route too.
 // Tests load no CSS, so the desktop sidebar is always in the page here.
+// The API is mocked with the mock data, so the sidebar shows its counts.
 function renderAt(path: string): void {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
-  render(<RouterProvider router={router} />)
+  renderWithQueryClient(<RouterProvider router={router} />)
 }
 
 describe('DashboardLayout', () => {
@@ -23,17 +40,45 @@ describe('DashboardLayout', () => {
     ).toBeInTheDocument()
   })
 
-  it('shows "Not built yet" inside the layout for an unbuilt page', () => {
+  it('shows "Not built yet" inside the layout for an unbuilt page', async () => {
     renderAt('/items/snippets')
 
     expect(
       within(screen.getByRole('main')).getByRole('heading', { name: 'Not built yet' }),
     ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /^Snippets/ })).toHaveAttribute('aria-current', 'page')
+    expect(await screen.findByRole('link', { name: /^Snippets/ })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
   })
 
-  it('collapses and expands the sidebar', () => {
+  it('shows the type counts and collections from the API', async () => {
     renderAt('/dashboard')
+
+    expect(await screen.findByRole('link', { name: /^Snippets/ })).toHaveTextContent('24')
+    const sidebar = screen.getByRole('navigation', { name: 'Sidebar' })
+    expect(within(sidebar).getByRole('link', { name: /React Patterns/ })).toBeInTheDocument()
+    expect(vi.mocked(apiGet)).toHaveBeenCalledWith('/api/item-types/')
+    expect(vi.mocked(apiGet)).toHaveBeenCalledWith('/api/collections/sidebar/')
+  })
+
+  it('still renders the sidebar when its data fails to load', async () => {
+    mockApiGetByPath({
+      '/api/dashboard/': SIGNED_OUT,
+      '/api/item-types/': SIGNED_OUT,
+      '/api/collections/sidebar/': SIGNED_OUT,
+    })
+    renderAt('/dashboard')
+
+    expect(await screen.findByText("You're signed out.")).toBeInTheDocument()
+    const sidebar = screen.getByRole('navigation', { name: 'Sidebar' })
+    expect(within(sidebar).getByText('Types')).toBeInTheDocument()
+    expect(within(sidebar).queryByRole('link', { name: /^Snippets/ })).not.toBeInTheDocument()
+  })
+
+  it('collapses and expands the sidebar', async () => {
+    renderAt('/dashboard')
+    await screen.findByRole('link', { name: /^Snippets/ })
 
     fireEvent.click(screen.getByRole('button', { name: 'Collapse sidebar' }))
 
@@ -49,6 +94,7 @@ describe('DashboardLayout', () => {
   it('opens the drawer from the menu button and closes it when a link is clicked', async () => {
     renderAt('/dashboard')
 
+    await screen.findByRole('link', { name: /^Prompts/ })
     fireEvent.click(screen.getByRole('button', { name: 'Open navigation' }))
     const drawer = screen.getByRole('dialog', { name: 'Navigation' })
     fireEvent.click(within(drawer).getByRole('link', { name: /^Prompts/ }))
