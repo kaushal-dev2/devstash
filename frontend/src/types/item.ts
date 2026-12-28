@@ -27,3 +27,14 @@ export interface PaginatedItems {
   previous: string | null
   results: ItemSummary[]
 }
+
+/** GET /api/items/{id}/: one item in full, as the drawer shows it. */
+export interface ItemDetail extends ItemSummary {
+  content_type: 'TEXT' | 'FILE' | 'URL'
+  /** For syntax highlighting; may be empty. */
+  language: string
+  /** The user's collections this item is in. */
+  collections: { id: string; name: string }[]
+  /** ISO 8601, UTC. */
+  created_at: string
+}

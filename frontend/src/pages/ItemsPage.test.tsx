@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -40,8 +40,12 @@ async function main(): Promise<HTMLElement> {
   return screen.findByRole('main')
 }
 
+// jsdom has no Element.scrollTo. The layout's <main> scrolls, not the window.
+const scrollTo = vi.fn()
+
 beforeEach(() => {
-  window.scrollTo = vi.fn()
+  scrollTo.mockReset()
+  Element.prototype.scrollTo = scrollTo
 })
 
 afterEach(() => {
@@ -60,7 +64,7 @@ describe('ItemsPage', () => {
     expect(within(content).getByText(ITEMS[1].title)).toBeInTheDocument()
     expect(vi.mocked(apiGet)).toHaveBeenCalledWith('/api/items/?type=snippet')
     expect(screen.queryByRole('navigation', { name: 'Pagination' })).not.toBeInTheDocument()
-    expect(window.scrollTo).not.toHaveBeenCalled()
+    expect(scrollTo).not.toHaveBeenCalled()
   })
 
   it('says "1 item" for one item', async () => {
@@ -90,6 +94,16 @@ describe('ItemsPage', () => {
 
     expect(await screen.findByRole('link', { name: 'Page 2' })).toHaveAttribute('aria-current', 'page')
     expect(vi.mocked(apiGet)).toHaveBeenCalledWith('/api/items/?type=snippet&page=2')
+  })
+
+  it('scrolls the main area to the top on a page change', async () => {
+    mockItems(page({ count: 30, total_pages: 2 }))
+    renderAt('/items/snippets')
+
+    fireEvent.click(await screen.findByRole('link', { name: 'Page 2' }))
+
+    await waitFor(() => expect(scrollTo).toHaveBeenCalledWith({ top: 0 }))
+    expect(scrollTo.mock.contexts[0]).toBe(screen.getByRole('main'))
   })
 
   it('treats a bad page number as page 1', async () => {

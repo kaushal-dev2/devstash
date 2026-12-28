@@ -175,3 +175,12 @@ def items_of_type(user: User, item_type: ItemType) -> QuerySet[Item]:
         .filter(item_type=item_type)
         .order_by("-is_pinned", "-updated_at", "-created_at", "id")
     )
+
+
+def items_for_detail(user: User) -> QuerySet[Item]:
+    """The user's items with everything the drawer shows loaded."""
+    return (
+        Item.objects.filter(user=user)
+        .select_related("item_type")
+        .prefetch_related("tags", "collections")
+    )

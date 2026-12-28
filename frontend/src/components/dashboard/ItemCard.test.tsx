@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ItemCard } from '@/components/dashboard/ItemCard'
+import { ItemDrawerContext } from '@/hooks/useItemDrawer'
 import type { ItemSummary } from '@/types/item'
 
 // An item updated just now; each test changes only what it checks.
@@ -102,3 +103,45 @@ describe('ItemCard copy button', () => {
     expect(screen.queryByRole('button', { name: 'Copy' })).not.toBeInTheDocument()
   })
 })
+
+describe('ItemCard opening', () => {
+  const openItem = vi.fn()
+
+  function renderWithDrawer(item: ItemSummary) {
+    render(
+      <ItemDrawerContext.Provider value={{ openItemId: null, openItem, closeItem: vi.fn() }}>
+        <ItemCard item={item} />
+      </ItemDrawerContext.Provider>,
+    )
+  }
+
+  afterEach(() => {
+    openItem.mockReset()
+  })
+
+  it('opens the drawer with the item when the card is clicked', () => {
+    renderWithDrawer(makeItem())
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open useAuth Hook' }))
+
+    expect(openItem).toHaveBeenCalledWith('item-1')
+  })
+
+  it('is a real button, so Enter and Space open it from the keyboard', () => {
+    renderWithDrawer(makeItem())
+
+    const open = screen.getByRole('button', { name: 'Open useAuth Hook' })
+    expect(open.tagName).toBe('BUTTON')
+    expect(open).toHaveAttribute('type', 'button')
+  })
+
+  it('copies without opening the drawer', async () => {
+    renderWithDrawer(makeItem())
+
+    await clickCopy()
+
+    expect(writeText).toHaveBeenCalled()
+    expect(openItem).not.toHaveBeenCalled()
+  })
+})
+

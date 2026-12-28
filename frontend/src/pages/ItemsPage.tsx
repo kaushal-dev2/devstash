@@ -41,10 +41,11 @@ function TypeItems({ itemType, basePath }: TypeItemsProps) {
   const items = useItems(itemType.name, page)
   const plural = `${itemType.name}s`
 
-  // A new page starts at the top; the first visit keeps the browser's position.
+  // A new page starts at the top; the first visit keeps its position. The layout's
+  // <main> scrolls, not the window (DashboardLayout), so that's what moves.
   const shownPage = useRef(page)
   useEffect(() => {
-    if (shownPage.current !== page) window.scrollTo({ top: 0 })
+    if (shownPage.current !== page) document.querySelector('main')?.scrollTo({ top: 0 })
     shownPage.current = page
   }, [page])
 

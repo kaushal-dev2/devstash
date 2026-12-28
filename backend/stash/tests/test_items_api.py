@@ -10,7 +10,7 @@ from django.test.utils import CaptureQueriesContext
 from rest_framework.test import APIClient
 
 from accounts.models import User
-from stash.models import Item, ItemType, Tag
+from stash.models import Collection, Item, ItemType, Tag
 
 pytestmark = pytest.mark.django_db
 
@@ -203,3 +203,100 @@ class TestPages:
 
         # Session, user, item type, count, items with types, tags.
         assert len(queries) == 6
+
+
+def detail_url(item_id: object) -> str:
+    return f"{URL}{item_id}/"
+
+
+class TestDetail:
+    def test_the_owner_gets_every_field(
+        self, user: User, client_for: ClientFor, make_item: MakeItem
+    ) -> None:
+        item = make_item(user, language="typescript", description="Auth hook")
+        item.tags.add(Tag.objects.create(user=user, name="react"))
+        collection = Collection.objects.create(user=user, name="React Patterns")
+        item.collections.add(collection)
+
+        response = client_for(user).get(detail_url(item.pk))
+
+        assert response.status_code == 200
+        data = response.data
+        assert set(data) == {
+            "id",
+            "title",
+            "description",
+            "content",
+            "url",
+            "is_favorite",
+            "is_pinned",
+            "item_type",
+            "tags",
+            "updated_at",
+            "content_type",
+            "language",
+            "collections",
+            "created_at",
+        }
+        assert data["content_type"] == "TEXT"
+        assert data["language"] == "typescript"
+        assert data["tags"] == ["react"]
+        assert data["collections"] == [
+            {"id": str(collection.pk), "name": "React Patterns"}
+        ]
+
+    def test_signed_out_is_refused(
+        self, user: User, api_client: APIClient, make_item: MakeItem
+    ) -> None:
+        item = make_item(user)
+
+        assert api_client.get(detail_url(item.pk)).status_code == 403
+
+    def test_another_users_item_is_a_404(
+        self,
+        user: User,
+        other_user: User,
+        client_for: ClientFor,
+        make_item: MakeItem,
+    ) -> None:
+        item = make_item(user)
+
+        response = client_for(other_user).get(detail_url(item.pk))
+
+        assert response.status_code == 404
+
+    @pytest.mark.parametrize(
+        "item_id", ["not-a-uuid", "00000000-0000-4000-8000-000000000000"]
+    )
+    def test_a_bad_or_missing_id_is_a_404(
+        self, user: User, client_for: ClientFor, item_id: str
+    ) -> None:
+        assert client_for(user).get(detail_url(item_id)).status_code == 404
+
+    def test_the_list_still_needs_a_type(
+        self, user: User, client_for: ClientFor
+    ) -> None:
+        assert client_for(user).get(URL).status_code == 400
+
+    @pytest.mark.parametrize("tag_count", [0, 3])
+    def test_the_query_count_is_fixed(
+        self,
+        user: User,
+        client_for: ClientFor,
+        make_item: MakeItem,
+        tag_count: int,
+    ) -> None:
+        item = make_item(user)
+        for number in range(tag_count):
+            item.tags.add(Tag.objects.create(user=user, name=f"tag-{number}"))
+            item.collections.add(
+                Collection.objects.create(user=user, name=f"Collection {number}")
+            )
+        client = client_for(user)
+        client.get(detail_url(item.pk))  # warm the session
+
+        with CaptureQueriesContext(connection) as queries:
+            client.get(detail_url(item.pk))
+
+        # Session, user, item with type, tags, collections.
+        assert len(queries) == 5

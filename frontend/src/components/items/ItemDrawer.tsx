@@ -1,0 +1,272 @@
+// Adapted from DevStash by Brad Traversy, MIT License.
+import { Calendar, Check, Copy, FolderOpen, Pin, Star, Tag } from 'lucide-react'
+import { createElement, type ReactNode } from 'react'
+
+import { ApiError } from '@/api/client'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Separator } from '@/components/ui/separator'
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet'
+import { Skeleton } from '@/components/ui/skeleton'
+import { useCopy } from '@/hooks/useCopy'
+import { useItem } from '@/hooks/useItems'
+import { formatLongDate } from '@/lib/format'
+import { getItemTypeIcon, typePluralLabel } from '@/lib/itemTypes'
+import type { ItemDetail } from '@/types/item'
+
+// Code types get a monospace block; prompts and notes read as wrapped text.
+// Step 22 replaces both with Monaco and the markdown view.
+const CODE_TYPES = new Set(['snippet', 'command'])
+
+interface ItemDrawerProps {
+  itemId: string | null
+  onClose: () => void
+  /** After closing, instead of Radix's default (its own trigger, which this has none of). */
+  onClosed?: () => void
+}
+
+export function ItemDrawer({ itemId, onClose, onClosed }: ItemDrawerProps) {
+  const { data: item, error, isPending } = useItem(itemId)
+
+  return (
+    <Sheet open={itemId !== null} onOpenChange={(open) => !open && onClose()}>
+      <SheetContent
+        side="right"
+        // Same data-[side=right] prefix as the Sheet's own widths, or those win.
+        className="gap-0 overflow-y-auto p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-xl"
+        onCloseAutoFocus={(event) => {
+          event.preventDefault()
+          onClosed?.()
+        }}
+      >
+        {item ? (
+          <ItemView item={item} />
+        ) : isPending ? (
+          <DrawerSkeleton />
+        ) : (
+          <DrawerError error={error} />
+        )}
+      </SheetContent>
+    </Sheet>
+  )
+}
+
+function DrawerSkeleton() {
+  return (
+    <>
+      <SheetHeader className="sr-only">
+        <SheetTitle>Loading item</SheetTitle>
+        <SheetDescription>Loading the item&apos;s details</SheetDescription>
+      </SheetHeader>
+      <div className="space-y-6 p-6" aria-hidden="true" data-testid="drawer-skeleton">
+        <div className="flex items-center gap-3">
+          <Skeleton className="size-10 rounded-full" />
+          <div className="space-y-2">
+            <Skeleton className="h-5 w-48" />
+            <Skeleton className="h-5 w-24" />
+          </div>
+        </div>
+        <Skeleton className="h-9 w-full" />
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-40 w-full" />
+      </div>
+    </>
+  )
+}
+
+interface DrawerErrorProps {
+  error: Error | null
+}
+
+function DrawerError({ error }: DrawerErrorProps) {
+  const missing = error instanceof ApiError && error.status === 404
+  return (
+    <SheetHeader className="p-6">
+      <SheetTitle>{missing ? 'Item not found' : 'Something went wrong'}</SheetTitle>
+      <SheetDescription role="alert">
+        {missing ? "This item doesn't exist any more." : "Couldn't load this item."}
+      </SheetDescription>
+    </SheetHeader>
+  )
+}
+
+interface ItemViewProps {
+  item: ItemDetail
+}
+
+function ItemView({ item }: ItemViewProps) {
+  return (
+    <>
+      <ItemHeader item={item} />
+      <div className="px-6 py-3">
+        <CopyAction text={item.content || item.url || item.title} />
+      </div>
+      <Separator />
+      <div className="space-y-6 p-6">
+        {item.description && (
+          <Section title="Description">
+            <p className="text-base">{item.description}</p>
+          </Section>
+        )}
+        {item.content && (
+          <Section title="Content">
+            <ItemContent item={item} />
+          </Section>
+        )}
+        {item.url && (
+          <Section title="URL">
+            <a
+              href={item.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="break-all text-base text-blue-400 hover:underline"
+            >
+              {item.url}
+            </a>
+          </Section>
+        )}
+        {item.tags.length > 0 && (
+          <Section title="Tags" icon={Tag}>
+            <BadgeList names={item.tags} />
+          </Section>
+        )}
+        {item.collections.length > 0 && (
+          <Section title="Collections" icon={FolderOpen}>
+            <BadgeList names={item.collections.map((collection) => collection.name)} />
+          </Section>
+        )}
+        <Section title="Details" icon={Calendar}>
+          <dl className="space-y-1.5 text-sm">
+            <DetailRow label="Created" value={formatLongDate(item.created_at)} />
+            <DetailRow label="Updated" value={formatLongDate(item.updated_at)} />
+          </dl>
+        </Section>
+      </div>
+    </>
+  )
+}
+
+function ItemHeader({ item }: ItemViewProps) {
+  const color = item.item_type.color
+  return (
+    <SheetHeader className="p-6 pr-12 pb-0">
+      <div className="flex items-center gap-3">
+        <div
+          className="flex size-10 shrink-0 items-center justify-center rounded-full"
+          style={{ backgroundColor: `${color}20` }}
+        >
+          {createElement(getItemTypeIcon(item.item_type.icon), {
+            className: 'size-5',
+            style: { color },
+            'aria-hidden': true,
+          })}
+        </div>
+        <div className="min-w-0 space-y-1">
+          <div className="flex items-center gap-2">
+            <SheetTitle className="truncate text-lg">{item.title}</SheetTitle>
+            {item.is_pinned && (
+              <span className="shrink-0" title="Pinned">
+                <Pin className="size-4 text-muted-foreground" aria-hidden="true" />
+                <span className="sr-only">Pinned</span>
+              </span>
+            )}
+            {item.is_favorite && (
+              <span className="shrink-0" title="Favorite">
+                <Star className="size-4 fill-yellow-500 text-yellow-500" aria-hidden="true" />
+                <span className="sr-only">Favorite</span>
+              </span>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            <Badge variant="secondary">{typePluralLabel(item.item_type.name)}</Badge>
+            {item.language && <Badge variant="outline">{item.language}</Badge>}
+          </div>
+        </div>
+      </div>
+      <SheetDescription className="sr-only">Details for {item.title}</SheetDescription>
+    </SheetHeader>
+  )
+}
+
+interface CopyActionProps {
+  text: string
+}
+
+function CopyAction({ text }: CopyActionProps) {
+  const { copied, copy } = useCopy()
+  return (
+    <Button variant="ghost" size="sm" onClick={() => copy(text)}>
+      {copied ? (
+        <Check className="size-4 text-green-500" aria-hidden="true" />
+      ) : (
+        <Copy className="size-4" aria-hidden="true" />
+      )}
+      {copied ? 'Copied' : 'Copy'}
+    </Button>
+  )
+}
+
+function ItemContent({ item }: ItemViewProps) {
+  if (CODE_TYPES.has(item.item_type.name)) {
+    return (
+      <pre className="overflow-x-auto rounded-lg border border-border bg-muted/30 p-4 font-mono text-sm">
+        <code>{item.content}</code>
+      </pre>
+    )
+  }
+  return <p className="text-base whitespace-pre-wrap">{item.content}</p>
+}
+
+interface SectionProps {
+  title: string
+  icon?: typeof Tag
+  children: ReactNode
+}
+
+function Section({ title, icon, children }: SectionProps) {
+  return (
+    <section>
+      <h3 className="mb-2 flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
+        {icon && createElement(icon, { className: 'size-3.5', 'aria-hidden': true })}
+        {title}
+      </h3>
+      {children}
+    </section>
+  )
+}
+
+interface BadgeListProps {
+  names: string[]
+}
+
+function BadgeList({ names }: BadgeListProps) {
+  return (
+    <ul className="flex flex-wrap gap-1.5">
+      {names.map((name) => (
+        <li key={name}>
+          <Badge variant="secondary">{name}</Badge>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+interface DetailRowProps {
+  label: string
+  value: string
+}
+
+function DetailRow({ label, value }: DetailRowProps) {
+  return (
+    <div className="flex justify-between">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd>{value}</dd>
+    </div>
+  )
+}

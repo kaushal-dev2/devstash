@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { formatRelativeDate } from '@/lib/format'
+import { formatLongDate, formatRelativeDate } from '@/lib/format'
 
 // Midday, so a few hours either way never crosses a date line.
 const NOW = new Date('2026-12-28T12:00:00')
@@ -50,5 +50,11 @@ describe('formatRelativeDate', () => {
 
   it('accepts an ISO 8601 string, as the API sends', () => {
     expect(formatRelativeDate(daysBefore(1).toISOString())).toBe('Yesterday')
+  })
+})
+
+describe('formatLongDate', () => {
+  it('writes the day, the full month and the year', () => {
+    expect(formatLongDate('2026-01-15T10:00:00Z')).toBe('15 January 2026')
   })
 })

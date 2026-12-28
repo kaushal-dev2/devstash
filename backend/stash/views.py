@@ -2,7 +2,7 @@
 
 from django.db.models import QuerySet
 from drf_spectacular.utils import OpenApiParameter, extend_schema
-from rest_framework import mixins, viewsets
+from rest_framework import mixins, serializers, viewsets
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -12,6 +12,7 @@ from stash.models import Item
 from stash.pagination import ItemPagination
 from stash.serializers import (
     DashboardSerializer,
+    ItemDetailSerializer,
     ItemListQuerySerializer,
     ItemSummarySerializer,
     ItemTypeWithCountSerializer,
@@ -55,15 +56,24 @@ class DashboardView(APIView):
         return Response(DashboardSerializer(dashboard).data)
 
 
-class ItemViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
-    """The signed-in user's items. List only for now; steps 19–21 add the rest."""
+class ItemViewSet(
+    mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet
+):
+    """The signed-in user's items: list by type and detail. Steps 20–21 add the
+    rest. Another user's item is never in the queryset, so it gives 404."""
 
-    serializer_class = ItemSummarySerializer
     pagination_class = ItemPagination
+
+    def get_serializer_class(self) -> type[serializers.BaseSerializer]:
+        if self.action == "retrieve":
+            return ItemDetailSerializer
+        return ItemSummarySerializer
 
     def get_queryset(self) -> QuerySet[Item]:
         if getattr(self, "swagger_fake_view", False):  # schema generation
             return Item.objects.none()
+        if self.action != "list":
+            return services.items_for_detail(self.request.user)
         query = ItemListQuerySerializer(
             data=self.request.query_params, context={"user": self.request.user}
         )
@@ -80,3 +90,7 @@ class ItemViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
     )
     def list(self, request: Request, *args: object, **kwargs: object) -> Response:
         return super().list(request, *args, **kwargs)
+
+    @extend_schema(summary="One of the user's items in full")
+    def retrieve(self, request: Request, *args: object, **kwargs: object) -> Response:
+        return super().retrieve(request, *args, **kwargs)
