@@ -37,3 +37,20 @@ export function typePluralLabel(name: string): string {
 export function typeFromRoute(word: string, types: ItemType[]): ItemType | undefined {
   return types.find((type) => `${type.name}s` === word)
 }
+
+/** The types the New Item dialog offers. Files and images wait for uploads (31). */
+export const CREATABLE_TYPES = ['snippet', 'prompt', 'command', 'note', 'link'] as const
+
+/** Which fields a type's form shows. */
+export function typeFields(name: string): { content: boolean; language: boolean; url: boolean } {
+  return {
+    content: name !== 'link',
+    language: name === 'snippet' || name === 'command',
+    url: name === 'link',
+  }
+}
+
+/** "snippets" → "snippet" when that type can be created here; otherwise undefined. */
+export function creatableTypeFromRoute(word: string | undefined): string | undefined {
+  return CREATABLE_TYPES.find((name) => `${name}s` === word)
+}

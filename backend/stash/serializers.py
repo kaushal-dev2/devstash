@@ -126,6 +126,7 @@ class ItemDetailSerializer(ItemSummarySerializer):
 
 
 MAX_TAGS_PER_ITEM = 20
+MAX_TAG_LENGTH = 50  # Tag.name's max_length
 # Uploads arrive in step 30; until then these types can't be created.
 UPLOAD_TYPES = frozenset({"file", "image"})
 CODE_TYPES = frozenset({"snippet", "command"})
@@ -148,7 +149,9 @@ class ItemWriteSerializer(serializers.Serializer):
         required=False, allow_blank=True, default="", max_length=30
     )
     tags = serializers.ListField(
-        child=serializers.CharField(max_length=50, allow_blank=True),
+        # The length is checked in validate_tags: a child max_length would report
+        # {"tags": {"0": [...]}}, which the browser's error parser doesn't read.
+        child=serializers.CharField(allow_blank=True),
         required=False,
         default=list,
         max_length=MAX_TAGS_PER_ITEM,
@@ -166,7 +169,11 @@ class ItemWriteSerializer(serializers.Serializer):
 
     def validate_tags(self, value: list[str]) -> list[str]:
         """Trimmed, lowercased, empty names dropped, each name once, in order."""
-        names = (name.strip().lower() for name in value)
+        names = [name.strip().lower() for name in value]
+        if any(len(name) > MAX_TAG_LENGTH for name in names):
+            raise serializers.ValidationError(
+                f"Each tag can be at most {MAX_TAG_LENGTH} characters."
+            )
         return list(dict.fromkeys(name for name in names if name))
 
     def validate(self, attrs: dict) -> dict:

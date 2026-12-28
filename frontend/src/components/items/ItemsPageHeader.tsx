@@ -1,7 +1,10 @@
 // Adapted from DevStash by Brad Traversy, MIT License.
+import { Plus } from 'lucide-react'
 import { createElement } from 'react'
 
-import { getItemTypeIcon, typePluralLabel } from '@/lib/itemTypes'
+import { Button } from '@/components/ui/button'
+import { useNewItemDialog } from '@/hooks/useNewItemDialog'
+import { CREATABLE_TYPES, getItemTypeIcon, typePluralLabel } from '@/lib/itemTypes'
 import type { ItemType } from '@/types/itemType'
 
 interface ItemsPageHeaderProps {
@@ -10,8 +13,12 @@ interface ItemsPageHeaderProps {
   count: number | undefined
 }
 
-// The "New <type>" button arrives with item create (step 20).
+// "New <Type>" shows for the types the dialog can create (not files or images yet).
 export function ItemsPageHeader({ itemType, count }: ItemsPageHeaderProps) {
+  const { openNewItem } = useNewItemDialog()
+  const creatable = (CREATABLE_TYPES as readonly string[]).includes(itemType.name)
+  const label = `${itemType.name.charAt(0).toUpperCase()}${itemType.name.slice(1)}`
+
   return (
     <div className="flex items-center gap-3">
       <div
@@ -31,6 +38,12 @@ export function ItemsPageHeader({ itemType, count }: ItemsPageHeaderProps) {
           {count === undefined ? '\u00a0' : `${count} ${count === 1 ? 'item' : 'items'}`}
         </p>
       </div>
+      {creatable && (
+        <Button className="ml-auto" onClick={() => openNewItem(itemType.name)}>
+          <Plus className="size-4" aria-hidden="true" />
+          New {label}
+        </Button>
+      )}
     </div>
   )
 }

@@ -38,3 +38,16 @@ export interface ItemDetail extends ItemSummary {
   /** ISO 8601, UTC. */
   created_at: string
 }
+
+/** POST /api/items/: a new item. Fields the type doesn't use may be empty. */
+export interface ItemCreateInput {
+  /** A type's name, e.g. "snippet". */
+  type: string
+  title: string
+  description: string
+  content: string
+  url: string
+  language: string
+  /** Tag names as typed; the server trims, lowercases and deduplicates them. */
+  tags: string[]
+}

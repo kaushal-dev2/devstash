@@ -19,7 +19,7 @@ In Progress
 ## Slices
 
 - [x] 1. Backend: write serializer, create_item service, create action, tests
-- [ ] 2. React: sonner, dialog, hook, open buttons, tests; one browser check
+- [x] 2. React: sonner, dialog, hook, open buttons, tests; one browser check
 
 ## Notes
 

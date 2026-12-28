@@ -395,7 +395,8 @@ class TestCreate:
         response = client_for(user).post(URL, snippet_body(**overrides), format="json")
 
         assert response.status_code == 400
-        assert field in response.data
+        # Flat {"field": ["message"]}, which the browser shows under the field.
+        assert all(isinstance(message, str) for message in response.data[field])
         assert not Item.objects.exists()
 
     def test_another_users_own_type_is_refused(
