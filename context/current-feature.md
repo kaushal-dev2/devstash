@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+In Review
 
 ## Spec
 
@@ -22,7 +22,7 @@ In Progress
 
 - [x] 1. Data, dates and stats
 - [x] 2. Collections and items
-- [ ] 3. Tests and responsive check
+- [x] 3. Tests and responsive check
 
 ## Notes
 
@@ -38,7 +38,10 @@ In Progress
 - Collection cards are real links with a short `aria-label` (name, plus "(favorite)"). Item cards' pin and star have hidden text.
 - `ItemCard` renders its type icon with `createElement`: the `react-hooks/static-components` lint rule rejects a looked-up component used as `<Icon />` outside a map.
 - Copy is checked in the browser with the clipboard stubbed in the page, so the real clipboard is untouched.
+- 16 new tests (64 in total). Copy tests replace `navigator.clipboard` with a `vi.fn()` per test (jsdom has none).
+- Deliberate breaks caught: no 3-tag limit (1 test), Pinned shown when empty (1 test).
+- Measured: 768px gives 2 columns for stats, collections and items; 375px gives 1 column everywhere and nothing wider than the screen.
 
 ## Last step
 
-Slice 2 committed. Slice 3 plan presented. Waiting for approval.
+All three slices committed. Next: `review`.
