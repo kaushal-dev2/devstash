@@ -22,7 +22,7 @@ In Progress
 ## Slices
 
 - [x] 1. App, types and tags
-- [ ] 2. Collections and items
+- [x] 2. Collections and items
 - [ ] 3. Admin and migration checks
 
 ## Notes
@@ -35,7 +35,11 @@ In Progress
 - Removed the generated `stash/tests.py` and `stash/views.py` (approved with the plan). `stash/admin.py` holds a one-line docstring until slice 3, so ruff has no unused import.
 - Migrations 0001 and 0002 applied on the development branch; the 7 types have ids 1–7 in sidebar order.
 - The conditional constraint has a custom `violation_error_message`, so `full_clean()` says "A system type with this name already exists." instead of Django's generic text.
+- Migration 0003 applied on the development branch. No separate `item_type` index: Django indexes every foreign key (confirm with `sqlmigrate` in slice 3).
+- `Item.url` has `URLField`'s own validator plus an http/https-only one; `ftp://` fails the second.
+- `stash/tests/conftest.py` holds `snippet_type`, `make_item` and `make_collection`, for reuse in steps 8, 9 and 18.
+- URL tests set the URL after saving: Postgres refuses a 2,049-character value before `full_clean()` runs.
 
 ## Last step
 
-Slice 1 committed. Slice 2 plan presented. Waiting for approval.
+Slice 2 committed. Slice 3 plan presented. Waiting for approval.
