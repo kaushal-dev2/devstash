@@ -27,8 +27,8 @@ I own this order. Re-order it any time a feature teaches me something.
 
 | # | Feature | Status | Depends on | Size | Spec |
 |---|---------|--------|------------|------|------|
-| 5 | Dashboard layout: top bar, collapsible sidebar, mobile drawer (ported) | next | 3 | M | dashboard-layout-spec |
-| 6 | Dashboard content on mock data: stats, collections, pinned and recent items | backlog | 5 | M | dashboard-content-spec |
+| 5 | Dashboard layout: top bar, collapsible sidebar, mobile drawer (ported) | done | 3 | M | dashboard-layout-spec |
+| 6 | Dashboard content on mock data: stats, collections, pinned and recent items | next | 5 | M | dashboard-content-spec |
 
 ### Phase 3 · Data and first deploy (gate: live on Vercel, migrations clean)
 

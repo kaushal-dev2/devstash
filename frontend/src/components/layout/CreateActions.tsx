@@ -1,0 +1,43 @@
+// Adapted from DevStash by Brad Traversy, MIT License.
+import { FilePlus, FolderPlus, Plus } from 'lucide-react'
+
+import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+
+// Display only: the New Item and New Collection dialogs arrive in steps 20 and 23.
+// One "+" menu below 768px, and two buttons from 768px.
+export function CreateActions() {
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button size="icon" className="md:hidden" aria-label="Create new">
+            <Plus className="size-5" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem>
+            <FilePlus className="mr-2 size-4" aria-hidden="true" />
+            New Item
+          </DropdownMenuItem>
+          <DropdownMenuItem>
+            <FolderPlus className="mr-2 size-4" aria-hidden="true" />
+            New Collection
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <Button variant="outline" size="sm" className="hidden md:inline-flex">
+        New Collection
+      </Button>
+      <Button size="sm" className="hidden md:inline-flex">
+        New Item
+      </Button>
+    </>
+  )
+}

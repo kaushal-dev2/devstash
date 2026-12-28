@@ -71,23 +71,23 @@ Every signed-in page (dashboard, item lists, collections, favorites, settings) s
 
 ## Acceptance criteria
 
-- [ ] At http://localhost:5173/dashboard on a desktop-width window, the top bar, the sidebar and the dashboard placeholder show, and the colours match the DevStash screenshot.
-- [ ] The sidebar lists the 7 types with icons, colours and counts; Files and Images show "PRO".
-- [ ] The sidebar lists favorite and recent collections, plus "View all collections", and the Collections section collapses and expands.
-- [ ] The collapse button shrinks the sidebar to icons only and back.
-- [ ] Below 1024px the sidebar is hidden. The menu button opens it as a drawer, and clicking a link closes the drawer.
-- [ ] Below 768px the top bar is compact: logo icon, search icon, and one "+" menu.
-- [ ] The user menu opens and shows Profile, Settings and Sign out.
-- [ ] Clicking a sidebar link such as Snippets shows "Not built yet" inside the layout, with that link highlighted.
-- [ ] Every ported file starts with the MIT notice.
-- [ ] `npm run test` passes, with tests for:
+- [x] At http://localhost:5173/dashboard on a desktop-width window, the top bar, the sidebar and the dashboard placeholder show, and the colours match the DevStash screenshot.
+- [x] The sidebar lists the 7 types with icons, colours and counts; Files and Images show "PRO".
+- [x] The sidebar lists favorite and recent collections, plus "View all collections", and the Collections section collapses and expands.
+- [x] The collapse button shrinks the sidebar to icons only and back.
+- [x] Below 1024px the sidebar is hidden. The menu button opens it as a drawer, and clicking a link closes the drawer.
+- [x] Below 768px the top bar is compact: logo icon, search icon, and one "+" menu.
+- [x] The user menu opens and shows Profile, Settings and Sign out.
+- [x] Clicking a sidebar link such as Snippets shows "Not built yet" inside the layout, with that link highlighted.
+- [x] Every ported file starts with the MIT notice.
+- [x] `npm run test` passes, with tests for:
   - the layout around `/dashboard`
   - the types and their links
   - the collections and their links
   - collapsing the sidebar
   - the drawer opening and closing on link click
   - the active link getting `aria-current="page"`
-- [ ] `npm run lint` and `npm run build` pass.
+- [x] `npm run lint` and `npm run build` pass.
 
 ## Slices
 
