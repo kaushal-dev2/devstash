@@ -47,7 +47,7 @@ Every **To test** is listed at the end.
 
 ### 4. The catch-all view
 
-- **The route:** add it last in `config/urls.py`, as a `re_path` that skips the reserved prefixes: `^(?!api/|_allauth/|admin/|static/).*$`.
+- **The route:** add it last in `config/urls.py`, as a `re_path` that skips the reserved prefixes: `^(?!(?:api|_allauth|admin|static)(?:/|$)).*$`. (Step 11 changed it from `^(?!api/|...)`, which let `/admin` and `/api` without the slash reach React.)
   - Unknown `/api/...` paths still get Django's 404, so the API never returns HTML.
   - Page routes such as `/dashboard` and `/items/snippets` get `index.html`, and React Router takes over. React's own "Page not found" page handles unknown pages.
 - **The view:** it reads `settings.BASE_DIR / "frontend_build" / "index.html"` once and returns it with `Cache-Control: no-cache`, so a new deploy is picked up straight away. The hashed assets under `/static/` can be cached for a long time.
@@ -115,7 +115,7 @@ Everything goes in one `if not DEBUG:` block in `settings.py`, so local developm
 | `SECURE_PROXY_SSL_HEADER` | `("HTTP_X_FORWARDED_PROTO", "https")` | Vercel ends HTTPS at its edge. **Without this, Django thinks requests are HTTP and the CSRF origin check fails**, for the same reason as the Vite proxy bug in step 9. Safe only if Vercel sets the header itself and overwrites any value the client sends. **To test.** |
 | `SECURE_SSL_REDIRECT` | `True` | Vercel already redirects HTTP to HTTPS. With the proxy header right, this does no harm. Without it, it causes an endless redirect loop. |
 | `SESSION_COOKIE_SECURE`, `CSRF_COOKIE_SECURE` | `True` | Cookies only over HTTPS |
-| `SECURE_HSTS_SECONDS` | `3600` at first, then `31536000` once it works | Django warns that a wrong value "can irreversibly (for some time) break your site". No `INCLUDE_SUBDOMAINS` or `PRELOAD` on `vercel.app`. |
+| `SECURE_HSTS_SECONDS` | `3600` at first, then `31536000` once it works | Django warns that a wrong value "can irreversibly (for some time) break your site". Step 11 also sets `SECURE_HSTS_INCLUDE_SUBDOMAINS` (it covers only the project's own `*.devstash-five-pearl.vercel.app`) and silences `security.W021`: a `vercel.app` address can't be preloaded. |
 | `CSRF_TRUSTED_ORIGINS` | not needed | It's for cross-origin requests. Pages and API share one origin. Only the two-project fallback needs it. |
 | `LOGGING` | a console handler at `INFO` for `django` | With `DEBUG` off, Django's default logging prints no errors. Vercel keeps runtime logs for 1 hour on Hobby. The console email backend (step 13) writes to stdout either way. |
 
@@ -232,6 +232,9 @@ if not DEBUG:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_HSTS_SECONDS = 3600  # raise to 31536000 once production works
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+
+SILENCED_SYSTEM_CHECKS = ["security.W021"]  # no preload on vercel.app
 
 LOGGING = {
     "version": 1,
@@ -244,7 +247,7 @@ LOGGING = {
 **`backend/config/views.py` and `config/urls.py`:** the catch-all view, added last.
 
 ```python
-re_path(r"^(?!api/|_allauth/|admin/|static/).*$", FrontendView.as_view(), name="frontend")
+re_path(r"^(?!(?:api|_allauth|admin|static)(?:/|$)).*$", FrontendView.as_view(), name="frontend")
 ```
 
 `FrontendView` returns `FRONTEND_BUILD_DIR / "index.html"` with `Cache-Control: no-cache`, or a 404 when the file doesn't exist. It needs tests for:

@@ -24,14 +24,14 @@ So far the app runs only on my machine. This step puts it online at one Vercel a
 - **HTTPS settings** in one `if not DEBUG:` block (see Decisions):
   - `SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")`
   - `SECURE_SSL_REDIRECT`, `SESSION_COOKIE_SECURE` and `CSRF_COOKIE_SECURE` set to `True`
-  - `SECURE_HSTS_SECONDS = 3600`, with no subdomains or preload
+  - `SECURE_HSTS_SECONDS = 3600` and `SECURE_HSTS_INCLUDE_SUBDOMAINS = True`. No preload: `security.W021` is silenced, because a `vercel.app` address can't join the preload list (changed in the slice 1 plan, since `check --deploy` warns without these).
 - **`LOGGING`:** a console handler at `INFO` for the `django` logger, so errors show in Vercel's logs when `DEBUG` is off.
 - **`python manage.py check --deploy --fail-level WARNING`** passes with production-like environment variables (`DJANGO_DEBUG=False`, a 50+ character key, a real host). Those variables are set for that one command only.
 
 ### The catch-all view (`backend/config/views.py`, `config/urls.py`)
 
 - **`FrontendView`** returns `FRONTEND_BUILD_DIR / "index.html"` with `Cache-Control: no-cache`. If the file doesn't exist, it returns a 404 saying the frontend isn't built.
-- **The route** is mounted last, at `re_path(r"^(?!api/|_allauth/|admin/|static/).*$", ...)`. Unknown `/api/...` paths keep Django's 404.
+- **The route** is mounted last, at `re_path(r"^(?!(?:api|_allauth|admin|static)(?:/|$)).*$", ...)`. Unknown `/api/...` paths keep Django's 404, and `/admin` and `/api` without the slash aren't caught either (stricter than first planned, changed in slice 1).
 
 ### The build (`backend/`, `frontend/`)
 
