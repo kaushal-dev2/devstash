@@ -20,17 +20,13 @@ import { Textarea } from '@/components/ui/textarea'
 import { useCreateItem } from '@/hooks/useItems'
 import { useItemTypes } from '@/hooks/useItemTypes'
 import { NO_FORM_ERRORS, toFormErrors, type FormErrors } from '@/lib/formErrors'
-import { CREATABLE_TYPES, getItemTypeIcon, typeFields } from '@/lib/itemTypes'
+import { CREATABLE_TYPES, getItemTypeIcon, typeFields, typeLabel } from '@/lib/itemTypes'
 import { parseTags } from '@/lib/tags'
 
 interface NewItemDialogProps {
   open: boolean
   defaultType: string
   onClose: () => void
-}
-
-function typeLabel(name: string): string {
-  return `${name.charAt(0).toUpperCase()}${name.slice(1)}`
 }
 
 export function NewItemDialog({ open, defaultType, onClose }: NewItemDialogProps) {

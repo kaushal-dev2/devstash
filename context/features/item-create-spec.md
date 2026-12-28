@@ -150,3 +150,13 @@ I delete the throwaway user afterwards.
 6. **Add the `sonner` npm package** for toasts, as `coding-standards.md` already names it. Plus three shadcn component files (dialog, textarea, select), which add no packages.
 7. **The dialog closes after creating** (with a toast) rather than opening the new item in the drawer. DevStash does the same.
 8. **No content length cap in this step.** Vercel's request size limit (4.5 MB) bounds it for now; step 39's audit can set one.
+
+## Findings while building
+
+- **Nested tag errors:** a `ListField` child `max_length` reports `{"tags": {"0": [...]}}`, which the browser's error parser ignores. The length check moved into `validate_tags`, so the error is one flat message; a test asserts every field error is flat.
+- **Waiting for refetches:** returning the invalidation promises from `onSuccess` kept the dialog on "Creating…" for about 3 seconds while the dashboard reloaded. The refetches now run in the background and the dialog closes as soon as the save succeeds.
+- **Rollback test:** the first version created a tag outside the request and "found" a leak; the mock now creates the first tag inside the request.
+- **Bundle size:** the build now warns that the JS bundle is over 500 kB (628 kB, 195 kB gzipped) after adding the dialog, select and sonner. Not an error; route-level code splitting can come later (a candidate for step 39 or its own fix).
+- **Spec deviation:** the planned layout test ("create, then the dashboard refetches") is covered by the `useCreateItem` test, which checks the three invalidations.
+- **Browser check** used a throwaway user (with an existing `react` tag, which was reused) on the development branch, deleted afterwards.
+

@@ -4,7 +4,7 @@ import { createElement } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { useNewItemDialog } from '@/hooks/useNewItemDialog'
-import { CREATABLE_TYPES, getItemTypeIcon, typePluralLabel } from '@/lib/itemTypes'
+import { CREATABLE_TYPES, getItemTypeIcon, typeLabel, typePluralLabel } from '@/lib/itemTypes'
 import type { ItemType } from '@/types/itemType'
 
 interface ItemsPageHeaderProps {
@@ -17,7 +17,6 @@ interface ItemsPageHeaderProps {
 export function ItemsPageHeader({ itemType, count }: ItemsPageHeaderProps) {
   const { openNewItem } = useNewItemDialog()
   const creatable = (CREATABLE_TYPES as readonly string[]).includes(itemType.name)
-  const label = `${itemType.name.charAt(0).toUpperCase()}${itemType.name.slice(1)}`
 
   return (
     <div className="flex items-center gap-3">
@@ -41,7 +40,7 @@ export function ItemsPageHeader({ itemType, count }: ItemsPageHeaderProps) {
       {creatable && (
         <Button className="ml-auto" onClick={() => openNewItem(itemType.name)}>
           <Plus className="size-4" aria-hidden="true" />
-          New {label}
+          New {typeLabel(itemType.name)}
         </Button>
       )}
     </div>

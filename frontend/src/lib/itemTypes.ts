@@ -28,9 +28,14 @@ export function getItemTypeIcon(iconName: string): LucideIcon {
   return ITEM_TYPE_ICONS[iconName] ?? Code
 }
 
+/** "snippet" → "Snippet", as buttons and the New Item dialog name one. */
+export function typeLabel(name: string): string {
+  return `${name.charAt(0).toUpperCase()}${name.slice(1)}`
+}
+
 /** "snippet" → "Snippets", as the sidebar and the list page title it. */
 export function typePluralLabel(name: string): string {
-  return `${name.charAt(0).toUpperCase()}${name.slice(1)}s`
+  return `${typeLabel(name)}s`
 }
 
 /** The type an /items/:type word names: its name plus "s" ("snippets"). */

@@ -58,8 +58,8 @@ I own this order. Re-order it any time a feature teaches me something.
 |---|---------|--------|------------|------|------|
 | 18 | Items list by type: `/api/items/?type=`, `/items/:type`, pinned first, pagination, ownership tests | done | 12 | M | item-list-spec |
 | 19 | Item drawer: detail endpoint, drawer UI with type badges, actions and copy button | done | 18 | M | item-drawer-spec |
-| 20 | Item create: POST endpoint, New Item dialog with type-based fields, tags created on the fly; check the item type and tags belong to the user, and decide whether tag names are lowercased (found in the step 7 review) | next | 19 | M | item-create-spec |
-| 21 | Item edit and delete: PATCH and DELETE, edit mode in drawer, confirm dialog | backlog | 20 | M | item-edit-delete-spec |
+| 20 | Item create: POST endpoint, New Item dialog with type-based fields, tags created on the fly; check the item type and tags belong to the user, and decide whether tag names are lowercased (found in the step 7 review) | done | 19 | M | item-create-spec |
+| 21 | Item edit and delete: PATCH and DELETE, edit mode in drawer, confirm dialog | next | 20 | M | item-edit-delete-spec |
 | 22 | Editors: Monaco with language selector, markdown Write/Preview (ported) | backlog | 21 | M | editors-spec |
 | 23 | Collections: CRUD endpoints, `/collections` and `/collections/:id` with pagination, dialogs; collection picker in item create and edit, only the user's own collections (from step 24) | backlog | 18, 21 | M | collections-spec |
 | 24 | ~~Assign items to collections~~: moved into 23 (2026-12-29) | merged | — | — | — |
