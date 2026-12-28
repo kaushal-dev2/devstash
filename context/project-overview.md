@@ -388,7 +388,7 @@ class Payment(models.Model):
 ### Seed data
 
 - **System item types:** created by a data migration (`RunPython`), so every database gets them on `migrate`.
-- **Demo data:** `python manage.py seed_demo` creates a demo user, 5 collections and 17 items (same content as DevStash).
+- **Demo data:** `python manage.py seed_demo` creates a demo user, 5 collections, 18 items and 17 tags (DevStash's items; its seed says 17 but creates 18).
 
 ---
 

@@ -31,3 +31,7 @@ extend-exclude = ["*/migrations/*"]
 # E/F: pycodestyle and pyflakes, I: import order, UP: modern syntax,
 # B: likely bugs, DJ: Django-specific checks
 select = ["E", "F", "I", "UP", "B", "DJ"]
+
+[tool.ruff.lint.per-file-ignores]
+# Demo content copied verbatim from DevStash; wrapping its lines would change it.
+"stash/demo_data.py" = ["E501"]
