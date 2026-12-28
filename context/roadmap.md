@@ -61,9 +61,9 @@ I own this order. Re-order it any time a feature teaches me something.
 | 20 | Item create: POST endpoint, New Item dialog with type-based fields, tags created on the fly; check the item type and tags belong to the user, and decide whether tag names are lowercased (found in the step 7 review) | done | 19 | M | item-create-spec |
 | 21 | Item edit and delete: PATCH and DELETE, edit mode in drawer, confirm dialog | done | 20 | M | item-edit-delete-spec |
 | 22 | Editors: Monaco with language selector, markdown Write/Preview (ported) | done | 21 | M | editors-spec |
-| 23 | Collections: CRUD endpoints, `/collections` and `/collections/:id` with pagination, dialogs; collection picker in item create and edit, only the user's own collections (from step 24) | next | 18, 21 | M | collections-spec |
+| 23 | Collections: CRUD endpoints, `/collections` and `/collections/:id` with pagination, dialogs; collection picker in item create and edit, only the user's own collections (from step 24) | done | 18, 21 | M | collections-spec |
 | 24 | ~~Assign items to collections~~: moved into 23 (2026-12-29) | merged | — | — | — |
-| 25 | Favorites and pins: toggle endpoints, `/favorites` page with sorting | backlog | 21, 23 | M | favorites-pins-spec |
+| 25 | Favorites and pins: toggle endpoints, `/favorites` page with sorting | next | 21, 23 | M | favorites-pins-spec |
 | 26 | Global search: `/api/search/`, Ctrl+K command palette | backlog | 23 | M | global-search-spec |
 | 27 | ~~Editor preferences~~: moved to S9 (2026-12-29) | moved | — | — | — |
 | 28 | E2E tests: register → create item → edit → delete, in Playwright | backlog | 21 | M | playwright-e2e-spec |

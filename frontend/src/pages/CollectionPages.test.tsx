@@ -111,6 +111,16 @@ describe('CollectionPage', () => {
     expect(await within(main).findByRole('button', { name: `Open ${ITEMS.results[0].title}` })).toBeInTheDocument()
   })
 
+  it('shows a skeleton while the collection loads', async () => {
+    mockOne()
+    const answer = vi.mocked(apiGet).getMockImplementation()!
+    vi.mocked(apiGet).mockImplementation(((path: string) =>
+      path === '/api/collections/col-1/' ? new Promise(() => {}) : answer(path)) as typeof apiGet)
+    renderAt('/collections/col-1')
+
+    expect(await screen.findByRole('status', { name: 'Loading collection' })).toBeInTheDocument()
+  })
+
   it('says when the collection is empty', async () => {
     mockOne(MOCK_COLLECTION, { ...ITEMS, count: 0, results: [] })
     renderAt('/collections/col-1')

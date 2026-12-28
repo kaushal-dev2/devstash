@@ -76,15 +76,15 @@ Collections exist in the database and show on the dashboard and in the sidebar, 
 
 ## Acceptance criteria
 
-- [ ] New Collection from the top bar opens its empty page; it shows in the sidebar, on `/collections` and in the dashboard's count.
-- [ ] Edit renames it everywhere. Delete returns to `/collections`, and its items are still in their type lists.
-- [ ] In the New Item dialog, pick two collections and create the item. Both collection pages list it with the right counts, and the drawer links to both.
-- [ ] In edit mode, untick one collection and save. It leaves that collection only.
-- [ ] Another user's collection id: the page says "Collection not found", and the API gives 404 (collection) or 400 (`?collection=` and `collection_ids`).
-- [ ] pytest:
+- [x] New Collection from the top bar opens its empty page; it shows in the sidebar, on `/collections` and in the dashboard's count.
+- [x] Edit renames it everywhere. Delete returns to `/collections`, and its items are still in their type lists.
+- [x] In the New Item dialog, pick two collections and create the item. Both collection pages list it with the right counts, and the drawer links to both.
+- [x] In edit mode, untick one collection and save. It leaves that collection only.
+- [x] Another user's collection id: the page says "Collection not found", and the API gives 404 (collection) or 400 (`?collection=` and `collection_ids`).
+- [x] pytest:
   - **collections:** list (pagination, counts, type summaries, query count), detail, create, edit, delete with items kept, options, signed out, user B, invalid input
   - **items:** `?collection=`, type and collection together or missing, and `collection_ids` on create and edit (own ones joined, another user's refused, left out kept, `updated_at` moves)
-- [ ] Vitest:
+- [x] Vitest:
   - the hooks (requests and invalidations)
   - `CollectionsPage` and `CollectionPage` (grid, empty, not found, header, pagination)
   - the three dialogs
@@ -149,6 +149,28 @@ Collections exist in the database and show on the dashboard and in the sidebar, 
 - the sidebar and dashboard after each change
 
 I delete the throwaway users afterwards.
+
+## Findings while building
+
+- **An empty `?type=` now counts as no filter,** so `/api/items/?type=` gives the "either a type or a collection" error instead of "Unknown item type". It's still a 400. The test changed with it.
+- **The options action is named `picker_options` in Python** (URL `options/`), since `options` is already the view's handler for HTTP OPTIONS.
+- **List query count:** 5 queries for a page of collections (session, user, count, collections with item counts, one grouped query for every card's type summaries).
+- **`ItemFormValues` holds a list now** (`collection_ids`), so `ItemFormFields`' `onChange` is typed per field instead of string-only.
+- **Collection changes also refresh open drawers** (`items.detail`), since the drawer names an item's collections. Item create, edit and delete refresh every collection query.
+- **The picker button is named by its label** ("Collections"); the chosen names are its accessible description, so a screen reader hears both. The menu stays open while ticking; Escape closes only the menu, not the drawer behind it.
+- **A drawer collection link closes the drawer** as the collection page opens.
+- **Loading:** the collection page shows a skeleton; `/collections` shows a text line like the items page.
+- **Main bundle grew 13 kB** (643 → 656 kB) for the two pages, three dialogs and the picker. Route-level code splitting stays the fix for the 500 kB warning.
+- **A bug outside this step:** the item drawer shows its skeleton while it slides closed. Written up in `context/fixes/drawer-close-skeleton-fix.md`.
+- **Tests:** 272 pytest, 336 Vitest. One backend test set `updated_at` to a fixed time later today, so "moved forward" couldn't show; it now uses a time a day before the request.
+- **Browser check** used two throwaway users on the development branch, deleted afterwards:
+  - 23 collections over two pages.
+  - The other user's collection link showed "Collection not found".
+  - A blank name gave the field error; creating a collection opened its page and the sidebar updated.
+  - Adding an item from the drawer's edit mode moved the counts; the drawer's link opened the collection and closed the drawer.
+  - Rename and delete worked (delete went back to `/collections` and kept the item).
+  - At 375 px, the "+" menu's New Collection opened the dialog.
+  - Dialogs looked stuck halfway through closing while the browser pane was hidden (paused animations); they closed once the tab was in front.
 
 ## Depends on
 

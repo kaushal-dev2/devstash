@@ -26,6 +26,9 @@ export function CollectionPicker({ id, value, onChange, errors, disabled }: Coll
   const options = useCollectionOptions()
   const all = options.data ?? []
   const chosen = all.filter((option) => value.includes(option.id))
+  const invalid = invalidProps(id, errors)
+  // The label names the button "Collections"; the choice is read as its description.
+  const describedBy = [`${id}-value`, invalid['aria-describedby']].filter(Boolean).join(' ')
 
   function toggle(collectionId: string, checked: boolean) {
     onChange(checked ? [...value, collectionId] : value.filter((v) => v !== collectionId))
@@ -40,9 +43,10 @@ export function CollectionPicker({ id, value, onChange, errors, disabled }: Coll
           variant="outline"
           className="w-full justify-between font-normal"
           disabled={disabled || options.isPending}
-          {...invalidProps(id, errors)}
+          aria-invalid={invalid['aria-invalid']}
+          aria-describedby={describedBy}
         >
-          <span className="truncate">
+          <span id={`${id}-value`} className="truncate">
             {chosen.length === 0 ? 'None' : chosen.map((option) => option.name).join(', ')}
           </span>
           <ChevronDown className="size-4 opacity-50" aria-hidden="true" />

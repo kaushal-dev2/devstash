@@ -4,6 +4,7 @@ import { ApiError } from '@/api/client'
 import { CollectionHeader } from '@/components/collections/CollectionHeader'
 import { ItemCard } from '@/components/dashboard/ItemCard'
 import { Pagination } from '@/components/shared/Pagination'
+import { Skeleton } from '@/components/ui/skeleton'
 import { useCollection } from '@/hooks/useCollections'
 import { useCollectionItems } from '@/hooks/useItems'
 import { useScrollTopOnPageChange } from '@/hooks/useScrollTopOnPageChange'
@@ -15,7 +16,7 @@ export function CollectionPage() {
   const { id = '' } = useParams()
   const collection = useCollection(id)
 
-  if (collection.isPending) return <p className="text-muted-foreground">Loading collection…</p>
+  if (collection.isPending) return <CollectionSkeleton />
   if (collection.isError) {
     if (collection.error instanceof ApiError && collection.error.status === 404) return <CollectionNotFound />
     return (
@@ -65,6 +66,22 @@ function CollectionItems({ collectionId }: CollectionItemsProps) {
         <Pagination currentPage={page} totalPages={items.data.total_pages} basePath={basePath} />
       )}
     </>
+  )
+}
+
+function CollectionSkeleton() {
+  return (
+    <div className="mx-auto max-w-6xl space-y-8" role="status" aria-label="Loading collection">
+      <div className="space-y-3">
+        <Skeleton className="h-8 w-64" />
+        <Skeleton className="h-4 w-96 max-w-full" />
+      </div>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {[0, 1, 2].map((n) => (
+          <Skeleton key={n} className="h-24" />
+        ))}
+      </div>
+    </div>
   )
 }
 
