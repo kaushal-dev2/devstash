@@ -139,3 +139,12 @@ I delete the throwaway user afterwards.
 6. **A non-UUID id gives 404,** the same as a missing item or another user's.
 7. **Add shadcn's `skeleton.tsx`** (a component file, no new npm package).
 8. **Fold in the step 18 scroll fix** (`context/fixes/items-page-scroll-fix.md`, about 3 lines) as part of slice 2, or leave it for its own fix branch.
+
+## Findings while building
+
+- **Focus after closing:** Radix gives focus back only to a dialog's own `Trigger`; cards open this drawer from outside, so focus fell to `<body>`. The provider now remembers the element that opened the drawer and focuses it on close (`onCloseAutoFocus`). The layout test pins it.
+- **Drawer width:** the Sheet's own `data-[side=right]:w-3/4` and `sm:max-w-sm` outrank plain `w-full sm:max-w-xl`, so the drawer was 75% wide on mobile and 384 px on desktop. The classes now use the same `data-[side=right]:` prefix (full width, then 576 px).
+- **Clipboard in the browser pane:** the pane denies clipboard writes, so Copy was checked by the unit tests only.
+- **Scroll fix (from step 18):** a full page 2 now opens at the top (checked with 46 snippets).
+- **Browser check** used a throwaway user on the development branch, deleted afterwards.
+
