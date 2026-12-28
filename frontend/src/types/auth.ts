@@ -40,3 +40,18 @@ export interface VerifyEmailInfo {
 
 /** What confirming led to: signed in here, or confirmed but signed out. */
 export type VerifyEmailResult = { kind: 'signed_in'; user: SessionUser } | { kind: 'sign_in' }
+
+export interface ForgotPasswordInput {
+  email: string
+}
+
+export interface ResetPasswordInput {
+  key: string
+  password: string
+}
+
+/** GET auth/password/reset: the key is good; this is whose password it resets. */
+export interface ResetKeyInfo {
+  status: number
+  data: { user: SessionUser }
+}

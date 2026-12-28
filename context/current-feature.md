@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+In Review
 
 ## Spec
 
@@ -21,7 +21,7 @@ In Progress
 
 - [x] 1. Backend
 - [x] 2. Verification in React
-- [ ] 3. Password reset in React, then a check
+- [x] 3. Password reset in React, then a check (local part; the Vercel variable and live check run at completion)
 
 ## Notes
 
@@ -31,4 +31,4 @@ In Progress
 
 ## Last step
 
-Slices 1 (d566b8e) and 2 committed. Slice 3 plan presented, waiting for approval.
+All 3 slices committed (d566b8e, b929ba0, slice 3). Slice 3: /forgot-password, /reset-password/:key, "Forgot password?" link; 167 Vitest; whole step checked locally in both modes (throwaway dev users step13-s2-gvylwm@ (password reset), step13-opt-bdd6d1@example.com). Next: review.

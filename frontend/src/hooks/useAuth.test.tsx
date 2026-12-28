@@ -7,6 +7,9 @@ import { ApiError, apiDelete, apiGet, apiPost } from '@/api/client'
 import { queryKeys } from '@/api/queryKeys'
 import {
   useEmailVerificationKey,
+  usePasswordResetKey,
+  useRequestPasswordReset,
+  useResetPassword,
   useSession,
   useSignIn,
   useSignOut,
@@ -164,6 +167,54 @@ describe('email verification', () => {
 
     expect(outcome).toEqual({ kind: 'sign_in' })
     expect(client.getQueryData(queryKeys.auth.session)).toBeUndefined()
+  })
+})
+
+describe('password reset', () => {
+  it('useRequestPasswordReset posts the email', async () => {
+    vi.mocked(apiPost).mockResolvedValue({ status: 200 })
+    const { result } = renderHook(() => useRequestPasswordReset(), setup())
+
+    await act(() => result.current.mutateAsync({ email: 'ana@example.com' }))
+
+    expect(apiPost).toHaveBeenCalledWith('/_allauth/browser/v1/auth/password/request', {
+      email: 'ana@example.com',
+    })
+  })
+
+  it('usePasswordResetKey sends the key in the header allauth reads', async () => {
+    vi.mocked(apiGet).mockResolvedValue({ status: 200, data: { user: USER } })
+
+    const { result } = renderHook(() => usePasswordResetKey('2-abc'), setup())
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    expect(apiGet).toHaveBeenCalledWith('/_allauth/browser/v1/auth/password/reset', {
+      'X-Password-Reset-Key': '2-abc',
+    })
+  })
+
+  it("useResetPassword treats allauth's 401 as done", async () => {
+    vi.mocked(apiPost).mockRejectedValue(NO_SESSION)
+    const { result } = renderHook(() => useResetPassword(), setup())
+
+    await act(() => result.current.mutateAsync({ key: '2-abc', password: 'new-pw' }))
+
+    expect(apiPost).toHaveBeenCalledWith('/_allauth/browser/v1/auth/password/reset', {
+      key: '2-abc',
+      password: 'new-pw',
+    })
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+  })
+
+  it('useResetPassword fails on a 400', async () => {
+    vi.mocked(apiPost).mockRejectedValue(new ApiError('x', { status: 400 }))
+    const { result } = renderHook(() => useResetPassword(), setup())
+
+    await act(() =>
+      result.current.mutateAsync({ key: 'k', password: 'p' }).catch(() => undefined),
+    )
+
+    await waitFor(() => expect(result.current.isError).toBe(true))
   })
 })
 

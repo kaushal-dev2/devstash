@@ -6,6 +6,9 @@ import type {
   AuthFlow,
   AuthResponse,
   AuthResult,
+  ForgotPasswordInput,
+  ResetKeyInfo,
+  ResetPasswordInput,
   SessionUser,
   SignInInput,
   SignUpInput,
@@ -152,6 +155,37 @@ export function useVerifyEmail() {
     },
     onSuccess: (result) => {
       if (result.kind === 'signed_in') storeSignedInUser(result.user)
+    },
+  })
+}
+
+const RESET_URL = `${AUTH_URL}/password/reset`
+
+/** Ask for a reset link. allauth answers the same whether or not the account exists. */
+export function useRequestPasswordReset() {
+  return useMutation({
+    mutationFn: (input: ForgotPasswordInput) =>
+      apiPost<unknown>(`${AUTH_URL}/password/request`, input),
+  })
+}
+
+/** Check a reset link's key before showing the form: 400 means bad or expired. */
+export function usePasswordResetKey(key: string) {
+  return useQuery({
+    queryKey: queryKeys.auth.resetKey(key),
+    queryFn: () => apiGet<ResetKeyInfo>(RESET_URL, { 'X-Password-Reset-Key': key }),
+  })
+}
+
+/** Set the new password. allauth answers 401: done, and you stay signed out. */
+export function useResetPassword() {
+  return useMutation({
+    mutationFn: async (input: ResetPasswordInput) => {
+      try {
+        await apiPost(RESET_URL, input)
+      } catch (error) {
+        if (!isSignedOut(error)) throw error
+      }
     },
   })
 }

@@ -16,6 +16,14 @@ afterEach(() => {
   vi.mocked(apiPost).mockReset()
 })
 
+function renderForm(): void {
+  renderWithQueryClient(
+    <MemoryRouter>
+      <SignInForm />
+    </MemoryRouter>,
+  )
+}
+
 function fillAndSubmit(): void {
   fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'ana@example.com' } })
   fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'secret-pw-42' } })
@@ -25,7 +33,7 @@ function fillAndSubmit(): void {
 describe('SignInForm', () => {
   it('posts the email and password to allauth', async () => {
     vi.mocked(apiPost).mockReturnValue(new Promise(() => {}))
-    renderWithQueryClient(<SignInForm />)
+    renderForm()
 
     fillAndSubmit()
 
@@ -39,7 +47,7 @@ describe('SignInForm', () => {
 
   it('disables the button while signing in', async () => {
     vi.mocked(apiPost).mockReturnValue(new Promise(() => {}))
-    renderWithQueryClient(<SignInForm />)
+    renderForm()
 
     fillAndSubmit()
 
@@ -50,7 +58,7 @@ describe('SignInForm', () => {
     vi.mocked(apiPost).mockRejectedValue(
       new ApiError('x', { status: 400, fieldErrors: { password: ['Wrong email or password.'] } }),
     )
-    renderWithQueryClient(<SignInForm />)
+    renderForm()
 
     fillAndSubmit()
 
@@ -61,7 +69,7 @@ describe('SignInForm', () => {
 
   it('shows a network failure above the button', async () => {
     vi.mocked(apiPost).mockRejectedValue(new ApiError('x', { status: 0 }))
-    renderWithQueryClient(<SignInForm />)
+    renderForm()
 
     fillAndSubmit()
 
@@ -70,7 +78,7 @@ describe('SignInForm', () => {
 
   it('shows "Check your email" instead of the form when allauth waits for the link', async () => {
     vi.mocked(apiPost).mockRejectedValue(EMAIL_VERIFICATION_PENDING)
-    renderWithQueryClient(<MemoryRouter><SignInForm /></MemoryRouter>)
+    renderForm()
 
     fillAndSubmit()
 
@@ -81,11 +89,20 @@ describe('SignInForm', () => {
 
   it('"Back to sign in" brings the form back', async () => {
     vi.mocked(apiPost).mockRejectedValue(EMAIL_VERIFICATION_PENDING)
-    renderWithQueryClient(<MemoryRouter><SignInForm /></MemoryRouter>)
+    renderForm()
     fillAndSubmit()
 
     fireEvent.click(await screen.findByRole('button', { name: 'Back to sign in' }))
 
     expect(await screen.findByRole('button', { name: 'Sign in' })).toBeInTheDocument()
+  })
+
+  it('links to the forgot-password page', () => {
+    renderForm()
+
+    expect(screen.getByRole('link', { name: 'Forgot password?' })).toHaveAttribute(
+      'href',
+      '/forgot-password',
+    )
   })
 })

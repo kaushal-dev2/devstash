@@ -1,6 +1,7 @@
 // Adapted from DevStash by Brad Traversy, MIT License.
 import { Loader2 } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
+import { Link } from 'react-router'
 
 import { CheckEmail } from '@/components/auth/CheckEmail'
 import { FormAlert, TextField } from '@/components/auth/FormFields'
@@ -49,6 +50,11 @@ export function SignInForm() {
         errors={errors.fields.password}
         disabled={sending}
       />
+      <div className="text-right">
+        <Link to="/forgot-password" className="text-sm text-primary hover:underline">
+          Forgot password?
+        </Link>
+      </div>
       <FormAlert message={errors.general} />
       <Button type="submit" className="w-full" disabled={sending}>
         {sending && <Loader2 className="mr-2 size-4 animate-spin" aria-hidden="true" />}
