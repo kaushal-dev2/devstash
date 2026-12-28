@@ -1,5 +1,7 @@
 # Adapted from DevStash by Brad Traversy, MIT License.
-"""The demo content that `manage.py seed_demo` creates. Only that command reads it.
+"""The demo content that `manage.py seed_demo` creates.
+
+Only that command and its tests read it.
 
 Types are given by system type name; the command looks them up.
 """

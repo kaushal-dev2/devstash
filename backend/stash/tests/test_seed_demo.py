@@ -10,6 +10,7 @@ from django.db.models import Count, QuerySet
 
 from accounts.models import User
 from stash.demo_data import DEMO_COLLECTIONS, DEMO_ITEMS
+from stash.management.commands.seed_demo import keep_creation_order
 from stash.models import Collection, Item, ItemCollection, ItemType, Tag
 
 pytestmark = pytest.mark.django_db
@@ -333,6 +334,10 @@ def test_a_run_needs_few_queries(django_assert_max_num_queries: Any) -> None:
 
     with django_assert_max_num_queries(30):
         seed()
+
+
+def test_keep_creation_order_accepts_an_empty_list() -> None:
+    keep_creation_order([])  # nothing to update, and no IndexError
 
 
 def test_prints_a_summary() -> None:

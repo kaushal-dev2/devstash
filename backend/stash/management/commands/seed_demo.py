@@ -198,6 +198,8 @@ def keep_creation_order(objects: Sequence[Collection] | Sequence[Item]) -> None:
     come back in random order. bulk_update writes the times in one query and,
     unlike save(), doesn't overwrite updated_at with the current time.
     """
+    if not objects:
+        return
     start = timezone.now()
     for position, obj in enumerate(objects):
         obj.created_at = obj.updated_at = start + timedelta(milliseconds=position)
