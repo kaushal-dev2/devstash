@@ -21,7 +21,7 @@ I own this order. Re-order it any time a feature teaches me something.
 
 | # | Feature | Status | Depends on | Size | Spec |
 |---|---------|--------|------------|------|------|
-| 4 | Review and approve `project-overview.md` and this roadmap; adapt `coding-standards.md` for Django + React | in progress | — | S | — |
+| 4 | Review and approve `project-overview.md` and this roadmap; adapt `coding-standards.md` for Django + React | done | — | S | — |
 
 ### Phase 2 · UI shell on mock data (gate: layout matches screenshots)
 
