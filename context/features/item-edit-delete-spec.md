@@ -130,3 +130,13 @@ I delete the throwaway user afterwards.
 6. **The form fields move into one shared component,** used by the New Item dialog and the drawer's edit mode, so the rules for each type live in one place.
 7. **Edit happens inside the drawer** (view ↔ edit), not in a separate dialog, as in DevStash.
 8. **Add shadcn's `alert-dialog.tsx`** (a component file, no new package).
+
+## Findings while building
+
+- **Refresh key:** invalidating `items.all` after an edit or delete would also refetch the open item's detail (a wasted request after an edit, a 404 after a delete). A new `queryKeys.items.lists` key (`['items', 'list']`) refreshes only the lists; the detail query is written directly (edit) or removed (delete). The browser check confirmed no request for the deleted item.
+- **Shared aria helper:** `invalidProps` moved to `lib/formErrors.ts`, because a component file that also exports a function breaks the react-refresh lint rule.
+- **Spec deviation, edit header:** the title is edited as the first field of the form under an "Edit \<Type\>" heading, not as an input in the header. The form stays one column like the New Item dialog, and the heading names the fixed type.
+- **Escape in edit mode** closes the drawer and drops unsaved changes, as Cancel does. No "discard changes?" prompt; that could come later with the editors (22).
+- **Review nit fixed:** the update view passed a `user` context the update serializer never reads; removed.
+- **Browser check** used a throwaway user on the development branch, deleted afterwards. Escape on the confirm dialog closed only the dialog; the drawer stayed open and focus went back to Delete.
+

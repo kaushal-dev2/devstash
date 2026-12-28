@@ -128,9 +128,7 @@ class ItemViewSet(
         self, request: Request, *args: object, **kwargs: object
     ) -> Response:
         item = self.get_object()
-        serializer = ItemUpdateSerializer(
-            item, data=request.data, partial=True, context={"user": request.user}
-        )
+        serializer = ItemUpdateSerializer(item, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         item = services.update_item(item, serializer.validated_data)
         return Response(ItemDetailSerializer(item).data)
