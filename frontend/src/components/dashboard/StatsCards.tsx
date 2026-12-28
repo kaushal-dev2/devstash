@@ -14,7 +14,9 @@ interface StatCardProps {
 
 function StatCard({ title, value, icon: Icon, colorClassName }: StatCardProps) {
   return (
-    <Card className="py-0">
+    // justify-center: when one label wraps (about 1024px), the grid stretches every
+    // card in the row to its height, and the shorter cards keep their content centred.
+    <Card className="justify-center py-0">
       <CardContent className="flex-row items-center gap-4 px-4 py-3">
         <div
           className={`flex size-10 shrink-0 items-center justify-center rounded-lg ${colorClassName}`}
