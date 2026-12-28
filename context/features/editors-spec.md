@@ -146,3 +146,22 @@ I delete the throwaway user afterwards.
 5. **Markdown is never allowed to render raw HTML,** and links open in a new tab with `noopener noreferrer`.
 6. **The editors load lazily,** so the main bundle stays the size it is.
 7. **No AI buttons** (Explain, Optimize) until S11.
+
+## Findings while building
+
+- **Main bundle grew 6 kB** (636 → 643 kB; 197 → 199 kB gzipped), missing the "no bigger" check by a little. The editors themselves are lazy (Monaco wrapper 14 kB, Markdown 163 kB, Monaco from the CDN); the growth is the language list, `EditorHeader`, the plain-text fallback and the Markdown editor shell, which the forms import directly. The baseline was also 636 kB, not the 628 kB the spec quoted (step 21 added 8 kB). Route-level code splitting remains the real fix for the 500 kB warning.
+- **Loading state:** instead of a skeleton, the editor shows the content as plain text while Monaco loads (an editable textarea in forms, a `<pre>` in the drawer). The same view stays if the CDN can't be reached, so the form still works. Not tested with the CDN actually blocked; the fallback is the Suspense and Monaco `loading` view, which every test renders first.
+- **32 languages, not 26:** DevStash's list has 32 entries; the spec's first count was wrong. All are ported.
+- **Radix Select can't hold an empty value,** so Plain Text is `plaintext` in the picker and saved as an empty language.
+- **Labels:** the editors name their own input "Content" with `aria-label`; the visible label above them isn't linked (`Field labelFor={null}`), since a `<label for>` can't point inside Monaco.
+- **npm audit:**
+  - `monaco-editor` 0.58 (installed as the wrapper's peer, types only) pulled a `dompurify` with a high advisory in a mode Monaco doesn't use; `npm audit fix` updated it within range.
+  - `@tailwindcss/typography` 0.5.20 depends on a `postcss-selector-parser` with a moderate CPU-exhaustion advisory. It only parses our own CSS at build time, and the only offered fix downgrades the plugin to 0.5.4, so it's left as is. Revisit when the plugin updates (step 39 audit).
+- **Tests:** Monaco is stubbed as a textarea in `test/setup.ts`. The first lazy load of react-markdown in a test run can take over a second, so two `findBy` calls wait up to 5 seconds.
+- **Browser check** used a throwaway user on the development branch, deleted afterwards:
+  - Monaco loaded from the pinned CDN URL.
+  - Picking Bash changed the highlighting live.
+  - `<script>` and `<img onerror>` in a note stayed text and never ran.
+  - Links had `target="_blank"` and `rel="noopener noreferrer"`.
+  - At 375 px the editor fit without sideways scrolling.
+
