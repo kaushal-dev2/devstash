@@ -51,6 +51,24 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
+/**
+ * allauth reports errors as `errors: [{message, code, param}]`. Errors with a
+ * `param` join fieldErrors under that field; returns the first one without.
+ */
+function addAllauthErrors(errors: unknown, fieldErrors: FieldErrors): string | undefined {
+  if (!Array.isArray(errors)) return undefined
+  let general: string | undefined
+  for (const error of errors) {
+    if (!isRecord(error) || typeof error.message !== 'string') continue
+    if (typeof error.param === 'string') {
+      fieldErrors[error.param] = [...(fieldErrors[error.param] ?? []), error.message]
+    } else {
+      general ??= error.message
+    }
+  }
+  return general
+}
+
 function toApiError(status: number, data: unknown): ApiError {
   if (!isRecord(data)) {
     return new ApiError(`Request failed with status ${status}`, { status, data })
@@ -63,10 +81,12 @@ function toApiError(status: number, data: unknown): ApiError {
       fieldErrors[key] = value
     }
   }
-  return new ApiError(detail ?? `Request failed with status ${status}`, {
+  const allauthDetail = addAllauthErrors(data.errors, fieldErrors)
+  const message = detail ?? allauthDetail
+  return new ApiError(message ?? `Request failed with status ${status}`, {
     status,
     code,
-    detail,
+    detail: message,
     fieldErrors,
     data,
   })

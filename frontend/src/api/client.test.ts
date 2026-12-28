@@ -128,6 +128,38 @@ describe('errors', () => {
     })
   })
 
+  it("puts allauth's errors under their fields", async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse(400, {
+        status: 400,
+        errors: [
+          { message: 'Already registered.', code: 'email_taken', param: 'email' },
+          { message: 'Too short.', code: 'password_too_short', param: 'password' },
+          { message: 'Too common.', code: 'password_too_common', param: 'password' },
+        ],
+      }),
+    )
+
+    const error = await apiPost('/_allauth/browser/v1/auth/signup', {}).catch((e: unknown) => e)
+
+    expect(error).toBeInstanceOf(ApiError)
+    expect(error).toMatchObject({
+      status: 400,
+      detail: undefined,
+      fieldErrors: { email: ['Already registered.'], password: ['Too short.', 'Too common.'] },
+    })
+  })
+
+  it('makes an allauth error without a field the detail', async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse(400, { status: 400, errors: [{ message: 'Not allowed.', code: 'x' }] }),
+    )
+
+    const error = await apiPost('/_allauth/browser/v1/auth/login', {}).catch((e: unknown) => e)
+
+    expect(error).toMatchObject({ detail: 'Not allowed.', message: 'Not allowed.', fieldErrors: {} })
+  })
+
   it('keeps the status of an error with a non-JSON body', async () => {
     fetchMock.mockResolvedValue(new Response('Bad Gateway', { status: 502 }))
 

@@ -5,6 +5,8 @@ import { DashboardPage } from '@/pages/DashboardPage'
 import { HomePage } from '@/pages/HomePage'
 import { NotBuiltPage } from '@/pages/NotBuiltPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
+import { RegisterPage } from '@/pages/RegisterPage'
+import { SignInPage } from '@/pages/SignInPage'
 
 // App pages that later roadmap steps build. Each step replaces its own route.
 const NOT_BUILT_PATHS = [
@@ -20,6 +22,8 @@ const NOT_BUILT_PATHS = [
 // Exported so tests can run the same routes in a memory router.
 export const routes: RouteObject[] = [
   { path: '/', element: <HomePage /> },
+  { path: '/sign-in', element: <SignInPage /> },
+  { path: '/register', element: <RegisterPage /> },
   {
     // Layout route: no path of its own, it wraps the signed-in pages.
     element: <DashboardLayout />,

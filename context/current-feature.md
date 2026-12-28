@@ -20,7 +20,7 @@ In Progress
 ## Slices
 
 - [x] 1. Backend accounts
-- [ ] 2. Sign-in and register pages
+- [x] 2. Sign-in and register pages
 - [ ] 3. Guard and layout, then a live check
 
 ## Notes
@@ -32,4 +32,4 @@ In Progress
 
 ## Last step
 
-Slice 1 built: allauth headless 65.23.4, lowercase email + constraint + migration (dev branch migrated), dev-auth removed; 145 pytest tests. Waiting for commit.
+Slice 1 committed (154d29a). Slice 2 built: auth hooks, allauth error mapping, /sign-in and /register with safe next; 113 Vitest tests; checked in the browser (2 throwaway dev users: step12-4m94ku@ and step12-signin-d47lih@example.com). Waiting for commit.

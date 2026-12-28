@@ -43,6 +43,17 @@ describe('routes', () => {
     expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeInTheDocument()
   })
 
+  it.each([
+    ['/sign-in', 'Sign in to DevStash'],
+    ['/register', 'Create an account'],
+  ])('shows the %s page when signed out', async (path, heading) => {
+    mockApiGetByPath()
+
+    renderAt(path)
+
+    expect(await screen.findByRole('heading', { name: heading })).toBeInTheDocument()
+  })
+
   it('shows "Page not found" for an unknown path', () => {
     renderAt('/no-such-page')
 

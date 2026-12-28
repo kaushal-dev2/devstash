@@ -17,10 +17,17 @@ export const SIGNED_OUT = new ApiError('Authentication credentials were not prov
   detail: 'Authentication credentials were not provided.',
 })
 
-/** Answer each path with its mock data; paths in `failures` reject with their error. */
+export const SESSION_URL = '/_allauth/browser/v1/auth/session'
+
+/** allauth's answer to GET session when nobody is signed in. */
+export const NO_SESSION = new ApiError('Request failed with status 401', { status: 401 })
+
+/** Answer each path with its mock data; paths in `failures` reject with their error.
+ * The session is signed out unless a test says otherwise. */
 export function mockApiGetByPath(failures: Record<string, ApiError> = {}): void {
   vi.mocked(apiGet).mockImplementation(((path: string) => {
     if (path in failures) return Promise.reject(failures[path])
+    if (path === SESSION_URL) return Promise.reject(NO_SESSION)
     if (path in RESPONSES) return Promise.resolve(RESPONSES[path])
     return Promise.reject(new ApiError(`No mock for ${path}`, { status: 404 }))
   }) as typeof apiGet)
