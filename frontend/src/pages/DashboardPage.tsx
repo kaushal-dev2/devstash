@@ -1,12 +1,18 @@
-// Placeholder: stats, collections, pinned and recent items come in roadmap step 6.
+import { StatsCards } from '@/components/dashboard/StatsCards'
+import { MOCK_DASHBOARD } from '@/lib/mockData'
+
+// Mock data until step 9 loads /api/dashboard/.
 export function DashboardPage() {
+  const dashboard = MOCK_DASHBOARD
+
   return (
-    <div className="flex flex-col gap-2">
-      <h1 className="text-3xl font-semibold tracking-tight">Dashboard</h1>
-      <p className="text-muted-foreground">Your developer knowledge hub</p>
-      <p className="mt-6 text-sm text-muted-foreground">
-        Stats, collections and items arrive in step 6.
-      </p>
+    <div className="mx-auto max-w-6xl space-y-8">
+      <div>
+        <h1 className="text-2xl font-bold">Dashboard</h1>
+        <p className="text-muted-foreground">Your developer knowledge hub</p>
+      </div>
+
+      <StatsCards stats={dashboard.stats} />
     </div>
   )
 }

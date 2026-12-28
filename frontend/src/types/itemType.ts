@@ -7,3 +7,6 @@ export interface ItemType {
   is_system: boolean
   count: number
 }
+
+// The part of a type that items and collections carry with them.
+export type ItemTypeSummary = Pick<ItemType, 'name' | 'icon' | 'color'>
