@@ -3,6 +3,8 @@ import { createBrowserRouter, type RouteObject } from 'react-router'
 import { RequireAuth } from '@/components/auth/RequireAuth'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
 import { AuthCallbackPage } from '@/pages/AuthCallbackPage'
+import { CollectionPage } from '@/pages/CollectionPage'
+import { CollectionsPage } from '@/pages/CollectionsPage'
 import { DashboardPage } from '@/pages/DashboardPage'
 import { ForgotPasswordPage } from '@/pages/ForgotPasswordPage'
 import { HomePage } from '@/pages/HomePage'
@@ -16,8 +18,6 @@ import { VerifyEmailPage } from '@/pages/VerifyEmailPage'
 
 // App pages that later roadmap steps build. Each step replaces its own route.
 const NOT_BUILT_PATHS = [
-  '/collections',
-  '/collections/:id',
   '/favorites',
   '/profile',
   '/settings',
@@ -43,6 +43,8 @@ export const routes: RouteObject[] = [
         children: [
           { path: '/dashboard', element: <DashboardPage /> },
           { path: '/items/:type', element: <ItemsPage /> },
+          { path: '/collections', element: <CollectionsPage /> },
+          { path: '/collections/:id', element: <CollectionPage /> },
           ...NOT_BUILT_PATHS.map((path) => ({ path, element: <NotBuiltPage /> })),
         ],
       },

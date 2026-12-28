@@ -9,14 +9,15 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { useNewCollectionDialog } from '@/hooks/useNewCollectionDialog'
 import { useNewItemDialog } from '@/hooks/useNewItemDialog'
 import { creatableTypeFromRoute } from '@/lib/itemTypes'
 
 // New Item opens the dialog on the current items page's type (else Snippet).
-// New Collection stays display only until step 23.
 // One "+" menu below 768px, and two buttons from 768px.
 export function CreateActions() {
   const { openNewItem } = useNewItemDialog()
+  const { openNewCollection } = useNewCollectionDialog()
   // The top bar sits outside the page's route, so useParams can't see :type here.
   const itemsPage = useMatch('/items/:type')
   const newItem = () => openNewItem(creatableTypeFromRoute(itemsPage?.params.type))
@@ -34,14 +35,14 @@ export function CreateActions() {
             <FilePlus className="mr-2 size-4" aria-hidden="true" />
             New Item
           </DropdownMenuItem>
-          <DropdownMenuItem>
+          <DropdownMenuItem onSelect={openNewCollection}>
             <FolderPlus className="mr-2 size-4" aria-hidden="true" />
             New Collection
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <Button variant="outline" size="sm" className="hidden md:inline-flex">
+      <Button variant="outline" size="sm" className="hidden md:inline-flex" onClick={openNewCollection}>
         New Collection
       </Button>
       <Button size="sm" className="hidden md:inline-flex" onClick={newItem}>

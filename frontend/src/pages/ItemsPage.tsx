@@ -1,4 +1,3 @@
-import { useEffect, useRef } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 
 import { ApiError } from '@/api/client'
@@ -7,14 +6,10 @@ import { ItemsPageHeader } from '@/components/items/ItemsPageHeader'
 import { Pagination } from '@/components/shared/Pagination'
 import { useItems } from '@/hooks/useItems'
 import { useItemTypes } from '@/hooks/useItemTypes'
+import { useScrollTopOnPageChange } from '@/hooks/useScrollTopOnPageChange'
 import { typeFromRoute } from '@/lib/itemTypes'
+import { pageFromQuery } from '@/lib/pagination'
 import type { ItemType } from '@/types/itemType'
-
-/** `?page=` as a whole number from 1; anything else counts as page 1. */
-function pageFromQuery(value: string | null): number {
-  const page = Number(value)
-  return Number.isInteger(page) && page >= 1 ? page : 1
-}
 
 /** /items/:type: one type's items, pinned first, 21 to a page. */
 export function ItemsPage() {
@@ -41,13 +36,7 @@ function TypeItems({ itemType, basePath }: TypeItemsProps) {
   const items = useItems(itemType.name, page)
   const plural = `${itemType.name}s`
 
-  // A new page starts at the top; the first visit keeps its position. The layout's
-  // <main> scrolls, not the window (DashboardLayout), so that's what moves.
-  const shownPage = useRef(page)
-  useEffect(() => {
-    if (shownPage.current !== page) document.querySelector('main')?.scrollTo({ top: 0 })
-    shownPage.current = page
-  }, [page])
+  useScrollTopOnPageChange(page)
 
   return (
     <div className="mx-auto max-w-6xl space-y-8">
@@ -78,9 +67,11 @@ function TypeItems({ itemType, basePath }: TypeItemsProps) {
 interface ItemsErrorProps {
   error: Error
   basePath: string
+  /** What the list holds, for the message: "items" or "collections". */
+  what?: string
 }
 
-function ItemsError({ error, basePath }: ItemsErrorProps) {
+export function ItemsError({ error, basePath, what = 'items' }: ItemsErrorProps) {
   // DRF answers 404 for a page number past the last page.
   if (error instanceof ApiError && error.status === 404) {
     return (
@@ -94,7 +85,7 @@ function ItemsError({ error, basePath }: ItemsErrorProps) {
   }
   return (
     <p role="alert" className="text-destructive">
-      Couldn&apos;t load your items. Try again later.
+      Couldn&apos;t load your {what}. Try again later.
     </p>
   )
 }

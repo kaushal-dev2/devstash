@@ -10,7 +10,7 @@ interface CollectionCardProps {
   collection: DashboardCollection
 }
 
-// The Edit / Favorite / Delete menu arrives with the collection dialogs in step 23.
+// Edit and Delete live on the collection's page; a favorite toggle comes in step 25.
 export function CollectionCard({ collection }: CollectionCardProps) {
   const borderStyle = collection.dominant_color
     ? { borderLeftColor: collection.dominant_color }

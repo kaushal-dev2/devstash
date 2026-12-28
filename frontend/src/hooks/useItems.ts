@@ -23,6 +23,20 @@ export function useItems(type: string, page: number) {
   })
 }
 
+/** One page of a collection's items, all types, pinned first. */
+export function useCollectionItems(collectionId: string, page: number) {
+  return useQuery({
+    queryKey: queryKeys.items.collection(collectionId, page),
+    queryFn: () => {
+      const params = new URLSearchParams({ collection: collectionId })
+      if (page > 1) params.set('page', String(page))
+      return apiGet<PaginatedItems>(`/api/items/?${params}`)
+    },
+    placeholderData: (previous, previousQuery) =>
+      previousQuery?.queryKey[3] === collectionId ? previous : undefined,
+  })
+}
+
 /** One item in full, for the drawer. Fetches nothing while `id` is null. */
 export function useItem(id: string | null) {
   return useQuery({

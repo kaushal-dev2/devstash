@@ -13,10 +13,16 @@ export const queryKeys = {
   items: {
     all: ['items'] as const,
     lists: ['items', 'list'] as const,
+    details: ['items', 'detail'] as const,
     list: (type: string, page: number) => ['items', 'list', type, page] as const,
+    collection: (id: string, page: number) => ['items', 'list', 'collection', id, page] as const,
     detail: (id: string) => ['items', 'detail', id] as const,
   },
   collections: {
+    all: ['collections'] as const,
     sidebar: ['collections', 'sidebar'] as const,
+    list: (page: number) => ['collections', 'list', page] as const,
+    detail: (id: string) => ['collections', 'detail', id] as const,
+    options: ['collections', 'options'] as const,
   },
 }
