@@ -20,7 +20,7 @@ How code is written in this project. What to build is in `context/project-overvi
 - Naming: `snake_case` for functions, variables and modules; `PascalCase` for classes; `SCREAMING_SNAKE_CASE` for constants.
 - Catch specific exceptions only. No bare `except:` and no `except Exception: pass`.
 - Use `logging.getLogger(__name__)`. Never log secrets, tokens, passwords, signatures or file contents.
-- Dependencies live in one file in `backend/`, with pinned versions. Roadmap step 2 decides the file and install tool after checking Vercel's Python docs.
+- Dependencies are managed with uv: listed in `backend/pyproject.toml`, with exact versions in `backend/uv.lock`. Both are committed. Test and lint tools go in the `dev` group (`uv add --dev`).
 
 ---
 
@@ -212,9 +212,10 @@ AI, payments and file storage use the same pattern:
   3. User B gets 404 reading, editing or deleting user A's object.
   4. Invalid input returns 400 with field errors.
 - Also test free-tier limits, Pro gating, throttles, expiry and the payment signature (good and bad).
+- `conftest.py` switches to a fast password hasher for every test. Never copy that setting into `config/settings.py`.
 - External services are never called in tests. Use the fake providers, and `unittest.mock.patch` for anything else.
 - Time-dependent code calls `timezone.now()`; tests patch it to a fixed time.
-- `pytest --reuse-db` for normal runs. Use `pytest --create-db` after changing migrations.
+- `uv run pytest` reuses the test database (`--reuse-db` is set in `pyproject.toml`). Run `uv run pytest --create-db` after changing migrations.
 
 ### Frontend (Vitest + React Testing Library)
 
@@ -237,19 +238,19 @@ All of these must pass. If one fails, fix it before committing.
 **Backend** (in `backend/`):
 
 ```powershell
-ruff check .
+uv run ruff check .
 ```
 
 ```powershell
-ruff format --check .
+uv run ruff format --check .
 ```
 
 ```powershell
-python manage.py makemigrations --check --dry-run
+uv run python manage.py makemigrations --check --dry-run
 ```
 
 ```powershell
-pytest
+uv run pytest
 ```
 
 **Frontend** (in `frontend/`):

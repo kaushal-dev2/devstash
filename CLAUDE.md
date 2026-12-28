@@ -17,15 +17,17 @@ One searchable hub for a developer's snippets, prompts, commands, notes, files, 
 
 ## Commands
 
-These work after roadmap steps 2 and 3. Run backend commands in `backend/` with its virtual environment active, and frontend commands in `frontend/`.
+Run backend commands in `backend/` and frontend commands in `frontend/` (frontend from roadmap step 3). The backend uses uv: `uv run` runs a command inside the project's virtual environment, so there's no need to activate it.
 
 | Task | Backend | Frontend |
 | --- | --- | --- |
-| Dev server | `python manage.py runserver` (port 8000) | `npm run dev` (port 5173) |
-| Tests | `pytest` | `npm run test` |
-| Lint and format | `ruff check .` and `ruff format --check .` | `npm run lint` |
+| Install dependencies | `uv sync` | `npm install` |
+| Add a package (ask me first) | `uv add <pkg>`, or `uv add --dev <pkg>` for dev tools | `npm install <pkg>` |
+| Dev server | `uv run python manage.py runserver` (port 8000) | `npm run dev` (port 5173) |
+| Tests | `uv run pytest` | `npm run test` |
+| Lint and format | `uv run ruff check .` and `uv run ruff format --check .` | `npm run lint` |
 | Build and type-check | — | `npm run build` |
-| Migrations | `python manage.py makemigrations <app> --name <change>`, then `python manage.py migrate` | — |
+| Migrations | `uv run python manage.py makemigrations <app> --name <change>`, then `uv run python manage.py migrate` | — |
 
 The full list of checks to pass before committing is under "Checks before every commit" in `coding-standards.md`.
 

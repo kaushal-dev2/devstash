@@ -3,3 +3,4 @@
 Finished features, oldest first. One line each: date, roadmap number, what shipped. Not auto-loaded; read it only when asked.
 
 - 2026-12-28: #1 Repo and tooling: git on main, CLAUDE.md loading three context files, gated /feature and /research skills, .env blocked from Claude.
+- 2026-12-28: #2 Django skeleton: Django 5.2 + DRF on uv, settings from .env, Neon development branch, custom email User with admin, /api/health/ and Swagger, 17 pytest tests.
