@@ -134,3 +134,10 @@ The sidebar already links to `/items/snippets`, `/items/prompts` and so on, but 
 5. **Reuse the dashboard's card and summary serializer.** No new item fields until the drawer (19).
 6. **The route word is resolved from the types the API returns** (name + `s`). An unknown one shows "Page not found".
 7. **The page number lives in the URL** (`?page=2`), not in component state.
+
+## Findings while building
+
+- **Placeholder data across types:** `keepPreviousData` kept Snippets' items on screen under the Notes heading until Notes loaded. Now only a page change within the same type keeps the previous page; a test pins both cases.
+- **For S5 (custom types):** a user's own type may share a name with a system type, and `?type=` would then match two. S5 must decide which wins, or forbid the clash.
+- **Browser check** used a throwaway user (25 snippets, one pinned, and one prompt) on the development branch, deleted afterwards.
+
