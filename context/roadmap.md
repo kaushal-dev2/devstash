@@ -1,0 +1,115 @@
+# Roadmap
+
+I own this order. Re-order it any time a feature teaches me something.
+
+- **Status:** done · in progress · next · backlog
+- **Size:** S = 1 slice · M = 2–3 slices · L = split into phases before starting
+- **Rule:** a feature starts only when everything in "Depends on" is done, and only after its phase gate passed.
+- **Spec:** file name in `context/features/` (written just before the feature starts)
+
+## MVP
+
+### Phase 0 · Foundation (gate: setup committed, both apps run locally)
+
+| # | Feature | Status | Depends on | Size | Spec |
+|---|---------|--------|------------|------|------|
+| 1 | Repo and tooling: install Python 3.12 and a current Node LTS, git, `.gitignore`, `.env.example`, `CLAUDE.md` (auto-loads only `coding-standards.md`, `roadmap.md` and `current-feature.md`; each feature spec names the `project-overview.md` sections to read), context files, skills, Neon project with `development` and `production` branches | done | — | S | foundation-repo-spec |
+| 2 | Django skeleton: Python 3.12 venv, settings from env, `DATABASE_URL` → Neon dev branch, custom email User + manager, admin, DRF, pytest-django (`--reuse-db`), Ruff, `/api/health/` | next | 1 | M | django-skeleton-spec |
+| 3 | React skeleton: Vite + TS, Tailwind v4 + shadcn/ui, React Router, TanStack Query, API client with CSRF, Vite proxy | backlog | 1 | M | react-skeleton-spec |
+
+### Phase 1 · Plan (gate: I approve spec and roadmap)
+
+| # | Feature | Status | Depends on | Size | Spec |
+|---|---------|--------|------------|------|------|
+| 4 | Review and approve `project-overview.md` and this roadmap; adapt `coding-standards.md` for Django + React | in progress | — | S | — |
+
+### Phase 2 · UI shell on mock data (gate: layout matches screenshots)
+
+| # | Feature | Status | Depends on | Size | Spec |
+|---|---------|--------|------------|------|------|
+| 5 | Dashboard layout: top bar, collapsible sidebar, mobile drawer (ported) | backlog | 3 | M | dashboard-layout-spec |
+| 6 | Dashboard content on mock data: stats, collections, pinned and recent items | backlog | 5 | M | dashboard-content-spec |
+
+### Phase 3 · Data and first deploy (gate: live on Vercel, migrations clean)
+
+| # | Feature | Status | Depends on | Size | Spec |
+|---|---------|--------|------------|------|------|
+| 7 | Core models: ItemType (+ system-type data migration), Item, Tag, Collection, ItemCollection, indexes, admin | backlog | 2 | M | core-models-spec |
+| 8 | Demo seed command: `seed_demo` (demo user, 5 collections, 17 items) | backlog | 7 | S | seed-demo-spec |
+| 9 | Dashboard API with real data: `/api/dashboard/`, `/api/item-types/`, replace mock data | backlog | 6, 7 | M | dashboard-api-spec |
+| 10 | Research: deploying on Vercel as one project. Build React inside the Django build, `collectstatic`, catch-all view, migrations, regions, env vars; fallbacks: two projects, Render → `docs/deploy-plan.md` | backlog | 9 | S | research/vercel-deploy-research |
+| 11 | First production deploy on Vercel: one project serving React and Django, Neon `production` branch, migrations applied, `check --deploy` clean | backlog | 10 | M | first-deploy-spec |
+
+### Phase 4 · Auth (gate: auth audit clean)
+
+| # | Feature | Status | Depends on | Size | Spec |
+|---|---------|--------|------------|------|------|
+| 12 | Auth phase 1: allauth headless, register, sign in/out, session hook, `RequireAuth`, API locked to signed-in users | backlog | 11 | M | auth-phase-1-spec |
+| 13 | Auth phase 2: email verification and password reset with the console email backend; verification required in dev, optional in production; "emails aren't delivered" notice | backlog | 12 | M | auth-phase-2-spec |
+| 14 | Auth phase 3: sign in with GitHub | backlog | 12 | S | auth-phase-3-spec |
+| 15 | Profile: `/api/me/` (usage, plan, feature flags), change password, delete account | backlog | 13 | M | profile-spec |
+| 16 | Rate limits: allauth limits for login, signup and reset; DRF throttle settings | backlog | 13 | S | rate-limiting-spec |
+| 17 | Auth audit: cookie and CSRF settings on Vercel, session security, rate limits, `auth-auditor` review | backlog | 14, 15, 16 | S | — |
+
+### Phase 5 · Core features (gate: unit tests and E2E tests green)
+
+| # | Feature | Status | Depends on | Size | Spec |
+|---|---------|--------|------------|------|------|
+| 18 | Items list by type: `/api/items/?type=`, `/items/:type`, pinned first, pagination, ownership tests | backlog | 12 | M | item-list-spec |
+| 19 | Item drawer: detail endpoint, drawer UI with type badges, actions and copy button | backlog | 18 | M | item-drawer-spec |
+| 20 | Item create: POST endpoint, New Item dialog with type-based fields, tags created on the fly | backlog | 19 | M | item-create-spec |
+| 21 | Item edit and delete: PATCH and DELETE, edit mode in drawer, confirm dialog | backlog | 20 | M | item-edit-delete-spec |
+| 22 | Editors: Monaco with language selector, markdown Write/Preview (ported) | backlog | 21 | M | editors-spec |
+| 23 | Collections: CRUD endpoints, `/collections` and `/collections/:id` with pagination, dialogs | backlog | 18 | M | collections-spec |
+| 24 | Assign items to collections: collection picker in create and edit | backlog | 21, 23 | S | item-collections-spec |
+| 25 | Favorites and pins: toggle endpoints, `/favorites` page with sorting | backlog | 21, 23 | M | favorites-pins-spec |
+| 26 | Global search: `/api/search/`, Ctrl+K command palette | backlog | 23 | M | global-search-spec |
+| 27 | Editor preferences: JSON field, settings page, Monaco applies them | backlog | 22 | S | editor-settings-spec |
+| 28 | E2E tests: register → create item → edit → delete, in Playwright | backlog | 21 | M | playwright-e2e-spec |
+
+### Phase 6 · Files, data and skeletons (gate: works in production)
+
+| # | Feature | Status | Depends on | Size | Spec |
+|---|---------|--------|------------|------|------|
+| 29 | Research: experimental file storage in Postgres. Type detection, safe download headers, expiry cleanup (on upload, management command, Vercel Cron on Hobby) → `docs/file-storage-plan.md` | backlog | 21 | S | research/file-storage-research |
+| 30 | Uploads phase 1: `StoredFile` model, multipart upload (3 MB, allow-list), owner-only download with safe headers, 1-hour expiry and purge, 200 MB total cap, upload throttle | backlog | 29 | M | uploads-phase-1-spec |
+| 31 | Uploads phase 2: image gallery view, file list view, preview in drawer, "Experimental" notice and "Deletes in X min" badges | backlog | 30 | M | uploads-phase-2-spec |
+| 32 | Export and import: JSON export, import preview, import in one transaction with duplicate detection | backlog | 21, 23 | M | import-export-spec |
+| 33 | AI skeleton: `ai` app, `AIProvider` interface, 4 endpoints returning "coming soon", `features.ai` flag, 4 buttons with "Coming soon" badge | backlog | 15, 22 | M | ai-skeleton-spec |
+| 34 | Plans and limits: `pro_until`, free-tier limits (50 items, 3 collections), Pro-only files, images and AI, INR plans endpoint, `/upgrade` page with ₹1,000/year | backlog | 15, 31 | M | plans-limits-spec |
+| 35 | Payments phase 1: `billing` app, `Payment` model, provider interface, mock provider with simulated checkout, orders + verify endpoints | backlog | 34 | M | payments-phase-1-spec |
+| 36 | Research: Razorpay test mode. Test keys, Orders API, Checkout, signature verification, webhooks, test cards and UPI → `docs/razorpay-plan.md` | backlog | 35 | S | research/razorpay-research |
+| 37 | Payments phase 2: Razorpay test-mode provider, Checkout in the browser, server signature check, webhook, refuse `rzp_live_` keys | backlog | 36 | M | payments-phase-2-spec |
+
+### Phase 7 · Launch (gate: production verified)
+
+| # | Feature | Status | Depends on | Size | Spec |
+|---|---------|--------|------------|------|------|
+| 38 | Homepage: port the DevStash homepage sections, INR pricing | backlog | 11, 34 | M | homepage-spec |
+| 39 | Security and code audit: `/security-review`, `code-scanner`, ownership test sweep, payment safety rules, `check --deploy` | backlog | 28, 31, 32, 33, 37 | M | — |
+| 40 | README and API docs: architecture diagram, local setup, Swagger at `/api/docs/`, credits | backlog | 39 | S | readme-spec |
+| 41 | Production launch: custom domain (optional), final live test of every flow (payments stay mock or test, emails stay in the logs) | backlog | 38, 40 | S | launch-spec |
+
+## Stretch (after launch, in this order)
+
+| # | Feature | Status | Depends on | Size | Spec |
+|---|---------|--------|------------|------|------|
+| S1 | Research: AI provider choice and cost limits → `docs/ai-plan.md` | backlog | 41 | S | research/ai-research |
+| S2 | Connect a real AI provider to the skeleton, starting with Suggest tags | backlog | S1 | M | ai-provider-spec |
+| S3 | Razorpay live mode: KYC, business decision, hosting plan that allows commercial use | backlog | 41 | L | — |
+| S4 | Auto-renewing subscriptions | backlog | S3 | M | subscriptions-spec |
+| S5 | Custom item types | backlog | 41 | M | custom-types-spec |
+| S6 | Permanent file storage: object storage (for example Cloudflare R2) behind the `FileStorage` interface, presigned URLs, no 1-hour expiry | backlog | 41 | M | permanent-storage-spec |
+| S7 | Real email delivery: free SMTP provider (Brevo, or Resend with a domain), verification required in production | backlog | 41 | S | email-delivery-spec |
+
+## Ideas (unordered, not committed)
+
+- Duplicate item
+- Item sorting on list pages
+- Trash with 30-day restore
+- Tags page
+- Public read-only share link for one item
+- Light theme toggle
+- Keyboard shortcuts
+- ZIP export including files
+- Dockerfile and docker-compose for local development (a learning goal, not required)

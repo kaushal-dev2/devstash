@@ -1,0 +1,49 @@
+# Environment files: only the example is tracked
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Django
+backend/staticfiles/
+backend/media/
+db.sqlite3
+
+# Node and Vite
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+*.local
+
+# Playwright
+frontend/test-results/
+frontend/playwright-report/
+frontend/blob-report/
+frontend/playwright/.cache/
+
+# Vercel
+.vercel/
+
+# Editors and OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Claude Code personal settings
+.claude/settings.local.json
