@@ -23,7 +23,11 @@ export default function MonacoEditor({ value, onChange, language, readOnly, aria
     <Editor
       height={codeEditorHeight(value)}
       language={monacoLanguage(language)}
-      value={value}
+      // An editable editor owns its text and only reports changes: feeding each
+      // change back as `value` lets the wrapper overwrite keys typed in between
+      // (context/fixes/monaco-lost-keystrokes-fix.md). Read-only follows `value`.
+      defaultValue={value}
+      value={readOnly ? value : undefined}
       onChange={(next) => onChange?.(next ?? '')}
       theme="vs-dark"
       loading={<CodeFallback value={value} onChange={onChange} readOnly={readOnly} ariaLabel={ariaLabel} />}

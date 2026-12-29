@@ -5,20 +5,25 @@ import { createElement } from 'react'
 import { afterEach, vi } from 'vitest'
 
 // Monaco can't run in jsdom (and loads from a CDN), so every test gets a textarea
-// that takes the same props: value, onChange, language and the options it reads.
+// that takes the same props: value or defaultValue, onChange, language and the
+// options it reads. Like Monaco, it's uncontrolled when given only defaultValue;
+// data-controlled says which way it was used.
 interface MonacoStubProps {
-  value: string
+  value?: string
+  defaultValue?: string
   onChange?: (value: string | undefined) => void
   language: string
   options?: { ariaLabel?: string; readOnly?: boolean }
 }
 vi.mock('@monaco-editor/react', () => ({
-  default: ({ value, onChange, language, options }: MonacoStubProps) =>
+  default: ({ value, defaultValue, onChange, language, options }: MonacoStubProps) =>
     createElement('textarea', {
       'aria-label': options?.ariaLabel,
       'data-language': language,
       'data-testid': 'monaco',
+      'data-controlled': String(value !== undefined),
       value,
+      defaultValue,
       readOnly: options?.readOnly,
       onChange: (event: { target: { value: string } }) => onChange?.(event.target.value),
     }),
