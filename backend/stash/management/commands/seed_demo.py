@@ -114,7 +114,7 @@ def mark_email_verified(user: User) -> None:
 
 def clear_demo_data(user: User) -> None:
     """Delete the demo user's data. Items go first: their types are protected."""
-    Item.objects.filter(user=user).delete()
+    Item.all_objects.filter(user=user).delete()
     Collection.objects.filter(user=user).delete()
     Tag.objects.filter(user=user).delete()
     ItemType.objects.filter(user=user).delete()

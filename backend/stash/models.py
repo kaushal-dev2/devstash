@@ -4,6 +4,7 @@ from django.conf import settings
 from django.core.validators import RegexValidator, URLValidator
 from django.db import models
 from django.db.models import Q
+from django.utils import timezone
 
 hex_color_validator = RegexValidator(
     regex=r"^#[0-9a-fA-F]{6}$",
@@ -109,6 +110,27 @@ class Collection(models.Model):
         return self.name
 
 
+def live_q(prefix: str = "") -> Q:
+    """Items that haven't expired: no expiry, or one still ahead. `prefix` reaches
+    items through a join: `live_q("item_links__item__")` inside a `Count` filter."""
+    return Q(**{f"{prefix}expires_at__isnull": True}) | Q(
+        **{f"{prefix}expires_at__gt": timezone.now()}
+    )
+
+
+class ItemQuerySet(models.QuerySet):
+    def live(self) -> "ItemQuerySet":
+        return self.filter(live_q())
+
+
+class LiveItemManager(models.Manager.from_queryset(ItemQuerySet)):
+    """The default manager: hides expired uploads, so no query can forget to.
+    Reverse relations (`user.items`, `collection.items`) use it too."""
+
+    def get_queryset(self) -> ItemQuerySet:
+        return super().get_queryset().live()
+
+
 class Item(models.Model):
     """One stashed thing: text (snippet, prompt, ...), a file or a URL."""
 
@@ -148,6 +170,11 @@ class Item(models.Model):
     )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    # First is the default. Django's base manager (used to follow a link to one
+    # item) stays unfiltered. The purge and admin need expired rows: all_objects.
+    objects = LiveItemManager()
+    all_objects = ItemQuerySet.as_manager()
 
     class Meta:
         # Pinned-first sorting belongs to the item list (step 18).
@@ -191,3 +218,23 @@ class ItemCollection(models.Model):
 
     def __str__(self) -> str:
         return f"{self.item} in {self.collection}"
+
+
+class StoredFile(models.Model):
+    """An upload's bytes (experimental: Postgres, deleted with the item an hour
+    after upload). Its own table, so item queries never load the bytes."""
+
+    item = models.OneToOneField(
+        Item, on_delete=models.CASCADE, related_name="stored_file", primary_key=True
+    )
+    data = models.BinaryField()
+    # Detected from the bytes on upload, never taken from the browser.
+    content_type = models.CharField(max_length=100)
+    size = models.PositiveIntegerField(help_text="In bytes.")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        return f"{self.content_type}, {self.size} bytes"

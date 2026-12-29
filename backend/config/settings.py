@@ -174,6 +174,10 @@ STATICFILES_DIRS = [FRONTEND_BUILD_DIR] if FRONTEND_BUILD_DIR.exists() else []
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+# Uploads (experimental; see docs/file-storage-plan.md). The storage
+# implementation, picked by stash.providers.get_file_storage().
+FILE_STORAGE = "postgres"
+
 
 # Django REST Framework
 

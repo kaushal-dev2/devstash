@@ -13,7 +13,8 @@ from django.utils import timezone
 from rest_framework.generics import get_object_or_404
 
 from accounts.models import User
-from stash.models import Collection, Item, ItemCollection, ItemType, Tag
+from stash.models import Collection, Item, ItemCollection, ItemType, Tag, live_q
+from stash.providers import get_file_storage
 
 SIDEBAR_FAVORITES_LIMIT = 5
 SIDEBAR_RECENTS_LIMIT = 3
@@ -67,6 +68,12 @@ class Dashboard(TypedDict):
     recent_items: list[Item]
 
 
+def _live_item_count() -> Count:
+    """A collection's items, leaving out expired uploads. Counts through the join
+    don't go through Item's default manager, so they need the filter here."""
+    return Count("item_links", filter=live_q("item_links__item__"))
+
+
 def get_item_types_with_counts(user: User) -> QuerySet[ItemType]:
     """The system types in sidebar order, each with `count`: the user's items.
 
@@ -74,7 +81,7 @@ def get_item_types_with_counts(user: User) -> QuerySet[ItemType]:
     """
     return (
         ItemType.objects.filter(user__isnull=True)
-        .annotate(count=Count("items", filter=Q(items__user=user)))
+        .annotate(count=Count("items", filter=Q(items__user=user) & live_q("items__")))
         .order_by("id")
     )
 
@@ -83,7 +90,7 @@ def get_sidebar_collections(user: User) -> SidebarCollections:
     """Newest favourite collections, and the newest of the rest, with counts."""
     collections = (
         Collection.objects.filter(user=user)
-        .annotate(item_count=Count("item_links"))
+        .annotate(item_count=_live_item_count())
         .order_by("-updated_at", "-created_at")
     )
     favorites = list(collections.filter(is_favorite=True)[:SIDEBAR_FAVORITES_LIMIT])
@@ -101,6 +108,7 @@ def type_counts_by_collection(
     """
     rows = (
         ItemCollection.objects.filter(collection_id__in=list(collection_ids))
+        .filter(live_q("item__"))
         .values(
             "collection_id",
             "item__item_type_id",
@@ -171,7 +179,7 @@ def get_recent_collections(user: User) -> list[Collection]:
     """The most recently updated collections, with counts and type summaries."""
     collections = list(
         Collection.objects.filter(user=user)
-        .annotate(item_count=Count("item_links"))
+        .annotate(item_count=_live_item_count())
         .order_by("-updated_at", "-created_at")[:DASHBOARD_COLLECTIONS_LIMIT]
     )
     add_type_summaries(collections)
@@ -183,7 +191,7 @@ def collections_with_counts(user: User) -> QuerySet[Collection]:
     last so equal timestamps keep one order and pages never repeat one."""
     return (
         Collection.objects.filter(user=user)
-        .annotate(item_count=Count("item_links"))
+        .annotate(item_count=_live_item_count())
         .order_by("-updated_at", "-created_at", "id")
     )
 
@@ -356,7 +364,7 @@ def get_favorites(user: User) -> Favorites:
     )
     collections = (
         Collection.objects.filter(user=user, is_favorite=True)
-        .annotate(item_count=Count("item_links"))
+        .annotate(item_count=_live_item_count())
         .order_by("-updated_at", "id")
     )
     return {"items": list(items), "collections": list(collections)}
@@ -389,7 +397,7 @@ def search(user: User, q: str) -> SearchResults:
         Collection.objects.filter(user=user)
         .filter(Q(name__icontains=q) | Q(description__icontains=q))
         .annotate(
-            item_count=Count("item_links"), name_match=_first_if(Q(name__icontains=q))
+            item_count=_live_item_count(), name_match=_first_if(Q(name__icontains=q))
         )
         .order_by("name_match", "-updated_at", "id")[:SEARCH_COLLECTIONS_LIMIT]
     )
@@ -411,3 +419,15 @@ def search_preview(item: Item) -> str:
     if len(text) > SEARCH_PREVIEW_LENGTH:
         return text[: SEARCH_PREVIEW_LENGTH - 1].rstrip() + "…"
     return text
+
+
+def purge_expired_files() -> int:
+    """Delete expired uploads and their files; return how many items went. Runs at
+    the start of each upload and from `manage.py purge_expired_files`."""
+    storage = get_file_storage()
+    with transaction.atomic():
+        expired = list(Item.all_objects.filter(expires_at__lte=timezone.now()))
+        for item in expired:
+            storage.delete(item)
+        Item.all_objects.filter(pk__in=[item.pk for item in expired]).delete()
+    return len(expired)
