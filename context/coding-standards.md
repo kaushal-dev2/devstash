@@ -273,3 +273,14 @@ npm run build
 ```
 
 `npm run build` also type-checks the code (`tsc -b`) before the Vite build. Playwright runs at the end of a feature, not on every commit.
+
+### CI
+
+- `.github/workflows/ci.yml` runs on every push and on pull requests into `main`, with three jobs:
+  - `backend`: the four backend checks above
+  - `frontend`: the three frontend checks
+  - `e2e`: Playwright, only after both pass
+- CI uses a throwaway Postgres 18 container and fake values written in the workflow (`DJANGO_DEBUG=True`, as locally). It never reaches Neon and reads no GitHub secrets. Keep it that way: a new setting gets a fake value in the workflow, not a secret.
+- A failed E2E run keeps the Playwright report as a `playwright-report` artifact for 7 days.
+- CI reports; it doesn't block merges or Vercel deploys. Check the run (`gh run list --branch <branch>`) before merging a branch.
+- Actions are pinned to major tags (`@v7`); `astral-sh/setup-uv` publishes exact versions only, so it's pinned to one.

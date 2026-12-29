@@ -30,7 +30,7 @@ Run backend commands in `backend/` and frontend commands in `frontend/` (fronten
 | Build and type-check | — | `npm run build` |
 | Migrations | `uv run python manage.py makemigrations <app> --name <change>`, then `uv run python manage.py migrate` | — |
 
-The full list of checks to pass before committing is under "Checks before every commit" in `coding-standards.md`.
+The full list of checks to pass before committing is under "Checks before every commit" in `coding-standards.md`. GitHub Actions (`.github/workflows/ci.yml`) runs the same checks, plus the E2E tests, on every push.
 
 ## Workflow
 
