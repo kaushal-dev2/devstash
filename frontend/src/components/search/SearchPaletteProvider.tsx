@@ -9,14 +9,15 @@ interface SearchPaletteProviderProps {
 
 /** Holds the search palette, opened by Ctrl+K (Cmd+K on a Mac) or `openSearch`. */
 export function SearchPaletteProvider({ children }: SearchPaletteProviderProps) {
-  const [open, setOpen] = useState(false)
-  const [openings, setOpenings] = useState(0) // a new key empties the input
+  // `openings` counts openings: a new key on the palette empties its input.
+  const [{ open, openings }, setState] = useState({ open: false, openings: 0 })
 
   const openSearch = useCallback(() => {
-    setOpen((wasOpen) => {
-      if (!wasOpen) setOpenings((count) => count + 1)
-      return true
-    })
+    setState((state) => (state.open ? state : { open: true, openings: state.openings + 1 }))
+  }, [])
+
+  const onOpenChange = useCallback((next: boolean) => {
+    if (!next) setState((state) => ({ ...state, open: false }))
   }, [])
 
   useEffect(() => {
@@ -36,7 +37,7 @@ export function SearchPaletteProvider({ children }: SearchPaletteProviderProps) 
   return (
     <SearchPaletteContext.Provider value={value}>
       {children}
-      <CommandPalette key={openings} open={open} onOpenChange={setOpen} />
+      <CommandPalette key={openings} open={open} onOpenChange={onOpenChange} />
     </SearchPaletteContext.Provider>
   )
 }
