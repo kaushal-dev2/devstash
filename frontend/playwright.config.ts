@@ -33,7 +33,10 @@ export default defineConfig({
     {
       command: `npm run dev -- --port ${VITE_PORT} --strictPort`,
       url: `http://localhost:${VITE_PORT}`,
-      env: { DJANGO_URL: `http://127.0.0.1:${DJANGO_PORT}` },
+      env: {
+        DJANGO_URL: `http://127.0.0.1:${DJANGO_PORT}`,
+        E2E_CACHE_DIR: 'node_modules/.vite-e2e',
+      },
       reuseExistingServer: false,
       timeout: 120_000,
     },

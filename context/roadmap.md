@@ -66,14 +66,14 @@ I own this order. Re-order it any time a feature teaches me something.
 | 25 | Favorites and pins: toggle endpoints, `/favorites` page with sorting | done | 21, 23 | M | favorites-pins-spec |
 | 26 | Global search: `/api/search/`, Ctrl+K command palette | done | 23 | M | global-search-spec |
 | 27 | ~~Editor preferences~~: moved to S9 (2026-12-29) | moved | — | — | — |
-| 28 | E2E tests: register → create item → edit → delete, in Playwright | next | 21 | M | playwright-e2e-spec |
+| 28 | E2E tests: register → create item → edit → delete, in Playwright | done | 21 | M | playwright-e2e-spec |
 
 ### Phase 6 · Files, data and skeletons (gate: works in production)
 
 | # | Feature | Status | Depends on | Size | Spec |
 |---|---------|--------|------------|------|------|
 | 29 | ~~Research: file storage~~: becomes the first slice of 30 (2026-12-29) | merged | — | — | — |
-| 30 | Uploads phase 1: research slice first (type detection, safe download headers, expiry cleanup on upload, management command or Vercel Cron on Hobby → `docs/file-storage-plan.md`, from step 29), then `StoredFile` model, multipart upload (3 MB, allow-list), owner-only download with safe headers, 1-hour expiry and purge, 200 MB total cap, upload throttle | backlog | 21 | M | uploads-phase-1-spec |
+| 30 | Uploads phase 1: research slice first (type detection, safe download headers, expiry cleanup on upload, management command or Vercel Cron on Hobby → `docs/file-storage-plan.md`, from step 29), then `StoredFile` model, multipart upload (3 MB, allow-list), owner-only download with safe headers, 1-hour expiry and purge, 200 MB total cap, upload throttle | next | 21 | M | uploads-phase-1-spec |
 | 31 | Uploads phase 2: image gallery view, file list view, preview in drawer, "Experimental" notice and "Deletes in X min" badges | backlog | 30 | M | uploads-phase-2-spec |
 | 32 | ~~Export and import~~: moved to S10 (2026-12-29) | moved | — | — | — |
 | 33 | ~~AI skeleton~~: moved to S11 (2026-12-29) | moved | — | — | — |

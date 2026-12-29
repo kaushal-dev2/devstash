@@ -56,12 +56,12 @@ Unit tests mock the API, and the browser checks are done by hand. A few Playwrig
 
 ## Acceptance criteria
 
-- [ ] `npm run e2e` starts its own servers on 8010 and 5183, runs both tests in Chromium, passes, and stops the servers.
-- [ ] The dev servers on 8000 and 5173 can stay running while E2E runs.
-- [ ] After the run, no `e2e-…@example.com` users remain in the development database.
-- [ ] `npm run test`, `npm run lint` and `npm run build` still pass, and Vitest doesn't pick up `e2e/`.
-- [ ] pytest covers `delete_e2e_users` (matches, look-alikes, count).
-- [ ] A test that's made to fail (checked once by hand, then reverted) leaves a trace and screenshot in `playwright-report/`, which git ignores.
+- [x] `npm run e2e` starts its own servers on 8010 and 5183, runs both tests in Chromium, passes, and stops the servers.
+- [x] The dev servers on 8000 and 5173 can stay running while E2E runs.
+- [x] After the run, no `e2e-…@example.com` users remain in the development database.
+- [x] `npm run test`, `npm run lint` and `npm run build` still pass, and Vitest doesn't pick up `e2e/`.
+- [x] pytest covers `delete_e2e_users` (matches, look-alikes, count).
+- [x] A test that's made to fail (checked once by hand, then reverted) leaves a trace and screenshot in `playwright-report/`, which git ignores.
 
 ## Slices
 
@@ -103,6 +103,31 @@ Unit tests mock the API, and the browser checks are done by hand. A few Playwrig
 - **Risks:**
   - If optional verification still answers sign-up with a "verify your email" step, I'll stop and report. I won't change the sign-up code to suit the test.
   - Flaky waits around the drawer animation: rely on locator assertions, not timeouts.
+
+## Findings while building
+
+- **Three E2E tests pass** (smoke, sign-up with sign-out and sign-in, snippet create, edit and delete) in about 30 seconds, servers included. Each run deletes its users ("Deleted 2 E2E user(s)."). Ports 8010 and 5183 were free afterwards, so `--noreload` let Playwright stop Django cleanly on Windows.
+- **Change to the plan: Vite 8 allows one dev server per cache folder.**
+  - Started beside `npm run dev`, E2E's Vite refused with "Found another Vite dev process for this project". The lock lives in `node_modules/.vite/lock`.
+  - Rather than `--bypass-lock`, which would let two servers write the same optimized-dependency cache, E2E's Vite gets its own `cacheDir` through `E2E_CACHE_DIR`.
+  - With that, E2E ran three times in a row with the dev servers up, and they stayed up.
+- **Found a bug, written up in `context/fixes/monaco-lost-keystrokes-fix.md`:** Monaco can lose keystrokes when typing fast.
+  - Typing `const answer = 42` into the New Item editor saved `cer = 42`, `c answer = 42`, and once at 50 ms per key, `const answer =42`. It happened while the machine ran four dev servers.
+  - The likely cause is the controlled `value` round trip in `MonacoEditor.tsx`.
+  - It's not fixed here; it belongs to the editors. The test enters the code with `keyboard.insertText` (one input, like a paste) after waiting for the editor's focus, and checks the editor shows the full line before saving.
+- **Opening the drawer hides the page behind it from assistive tech** (Radix modal), so role queries can't see the list while it's open. The test closes the drawer to check the edited title in the list, then reopens it to delete, as a person would.
+- **Sign-up with verification off** goes straight to the dashboard, as planned; no sign-up code changed.
+- **Tooling details:**
+  - Vite's `/// <reference types="vitest/config" />` became an import, because ESLint rejects the reference once the file imports `configDefaults`.
+  - The E2E files import `./helpers.ts` with its extension, as `tsconfig.node.json` (`nodenext`) requires.
+  - `test-results/` was already git-ignored.
+- **The failing-test check came naturally:** the first runs' failures left a screenshot, trace and error context in `test-results/` and an HTML report in `playwright-report/`, which is how the two problems above were found.
+- **Install:**
+  - `@playwright/test` 1.66.1 was the only new package.
+  - `npx playwright install chromium` put Chromium, its headless shell, ffmpeg and winldd into `%LOCALAPPDATA%\ms-playwright`.
+  - `npm audit` is unchanged (the 2 known `@tailwindcss/typography` warnings).
+- **Tests:** 322 pytest (7 new for `delete_e2e_users`), 375 Vitest, 3 Playwright.
+- **Context7** isn't connected in this session. The config follows Playwright 1.66's types (`webServer` array, `globalTeardown`), and Vite's lock behaviour was read from its installed source.
 
 ## Depends on
 

@@ -19,6 +19,9 @@ export default defineConfig(({ command }) => ({
   // Built files are served by Django under /static/; the dev server stays at /.
   base: command === 'build' ? '/static/' : '/',
   plugins: [react(), tailwindcss()],
+  // E2E's dev server gets its own cache, so it runs beside `npm run dev` without
+  // sharing optimized files or tripping Vite's one-process-per-cache lock.
+  cacheDir: process.env.E2E_CACHE_DIR ?? 'node_modules/.vite',
   resolve: {
     alias: {
       '@': path.resolve(import.meta.dirname, './src'),

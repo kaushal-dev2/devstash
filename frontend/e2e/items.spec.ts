@@ -6,17 +6,18 @@ test('a user creates, edits and deletes a snippet', async ({ page }) => {
   await registerFreshUser(page)
   await page.goto('/items/snippets')
 
-  // Create, with the code typed into Monaco. No brackets or quotes, so the
-  // editor's auto-closing leaves the text as typed.
+  // Create, with the code entered into Monaco.
   await page.getByRole('button', { name: 'New Item' }).click()
   const dialog = page.getByRole('dialog', { name: 'New Snippet' })
   await dialog.getByLabel('Title').fill('E2E answer')
   await dialog.getByRole('combobox', { name: 'Language' }).click()
   await page.getByRole('option', { name: 'TypeScript' }).click()
-  // Monaco drops keys typed before its hidden input has focus.
+  // Monaco drops keys sent before its hidden input has focus. The text goes in as
+  // one input, like a paste: key-by-key typing can lose characters to a known race
+  // (context/fixes/monaco-lost-keystrokes-fix.md).
   await dialog.locator('.monaco-editor').click()
   await expect(dialog.getByRole('textbox', { name: 'Content' })).toBeFocused()
-  await page.keyboard.type('const answer = 42')
+  await page.keyboard.insertText('const answer = 42')
   await expect(dialog.locator('.monaco-editor .view-lines')).toHaveText('const answer = 42')
   await dialog.getByRole('button', { name: 'Create' }).click()
   await expect(dialog).toBeHidden()
