@@ -150,6 +150,17 @@ def test_invalid_input_is_400(
     assert error_field in response.data
 
 
+def test_two_files_at_once_are_refused(user: User, client_for: ClientFor) -> None:
+    files = [SimpleUploadedFile("a.txt", b"a"), SimpleUploadedFile("b.txt", b"b")]
+    response = client_for(user).post(
+        URL, {"type": "file", "file": files}, format="multipart"
+    )
+
+    assert response.status_code == 400
+    assert response.data == {"file": ["Send one file at a time."]}
+    assert not Item.all_objects.exists()
+
+
 def test_json_bodies_are_refused(user: User, client_for: ClientFor) -> None:
     response = client_for(user).post(URL, {"type": "file"}, format="json")
     assert response.status_code == 415

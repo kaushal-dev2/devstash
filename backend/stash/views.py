@@ -1,5 +1,6 @@
 """Stash endpoints. Signed-in users only (the default permission)."""
 
+from django.core.exceptions import TooManyFilesSent
 from django.db.models import QuerySet
 from django.http import FileResponse, Http404
 from drf_spectacular.types import OpenApiTypes
@@ -119,7 +120,15 @@ class UploadView(APIView):
         },
     )
     def post(self, request: Request) -> Response:
-        upload = UploadSerializer(data=request.data)
+        try:
+            data = request.data
+        except TooManyFilesSent:
+            # DATA_UPLOAD_MAX_NUMBER_FILES = 1; Django's own answer is an HTML page.
+            return Response(
+                {"file": ["Send one file at a time."]},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        upload = UploadSerializer(data=data)
         upload.is_valid(raise_exception=True)
         try:
             item = services.upload_file(request.user, upload.validated_data)

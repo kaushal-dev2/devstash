@@ -427,7 +427,8 @@ class UploadSerializer(serializers.Serializer):
             )
         return {
             "item_type": ItemType.objects.get(name=attrs["type"], user__isnull=True),
-            "title": attrs["title"].strip() or name[:200],
+            # DRF has already trimmed the title.
+            "title": attrs["title"] or name[:200],
             "description": attrs["description"],
             "file_name": name,
             "data": data,
