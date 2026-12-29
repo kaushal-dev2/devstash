@@ -236,6 +236,19 @@ def test_a_given_title_wins(user: User, client_for: ClientFor) -> None:
     assert response.data["title"] == "My notes"
 
 
+def test_a_non_ascii_name_round_trips(user: User, client_for: ClientFor) -> None:
+    """Browsers send file names as UTF-8; the download header encodes it again."""
+    client = client_for(user)
+    item_id = send(client, "Notes résumé.md", b"# Hi\n").data["id"]
+
+    response = client.get(f"/api/items/{item_id}/download/")
+
+    assert Item.objects.get(pk=item_id).file_name == "Notes résumé.md"
+    assert response["Content-Disposition"] == (
+        "attachment; filename*=utf-8''Notes%20r%C3%A9sum%C3%A9.md"
+    )
+
+
 def test_the_name_is_cleaned(user: User, client_for: ClientFor) -> None:
     response = send(client_for(user), "notes\x07.txt", b"hi")
     assert response.data["file_name"] == "notes.txt"

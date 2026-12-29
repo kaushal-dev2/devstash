@@ -1,12 +1,15 @@
-"""Checks for uploaded files: what the bytes really are, and a safe name.
+"""Uploaded files: what the bytes really are, a safe name, and a safe response.
 
 The browser's file name and type are never trusted for the type: images are
 recognised by their first bytes, text by its extension plus valid UTF-8. See
 docs/file-storage-plan.md.
 """
 
+import io
 import os
 import unicodedata
+
+from django.http import FileResponse
 
 IMAGE_TYPES = ("image/png", "image/jpeg", "image/gif", "image/webp")
 PDF_TYPE = "application/pdf"
@@ -61,3 +64,27 @@ def clean_file_name(name: str) -> str:
         ext = ext[:20]
         base = stem[: MAX_NAME_LENGTH - len(ext)] + ext
     return base or "upload"
+
+
+# Files are served from DevStash's own domain, so a malicious upload must never
+# run there (docs/file-storage-plan.md, question 2).
+FILE_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "Content-Security-Policy": "default-src 'none'; sandbox",
+    "Cache-Control": "private, no-store",
+    "Cross-Origin-Resource-Policy": "same-origin",
+}
+
+
+def file_response(data: bytes, content_type: str, file_name: str) -> FileResponse:
+    """The stored type, never one guessed from the name. Allowed images are shown
+    inline; everything else, text included, is always downloaded."""
+    response = FileResponse(
+        io.BytesIO(data),
+        content_type=content_type,
+        as_attachment=not is_image(content_type),
+        filename=file_name or "upload",
+    )
+    for header, value in FILE_HEADERS.items():
+        response[header] = value
+    return response

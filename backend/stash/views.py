@@ -1,6 +1,8 @@
 """Stash endpoints. Signed-in users only (the default permission)."""
 
 from django.db.models import QuerySet
+from django.http import FileResponse, Http404
+from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.decorators import action
@@ -10,8 +12,9 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from stash import services
-from stash.models import Collection, Item
+from stash.models import Collection, Item, StoredFile
 from stash.pagination import ItemPagination
+from stash.providers import get_file_storage
 from stash.serializers import (
     CollectionDetailSerializer,
     CollectionOptionSerializer,
@@ -34,6 +37,7 @@ from stash.serializers import (
     UploadSerializer,
 )
 from stash.throttles import UploadRateThrottle
+from stash.uploads import file_response
 
 
 class ItemTypeListView(APIView):
@@ -240,6 +244,25 @@ class ItemViewSet(
     def toggle_pin(self, request: Request, pk: str) -> Response:
         value = services.toggle_item_flag(request.user, pk, "is_pinned")
         return Response({"is_pinned": value})
+
+    @extend_schema(
+        summary="Download an upload's file (images are shown inline)",
+        responses={
+            (200, "application/octet-stream"): OpenApiTypes.BINARY,
+            404: OpenApiResponse(
+                description="Not the user's, expired, or an item with no file"
+            ),
+        },
+    )
+    @action(detail=True, methods=["get"])
+    def download(self, request: Request, pk: str) -> FileResponse:
+        # get_object() uses the viewset's queryset: the user's live items only.
+        item = self.get_object()
+        try:
+            stored = get_file_storage().open(item)
+        except StoredFile.DoesNotExist as error:
+            raise Http404 from error
+        return file_response(bytes(stored.data), stored.content_type, item.file_name)
 
 
 class CollectionViewSet(

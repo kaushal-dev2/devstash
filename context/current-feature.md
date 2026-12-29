@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+In Review
 
 ## Spec
 
@@ -22,15 +22,16 @@ In Progress
 - [x] 1. Research: `docs/file-storage-plan.md` (docs only)
 - [x] 2. Storage and expiry: model, migration, storage interface, shared filter, purge
 - [x] 3. Upload endpoint
-- [ ] 4. Download endpoint, file fields; manual check
+- [x] 4. Download endpoint, file fields; manual check
 
 ## Notes
 
 - Track: **gated**. Each slice: plan, my approval, build, stop with a proposed commit.
 - Depends on 21 (done). Backend only; UI is step 31. Pro gating is step 34.
 - Plan: `docs/file-storage-plan.md`. No new package: hand-written signature checks.
+- Findings for the spec (slice 4): FileResponse's basename() splits on `\` on Windows (uploads are cleaned of slashes, Vercel is Linux); curl on Windows sends a non-ASCII file name in the system code page, so Django sees no file ("No file was submitted"); UTF-8 names from browsers round-trip (`filename*=utf-8''…`).
 - Decisions (2026-12-29): A, upload throttle counts the user's uploads in the database (coding-standards exception); B, no scheduled purge (purge on upload and by command); C, update `project-overview.md` File Storage in slice 2.
 
 ## Last step
 
-Slice 3 committed. Slice 4 planned; waiting for approval.
+All four slices committed. Status In Review; next: /feature review.
