@@ -35,8 +35,10 @@ test('a user creates, edits and deletes a snippet', async ({ page }) => {
   await expect(edited.getByRole('heading', { name: 'E2E answer, edited' })).toBeVisible()
 
   // The open drawer hides the list from assistive tech, so close it to check.
+  // Wait for no dialog at all: while sliding out, the drawer loses its title
+  // (context/fixes/drawer-close-skeleton-fix.md), and a click during the slide is lost.
   await page.keyboard.press('Escape')
-  await expect(edited).toBeHidden()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
   await page.getByRole('button', { name: 'Open E2E answer, edited' }).click()
 
   // Delete it.

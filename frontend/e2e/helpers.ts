@@ -20,6 +20,8 @@ export async function registerFreshUser(page: Page): Promise<Credentials> {
   await page.getByLabel('Confirm password').fill(credentials.password)
   await page.getByRole('button', { name: 'Create account' }).click()
 
-  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
+  // Sign-up hashes the password and makes several trips to the database, which
+  // can take a few seconds against Neon.
+  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible({ timeout: 15_000 })
   return credentials
 }
