@@ -25,6 +25,7 @@ Run backend commands in `backend/` and frontend commands in `frontend/` (fronten
 | Add a package (ask me first) | `uv add <pkg>`, or `uv add --dev <pkg>` for dev tools | `npm install <pkg>` |
 | Dev server | `uv run python manage.py runserver` (port 8000) | `npm run dev` (port 5173) |
 | Tests | `uv run pytest` | `npm run test` |
+| End-to-end tests (end of a feature) | — | `npm run e2e` (starts its own servers) |
 | Lint and format | `uv run ruff check .` and `uv run ruff format --check .` | `npm run lint` |
 | Build and type-check | — | `npm run build` |
 | Migrations | `uv run python manage.py makemigrations <app> --name <change>`, then `uv run python manage.py migrate` | — |

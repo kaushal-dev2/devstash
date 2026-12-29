@@ -227,8 +227,12 @@ AI, payments and file storage use the same pattern:
 ### End to end (Playwright)
 
 - Tests live in `frontend/e2e/` and run against local `runserver` + Vite on the Neon development branch.
-- Each test signs up a fresh user with a unique email, so tests never share data.
-- E2E runs with `EMAIL_VERIFICATION_REQUIRED=False`; pytest covers verification.
+- `npm run e2e` starts its own Django (port 8010) and Vite (port 5183, proxying to 8010 through `DJANGO_URL`), so the dev servers on 8000 and 5173 can keep running. Chromium only.
+- Each test signs up a fresh user with `registerFreshUser` (`e2e-<hex>@example.com`), so tests never share data. After the run, `manage.py delete_e2e_users` deletes those users; it matches only that exact pattern.
+- E2E runs with `EMAIL_VERIFICATION_REQUIRED=False`, set on its own Django process (`.env` is untouched); pytest covers verification.
+- Use role and label locators and Playwright's waiting assertions; no fixed sleeps. Before typing into Monaco, wait for its "Content" input to have focus.
+- A failing test leaves a screenshot and trace in `frontend/test-results/` and a report in `frontend/playwright-report/` (both git-ignored).
+- On a new machine, run `npx playwright install chromium` once in `frontend/`.
 
 ---
 

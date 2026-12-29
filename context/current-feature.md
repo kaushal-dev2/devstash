@@ -18,7 +18,7 @@ In Progress
 ## Slices
 
 - [x] 1. Setup: Playwright, config, Vite and Vitest changes, cleanup command with pytest, smoke test
-- [ ] 2. Flows: auth and item specs, helper, docs; full run and failing-test check
+- [x] 2. Flows: auth and item specs, helper, docs; full run and failing-test check
 
 ## Notes
 
