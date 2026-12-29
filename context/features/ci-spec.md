@@ -54,11 +54,11 @@ Today the checks run only when I remember to run them on my machine. A GitHub Ac
 
 ## Acceptance criteria
 
-- [ ] Pushing the feature branch runs `backend`, `frontend` and `e2e`, and all three pass on GitHub.
-- [ ] The workflow holds no real secrets and doesn't read any GitHub secrets.
-- [ ] A deliberately failing check makes the run fail, checked once on the branch and then reverted.
-- [ ] A failing E2E run uploads the Playwright report as an artifact (seen in the same check).
-- [ ] Local checks are unchanged: pytest, Vitest, lint, build and `npm run e2e` still pass.
+- [x] Pushing the feature branch runs `backend`, `frontend` and `e2e`, and all three pass on GitHub.
+- [x] The workflow holds no real secrets and doesn't read any GitHub secrets.
+- [x] A deliberately failing check makes the run fail, checked once on the branch and then reverted.
+- [x] A failing E2E run uploads the Playwright report as an artifact (seen in the same check).
+- [x] Local checks are unchanged: pytest, Vitest, lint, build and `npm run e2e` still pass.
 
 ## Slices
 
@@ -91,6 +91,26 @@ Today the checks run only when I remember to run them on my machine. A GitHub Ac
 - **Risks:**
   - On Linux, `uv` and `npm` must be on the path for Playwright's `webServer` and the teardown's `execFileSync('uv')`. Setup puts them there.
   - The first `npx playwright install --with-deps` takes a minute or two. That's acceptable; caching is out of scope.
+
+## Findings while building
+
+- **Run times on GitHub:**
+  - About 35 seconds each for `backend` and `frontend`, then about 75 seconds for `e2e`.
+  - pytest ran all 322 tests in 4.9 seconds against the local Postgres container. The same suite takes about 7½ minutes locally, where every query crosses the network to Neon.
+- **`astral-sh/setup-uv` has no `v10` tag,** only exact versions, so the first run failed at "Unable to resolve action". It's pinned to `v10.4.2`; the others use major tags (`@v7`), as decided.
+- **No `.env` difference showed up:** every backend test passed in CI with only the fake values, so no test depends on a local `.env` value.
+- **The E2E item test failed once in CI, from a known bug:**
+  - CI's machine is faster, so the test clicked the item's card while the drawer was still sliding out after Escape, and the drawer never reopened.
+  - The wait for "the dialog named after the item is gone" passed too early, because the closing drawer loses its title (`context/fixes/drawer-close-skeleton-fix.md`, now updated with this).
+  - The test now waits until no dialog is left. A person clicking during the slide-out may hit the same lost click, so the drawer fix should cover it.
+- **Locally, sign-up once took over 5 seconds** against Neon (real password hashing plus several round trips), so the sign-up helper now waits up to 15 seconds for the dashboard.
+- **Failing-check test:**
+  - A temporary commit expected the wrong status text in `e2e/smoke.spec.ts`.
+  - The run failed in `e2e`, and the `playwright-report` artifact was kept (about 900 KB).
+  - Reverting it turned the run green again. Both commits stay in the branch history on purpose.
+- **Status badge for the README (step 40):** `[![CI](https://github.com/kaushal-dev2/devstash/actions/workflows/ci.yml/badge.svg)](https://github.com/kaushal-dev2/devstash/actions/workflows/ci.yml)`
+- **No real secrets:** the workflow holds only fake values and reads no GitHub secrets. `permissions: contents: read`.
+- **Context7** isn't connected in this session. Action versions and inputs were read from GitHub's API (releases, tags and setup-uv's README) instead of from memory.
 
 ## Depends on
 

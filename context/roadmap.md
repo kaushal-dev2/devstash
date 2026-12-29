@@ -67,7 +67,7 @@ I own this order. Re-order it any time a feature teaches me something.
 | 26 | Global search: `/api/search/`, Ctrl+K command palette | done | 23 | M | global-search-spec |
 | 27 | ~~Editor preferences~~: moved to S9 (2026-12-29) | moved | — | — | — |
 | 28 | E2E tests: register → create item → edit → delete, in Playwright | done | 21 | M | playwright-e2e-spec |
-| 42 | CI (added 2026-12-29): GitHub Actions on every push and pull request; backend `ruff check`, `ruff format --check`, `makemigrations --check` and pytest against a Postgres service container (fake secrets in the workflow, no Neon access), frontend lint, Vitest and build; status badge; Playwright in CI decided in the spec | backlog | 28 | M | ci-spec |
+| 42 | CI (added 2026-12-29): GitHub Actions on every push and pull request; backend `ruff check`, `ruff format --check`, `makemigrations --check` and pytest against a Postgres service container (fake secrets in the workflow, no Neon access), frontend lint, Vitest and build; status badge; Playwright in CI decided in the spec | done | 28 | M | ci-spec |
 
 ### Phase 6 · Files, data and skeletons (gate: works in production)
 
