@@ -13,6 +13,7 @@ urlpatterns = [
     path("dashboard/", views.DashboardView.as_view(), name="dashboard"),
     path("item-types/", views.ItemTypeListView.as_view(), name="item-types"),
     path("favorites/", views.FavoritesView.as_view(), name="favorites"),
+    path("search/", views.SearchView.as_view(), name="search"),
     path(
         "collections/sidebar/",
         views.SidebarCollectionsView.as_view(),

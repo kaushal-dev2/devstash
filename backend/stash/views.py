@@ -26,6 +26,8 @@ from stash.serializers import (
     ItemUpdateSerializer,
     ItemWriteSerializer,
     PinToggleSerializer,
+    SearchQuerySerializer,
+    SearchResultsSerializer,
     SidebarCollectionsSerializer,
 )
 
@@ -75,6 +77,21 @@ class FavoritesView(APIView):
     )
     def get(self, request: Request) -> Response:
         return Response(FavoritesSerializer(services.get_favorites(request.user)).data)
+
+
+class SearchView(APIView):
+    """Search the signed-in user's items and collections."""
+
+    @extend_schema(
+        summary="Items and collections containing the text, title matches first",
+        parameters=[SearchQuerySerializer],
+        responses=SearchResultsSerializer,
+    )
+    def get(self, request: Request) -> Response:
+        query = SearchQuerySerializer(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        results = services.search(request.user, query.validated_data["q"])
+        return Response(SearchResultsSerializer(results).data)
 
 
 class ItemViewSet(

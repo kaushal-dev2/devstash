@@ -11,6 +11,7 @@ export const queryKeys = {
   dashboard: ['dashboard'] as const,
   favorites: ['favorites'] as const,
   itemTypes: ['item-types'] as const,
+  search: (q: string) => ['search', q] as const,
   items: {
     all: ['items'] as const,
     lists: ['items', 'list'] as const,

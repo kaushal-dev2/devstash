@@ -7,7 +7,8 @@ from typing import Literal, TypedDict
 from uuid import UUID
 
 from django.db import transaction
-from django.db.models import Count, Q, QuerySet
+from django.db.models import Case, Count, Exists, OuterRef, Q, QuerySet, Value, When
+from django.db.models.functions import Substr
 from django.utils import timezone
 from rest_framework.generics import get_object_or_404
 
@@ -37,6 +38,18 @@ class DashboardStats(TypedDict):
     total_collections: int
     favorite_items: int
     favorite_collections: int
+
+
+class SearchResults(TypedDict):
+    items: list[Item]
+    collections: list[Collection]
+
+
+SEARCH_ITEMS_LIMIT = 10
+SEARCH_COLLECTIONS_LIMIT = 5
+SEARCH_PREVIEW_LENGTH = 80
+# Enough of the content for a one-line preview, without loading it all.
+SEARCH_CONTENT_HEAD = 200
 
 
 class Favorites(TypedDict):
@@ -347,3 +360,54 @@ def get_favorites(user: User) -> Favorites:
         .order_by("-updated_at", "id")
     )
     return {"items": list(items), "collections": list(collections)}
+
+
+def search(user: User, q: str) -> SearchResults:
+    """The user's items and collections containing `q` (any case), title or name
+    matches first, then newest. Django escapes `%` and `_` for `icontains`, so they
+    match literally."""
+    tag_match = Exists(Tag.objects.filter(items=OuterRef("pk"), name__icontains=q))
+    items = (
+        Item.objects.filter(user=user)
+        .filter(
+            Q(title__icontains=q)
+            | Q(description__icontains=q)
+            | Q(content__icontains=q)
+            | Q(url__icontains=q)
+            | Q(item_type__name__icontains=q)
+            | tag_match
+        )
+        .select_related("item_type")
+        .defer("content")
+        .annotate(
+            content_head=Substr("content", 1, SEARCH_CONTENT_HEAD),
+            title_match=_first_if(Q(title__icontains=q)),
+        )
+        .order_by("title_match", "-updated_at", "id")[:SEARCH_ITEMS_LIMIT]
+    )
+    collections = (
+        Collection.objects.filter(user=user)
+        .filter(Q(name__icontains=q) | Q(description__icontains=q))
+        .annotate(
+            item_count=Count("item_links"), name_match=_first_if(Q(name__icontains=q))
+        )
+        .order_by("name_match", "-updated_at", "id")[:SEARCH_COLLECTIONS_LIMIT]
+    )
+    return {"items": list(items), "collections": list(collections)}
+
+
+def _first_if(condition: Q) -> Case:
+    """0 for rows matching `condition`, 1 for the rest, to sort them first."""
+    return Case(When(condition, then=Value(0)), default=Value(1))
+
+
+def search_preview(item: Item) -> str:
+    """One short line under a result: the description, else the URL, else the
+    content's first non-empty line, cut to 80 characters."""
+    text = item.description or item.url
+    if not text:
+        head = getattr(item, "content_head", "")
+        text = next((line.strip() for line in head.splitlines() if line.strip()), "")
+    if len(text) > SEARCH_PREVIEW_LENGTH:
+        return text[: SEARCH_PREVIEW_LENGTH - 1].rstrip() + "…"
+    return text
