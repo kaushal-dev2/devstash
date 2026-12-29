@@ -67,6 +67,7 @@ I own this order. Re-order it any time a feature teaches me something.
 | 26 | Global search: `/api/search/`, Ctrl+K command palette | done | 23 | M | global-search-spec |
 | 27 | ~~Editor preferences~~: moved to S9 (2026-12-29) | moved | — | — | — |
 | 28 | E2E tests: register → create item → edit → delete, in Playwright | done | 21 | M | playwright-e2e-spec |
+| 42 | CI (added 2026-12-29): GitHub Actions on every push and pull request; backend `ruff check`, `ruff format --check`, `makemigrations --check` and pytest against a Postgres service container (fake secrets in the workflow, no Neon access), frontend lint, Vitest and build; status badge; Playwright in CI decided in the spec | backlog | 28 | M | ci-spec |
 
 ### Phase 6 · Files, data and skeletons (gate: works in production)
 
@@ -87,9 +88,10 @@ I own this order. Re-order it any time a feature teaches me something.
 | # | Feature | Status | Depends on | Size | Spec |
 |---|---------|--------|------------|------|------|
 | 38 | Homepage: port the DevStash homepage sections, INR pricing | backlog | 11, 34 | M | homepage-spec |
-| 39 | Security and code audit: `/security-review`, `code-scanner`, ownership test sweep, payment safety rules, `check --deploy`; auth audit from step 17 (cookie and CSRF settings on Vercel, session security, `auth-auditor` review); rate limits from step 16 (check allauth's limits, which use the per-instance cache on Vercel, and add DRF throttle settings) | backlog | 14, 28, 31, 37 | M | — |
-| 40 | README and API docs: architecture diagram, local setup, Swagger at `/api/docs/`, credits | backlog | 39 | S | readme-spec |
-| 41 | Production launch: custom domain (optional), final live test of every flow (payments stay mock or test, emails stay in the logs) | backlog | 38, 40 | S | launch-spec |
+| 43 | Demo button (added 2026-12-29): "Try the demo" on the homepage and sign-in page signs into the shared demo account from `seed_demo` with one click; the demo account can't change its email or password, delete itself or pay; its data resets on a schedule or a reset command (decided in the spec); rate-limited | backlog | 8, 34, 38 | M | demo-button-spec |
+| 39 | Security and code audit: `/security-review`, `code-scanner`, ownership test sweep, payment safety rules, `check --deploy`; auth audit from step 17 (cookie and CSRF settings on Vercel, session security, `auth-auditor` review); rate limits from step 16 (check allauth's limits, which use the per-instance cache on Vercel, and add DRF throttle settings) | backlog | 14, 28, 31, 37, 43 | M | — |
+| 40 | README and API docs: architecture diagram, local setup, Swagger at `/api/docs/`, CI badge and demo link (steps 42, 43), credits | backlog | 39 | S | readme-spec |
+| 41 | Production launch: custom domain (optional), final live test of every flow (payments stay mock or test, emails stay in the logs) | backlog | 38, 40, 42, 43 | S | launch-spec |
 
 ## Stretch (after launch, in this order)
 
