@@ -310,3 +310,40 @@ class CollectionOptionSerializer(serializers.Serializer):
 
     id = serializers.UUIDField(read_only=True)
     name = serializers.CharField(read_only=True)
+
+
+class FavoriteToggleSerializer(serializers.Serializer):
+    """A toggle-favorite answer. TypeScript: `FavoriteToggle`."""
+
+    is_favorite = serializers.BooleanField(read_only=True)
+
+
+class PinToggleSerializer(serializers.Serializer):
+    """A toggle-pin answer. TypeScript: `PinToggle`."""
+
+    is_pinned = serializers.BooleanField(read_only=True)
+
+
+class FavoriteItemSerializer(serializers.Serializer):
+    """An item row on `/favorites`. TypeScript: `FavoriteItem`."""
+
+    id = serializers.UUIDField(read_only=True)
+    title = serializers.CharField(read_only=True)
+    item_type = ItemTypeSummarySerializer(read_only=True)
+    updated_at = serializers.DateTimeField(read_only=True)
+
+
+class FavoriteCollectionSerializer(serializers.Serializer):
+    """A collection row on `/favorites`. TypeScript: `FavoriteCollection`."""
+
+    id = serializers.UUIDField(read_only=True)
+    name = serializers.CharField(read_only=True)
+    item_count = serializers.IntegerField(read_only=True)
+    updated_at = serializers.DateTimeField(read_only=True)
+
+
+class FavoritesSerializer(serializers.Serializer):
+    """`GET /api/favorites/`. TypeScript: `Favorites`."""
+
+    items = FavoriteItemSerializer(many=True, read_only=True)
+    collections = FavoriteCollectionSerializer(many=True, read_only=True)

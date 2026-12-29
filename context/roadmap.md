@@ -63,8 +63,8 @@ I own this order. Re-order it any time a feature teaches me something.
 | 22 | Editors: Monaco with language selector, markdown Write/Preview (ported) | done | 21 | M | editors-spec |
 | 23 | Collections: CRUD endpoints, `/collections` and `/collections/:id` with pagination, dialogs; collection picker in item create and edit, only the user's own collections (from step 24) | done | 18, 21 | M | collections-spec |
 | 24 | ~~Assign items to collections~~: moved into 23 (2026-12-29) | merged | — | — | — |
-| 25 | Favorites and pins: toggle endpoints, `/favorites` page with sorting | next | 21, 23 | M | favorites-pins-spec |
-| 26 | Global search: `/api/search/`, Ctrl+K command palette | backlog | 23 | M | global-search-spec |
+| 25 | Favorites and pins: toggle endpoints, `/favorites` page with sorting | done | 21, 23 | M | favorites-pins-spec |
+| 26 | Global search: `/api/search/`, Ctrl+K command palette | next | 23 | M | global-search-spec |
 | 27 | ~~Editor preferences~~: moved to S9 (2026-12-29) | moved | — | — | — |
 | 28 | E2E tests: register → create item → edit → delete, in Playwright | backlog | 21 | M | playwright-e2e-spec |
 

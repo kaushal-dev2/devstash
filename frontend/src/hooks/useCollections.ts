@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 
 import { apiDelete, apiGet, apiPatch, apiPost } from '@/api/client'
 import { queryKeys } from '@/api/queryKeys'
+import { useFlagToggle } from '@/hooks/useFlagToggle'
 import type {
   CollectionDetail,
   CollectionInput,
@@ -91,3 +92,15 @@ export function useDeleteCollection() {
     },
   })
 }
+
+/** Favorite or unfavorite a collection, optimistically. The sidebar's Favorites
+ * group, the dashboard and the favorites page refetch. */
+export function useToggleCollectionFavorite(id: string) {
+  return useFlagToggle({
+    detailKey: queryKeys.collections.detail(id),
+    url: `${collectionUrl(id)}toggle-favorite/`,
+    flag: 'is_favorite',
+    refresh: [queryKeys.collections.all, queryKeys.dashboard, queryKeys.favorites],
+  })
+}
+

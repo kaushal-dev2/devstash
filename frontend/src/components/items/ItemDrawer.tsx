@@ -1,7 +1,8 @@
 // Adapted from DevStash by Brad Traversy, MIT License.
 import { Calendar, Check, Copy, FolderOpen, Pencil, Pin, Star, Tag, Trash2 } from 'lucide-react'
-import { createElement, type ReactNode, useState } from 'react'
+import { createElement, type ComponentType, type ReactNode, useState } from 'react'
 import { Link } from 'react-router'
+import { toast } from 'sonner'
 
 import { ApiError } from '@/api/client'
 import { CodeEditor } from '@/components/items/CodeEditor'
@@ -21,9 +22,11 @@ import {
 } from '@/components/ui/sheet'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useCopy } from '@/hooks/useCopy'
-import { useItem } from '@/hooks/useItems'
+import { useItem, useToggleItemFavorite, useToggleItemPin } from '@/hooks/useItems'
+import { toFormErrors } from '@/lib/formErrors'
 import { formatLongDate } from '@/lib/format'
 import { getItemTypeIcon, typePluralLabel } from '@/lib/itemTypes'
+import { cn } from '@/lib/utils'
 import type { ItemDetail } from '@/types/item'
 
 // Code types get a monospace block; prompts and notes read as wrapped text.
@@ -149,7 +152,9 @@ function ItemView({ item, onEdit, onDelete, onLeave }: ItemViewProps) {
   return (
     <>
       <ItemHeader item={item} />
-      <div className="flex items-center gap-1 px-6 py-3">
+      <div className="flex flex-wrap items-center gap-1 px-6 py-3">
+        <FavoriteAction item={item} />
+        <PinAction item={item} />
         <CopyAction text={item.content || item.url || item.title} />
         <Button variant="ghost" size="sm" onClick={onEdit}>
           <Pencil className="size-4" aria-hidden="true" />
@@ -259,6 +264,70 @@ function ItemHeader({ item }: ItemProps) {
       </div>
       <SheetDescription className="sr-only">Details for {item.title}</SheetDescription>
     </SheetHeader>
+  )
+}
+
+function FavoriteAction({ item }: ItemProps) {
+  const toggle = useToggleItemFavorite(item.id)
+  return (
+    <ToggleAction
+      label="Favorite"
+      icon={Star}
+      pressed={item.is_favorite}
+      onClassName="text-yellow-500 [&_svg]:fill-yellow-500"
+      onToggle={() =>
+        toggle.mutate(undefined, {
+          onSuccess: (on) => toast.success(on ? 'Added to favorites' : 'Removed from favorites'),
+          onError: (error) =>
+            toast.error(toFormErrors(error).general ?? 'The favorite could not be changed.'),
+        })
+      }
+    />
+  )
+}
+
+function PinAction({ item }: ItemProps) {
+  const toggle = useToggleItemPin(item.id)
+  return (
+    <ToggleAction
+      label="Pin"
+      icon={Pin}
+      pressed={item.is_pinned}
+      onClassName="text-blue-400 [&_svg]:fill-blue-400"
+      onToggle={() =>
+        toggle.mutate(undefined, {
+          onSuccess: (on) => toast.success(on ? 'Item pinned' : 'Item unpinned'),
+          onError: (error) =>
+            toast.error(toFormErrors(error).general ?? 'The pin could not be changed.'),
+        })
+      }
+    />
+  )
+}
+
+interface ToggleActionProps {
+  label: string
+  icon: ComponentType<{ className?: string; 'aria-hidden'?: boolean }>
+  pressed: boolean
+  /** Classes for the "on" look (a filled, coloured icon). */
+  onClassName: string
+  onToggle: () => void
+}
+
+/** A drawer button that stays pressed while its flag is on. It never disables,
+ * since the change shows at once (optimistic) and clicks queue up. */
+function ToggleAction({ label, icon: Icon, pressed, onClassName, onToggle }: ToggleActionProps) {
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      aria-pressed={pressed}
+      className={cn(pressed && onClassName)}
+      onClick={onToggle}
+    >
+      <Icon className="size-4" aria-hidden={true} />
+      {label}
+    </Button>
   )
 }
 

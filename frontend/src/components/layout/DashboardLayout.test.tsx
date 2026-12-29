@@ -52,7 +52,7 @@ describe('DashboardLayout', () => {
   })
 
   it('shows "Not built yet" inside the layout for an unbuilt page', async () => {
-    renderAt('/favorites')
+    renderAt('/profile')
 
     expect(
       within(await screen.findByRole('main')).getByRole('heading', { name: 'Not built yet' }),
