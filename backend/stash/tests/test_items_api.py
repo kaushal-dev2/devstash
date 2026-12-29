@@ -78,6 +78,9 @@ class TestList:
             "item_type",
             "tags",
             "updated_at",
+            "file_name",
+            "file_size",
+            "expires_at",
         }
         assert entry["item_type"] == {
             "name": "snippet",
@@ -242,6 +245,9 @@ class TestDetail:
             "item_type",
             "tags",
             "updated_at",
+            "file_name",
+            "file_size",
+            "expires_at",
             "content_type",
             "language",
             "collections",

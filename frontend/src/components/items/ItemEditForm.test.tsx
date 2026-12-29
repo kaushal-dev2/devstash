@@ -31,6 +31,9 @@ const ITEM: ItemDetail = {
   language: 'typescript',
   collections: [],
   created_at: '2026-01-15T10:00:00Z',
+  file_name: '',
+  file_size: null,
+  expires_at: null,
 }
 
 // The form uses SheetTitle, so it renders inside a Sheet as in the drawer.

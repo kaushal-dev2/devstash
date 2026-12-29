@@ -1,7 +1,9 @@
 from django.contrib import admin
 from django.db import models
+from django.db.models import QuerySet
+from django.http import HttpRequest
 
-from stash.models import Collection, Item, ItemCollection, ItemType, Tag
+from stash.models import Collection, Item, ItemCollection, ItemType, StoredFile, Tag
 
 # The owner is picked by id with a search popup (raw_id_fields), so the pages
 # never load every user into a dropdown.
@@ -76,6 +78,31 @@ class ItemAdmin(admin.ModelAdmin):
     inlines = (CollectionLinksInline,)
     # A link typed without a scheme gets https://, the Django 6.0 default.
     formfield_overrides = {models.URLField: {"assume_scheme": "https"}}
+
+    def get_queryset(self, request: HttpRequest) -> QuerySet[Item]:
+        # Expired uploads stay listed here until the purge deletes them.
+        return Item.all_objects.select_related(*self.list_select_related)
+
+
+@admin.register(StoredFile)
+class StoredFileAdmin(admin.ModelAdmin):
+    """Read-only, and never shows the bytes: uploads are users' private files."""
+
+    list_display = ("item", "content_type", "size", "created_at")
+    list_select_related = ("item",)
+    fields = ("item", "content_type", "size", "created_at")
+    readonly_fields = fields
+
+    def get_queryset(self, request: HttpRequest) -> QuerySet[StoredFile]:
+        return super().get_queryset(request).defer("data")
+
+    def has_add_permission(self, request: HttpRequest) -> bool:
+        return False
+
+    def has_change_permission(
+        self, request: HttpRequest, obj: StoredFile | None = None
+    ) -> bool:
+        return False
 
 
 @admin.register(ItemCollection)

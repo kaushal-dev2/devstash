@@ -471,13 +471,13 @@ Files and images are stored in Postgres and deleted automatically 1 hour after u
 | Total stored | 200 MB across all users | New uploads are refused above this, as a safety net |
 | Upload rate | 10 per hour per user | Same as DevStash |
 | Images | PNG, JPEG, GIF, WebP | No SVG: it can carry scripts |
-| Files | PDF and plain-text formats (txt, md, json, yaml, csv) | Final list confirmed in the storage research step |
+| Files | PDF and UTF-8 text: `.txt .md .markdown .json .yaml .yml .csv` | Confirmed in `docs/file-storage-plan.md` |
 
 ### How expiry works
 
 - On upload, the item gets `expires_at` = upload time + 1 hour.
 - Every query hides items whose `expires_at` has passed, so a file disappears on time even before its row is deleted.
-- Expired items and their stored files are deleted at the start of each upload and by `python manage.py purge_expired_files`. Whether a Vercel Cron job can run this on the Hobby plan is checked in the storage research step.
+- Expired items and their stored files are deleted at the start of each upload and by `python manage.py purge_expired_files`. There is no scheduled job: Vercel Cron runs at most once a day on Hobby, and the query already hides expired items on time (`docs/file-storage-plan.md`).
 - No background workers are used, in line with the non-goals.
 
 ### What the user sees
@@ -491,7 +491,7 @@ Files and images are stored in Postgres and deleted automatically 1 hour after u
 Files are served from the app's own domain, so a malicious upload must never be able to run code there.
 
 - The type is detected on the server from the file's content and checked against the allow-list.
-- Non-image files are always downloaded (`Content-Disposition: attachment`), never displayed.
+- Non-image files, text included, are always downloaded (`Content-Disposition: attachment`), never displayed.
 - Images are displayed inline only for the allowed types above.
 - Every file response sets `X-Content-Type-Options: nosniff`.
 - Only the owner can fetch a file; anyone else gets 404.

@@ -1,16 +1,21 @@
 """Stash endpoints. Signed-in users only (the default permission)."""
 
+from django.core.exceptions import TooManyFilesSent
 from django.db.models import QuerySet
-from drf_spectacular.utils import OpenApiParameter, extend_schema
+from django.http import FileResponse, Http404
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.decorators import action
+from rest_framework.parsers import MultiPartParser
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from stash import services
-from stash.models import Collection, Item
+from stash.models import Collection, Item, StoredFile
 from stash.pagination import ItemPagination
+from stash.providers import get_file_storage
 from stash.serializers import (
     CollectionDetailSerializer,
     CollectionOptionSerializer,
@@ -29,7 +34,11 @@ from stash.serializers import (
     SearchQuerySerializer,
     SearchResultsSerializer,
     SidebarCollectionsSerializer,
+    UploadResultSerializer,
+    UploadSerializer,
 )
+from stash.throttles import UploadRateThrottle
+from stash.uploads import file_response
 
 
 class ItemTypeListView(APIView):
@@ -92,6 +101,51 @@ class SearchView(APIView):
         query.is_valid(raise_exception=True)
         results = services.search(request.user, query.validated_data["q"])
         return Response(SearchResultsSerializer(results).data)
+
+
+class UploadView(APIView):
+    """Upload a file or image as a new item that is deleted an hour later."""
+
+    parser_classes = [MultiPartParser]
+    throttle_classes = [UploadRateThrottle]
+
+    @extend_schema(
+        summary="Upload a file or image (experimental: deleted after an hour)",
+        request={"multipart/form-data": UploadSerializer},
+        responses={
+            201: UploadResultSerializer,
+            400: OpenApiResponse(description="Field errors, for example on `file`"),
+            403: OpenApiResponse(description='`{"code": "storage_full", ...}`'),
+            429: OpenApiResponse(description="More than 10 uploads in an hour"),
+        },
+    )
+    def post(self, request: Request) -> Response:
+        try:
+            data = request.data
+        except TooManyFilesSent:
+            # DATA_UPLOAD_MAX_NUMBER_FILES = 1; Django's own answer is an HTML page.
+            return Response(
+                {"file": ["Send one file at a time."]},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        upload = UploadSerializer(data=data)
+        upload.is_valid(raise_exception=True)
+        try:
+            item = services.upload_file(request.user, upload.validated_data)
+        except services.StorageFull:
+            return Response(
+                {
+                    "code": "storage_full",
+                    "detail": "Uploads are paused: the shared storage is full. "
+                    "Files are deleted after an hour, so try again later.",
+                },
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        context = {"file_content_type": upload.validated_data["content_type"]}
+        return Response(
+            UploadResultSerializer(item, context=context).data,
+            status=status.HTTP_201_CREATED,
+        )
 
 
 class ItemViewSet(
@@ -199,6 +253,25 @@ class ItemViewSet(
     def toggle_pin(self, request: Request, pk: str) -> Response:
         value = services.toggle_item_flag(request.user, pk, "is_pinned")
         return Response({"is_pinned": value})
+
+    @extend_schema(
+        summary="Download an upload's file (images are shown inline)",
+        responses={
+            (200, "application/octet-stream"): OpenApiTypes.BINARY,
+            404: OpenApiResponse(
+                description="Not the user's, expired, or an item with no file"
+            ),
+        },
+    )
+    @action(detail=True, methods=["get"])
+    def download(self, request: Request, pk: str) -> FileResponse:
+        # get_object() uses the viewset's queryset: the user's live items only.
+        item = self.get_object()
+        try:
+            stored = get_file_storage().open(item)
+        except StoredFile.DoesNotExist as error:
+            raise Http404 from error
+        return file_response(bytes(stored.data), stored.content_type, item.file_name)
 
 
 class CollectionViewSet(

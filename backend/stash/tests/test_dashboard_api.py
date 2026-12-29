@@ -166,6 +166,9 @@ def test_an_item_has_the_fields_the_frontend_uses(
         "item_type": {"name": "link", "icon": "Link", "color": "#10b981"},
         "tags": ["css", "docs", "ui"],  # Tag's ordering is by name
         "updated_at": "2026-12-28T10:30:00Z",
+        "file_name": "",
+        "file_size": None,
+        "expires_at": None,
     }
 
 

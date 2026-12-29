@@ -18,6 +18,9 @@ function makeItem(overrides: Partial<ItemSummary> = {}): ItemSummary {
     item_type: { name: 'snippet', icon: 'Code', color: '#3b82f6' },
     tags: ['react', 'auth'],
     updated_at: new Date().toISOString(),
+    file_name: '',
+    file_size: null,
+    expires_at: null,
     ...overrides,
   }
 }
