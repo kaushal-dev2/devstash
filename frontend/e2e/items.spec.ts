@@ -12,12 +12,12 @@ test('a user creates, edits and deletes a snippet', async ({ page }) => {
   await dialog.getByLabel('Title').fill('E2E answer')
   await dialog.getByRole('combobox', { name: 'Language' }).click()
   await page.getByRole('option', { name: 'TypeScript' }).click()
-  // Monaco drops keys sent before its hidden input has focus. The text goes in as
-  // one input, like a paste: key-by-key typing can lose characters to a known race
+  // Monaco drops keys sent before its hidden input has focus. Typing key by key,
+  // as fast as Playwright can, guards against lost keystrokes coming back
   // (context/fixes/monaco-lost-keystrokes-fix.md).
   await dialog.locator('.monaco-editor').click()
   await expect(dialog.getByRole('textbox', { name: 'Content' })).toBeFocused()
-  await page.keyboard.insertText('const answer = 42')
+  await page.keyboard.type('const answer = 42')
   await expect(dialog.locator('.monaco-editor .view-lines')).toHaveText('const answer = 42')
   await dialog.getByRole('button', { name: 'Create' }).click()
   await expect(dialog).toBeHidden()

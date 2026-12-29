@@ -230,7 +230,7 @@ AI, payments and file storage use the same pattern:
 - `npm run e2e` starts its own Django (port 8010) and Vite (port 5183, proxying to 8010 through `DJANGO_URL`), so the dev servers on 8000 and 5173 can keep running. Its Vite uses its own cache folder (`E2E_CACHE_DIR`), since Vite 8 allows one dev server per cache. Chromium only.
 - Each test signs up a fresh user with `registerFreshUser` (`e2e-<hex>@example.com`), so tests never share data. After the run, `manage.py delete_e2e_users` deletes those users; it matches only that exact pattern.
 - E2E runs with `EMAIL_VERIFICATION_REQUIRED=False`, set on its own Django process (`.env` is untouched); pytest covers verification.
-- Use role and label locators and Playwright's waiting assertions; no fixed sleeps. For Monaco, wait for its "Content" input to have focus, then enter text with `keyboard.insertText` (key-by-key typing can lose characters until `context/fixes/monaco-lost-keystrokes-fix.md` is fixed).
+- Use role and label locators and Playwright's waiting assertions; no fixed sleeps. Before typing into Monaco, wait for its "Content" input to have focus.
 - A failing test leaves a screenshot and trace in `frontend/test-results/` and a report in `frontend/playwright-report/` (both git-ignored).
 - On a new machine, run `npx playwright install chromium` once in `frontend/`.
 
