@@ -51,15 +51,15 @@ The star and pin marks only display today. Users need to favorite and pin items,
 
 ## Acceptance criteria
 
-- [ ] In the drawer, Favorite turns the star on with a toast; the item appears on `/favorites` and the dashboard's favorite count goes up. Toggling it again reverses all of that.
-- [ ] Pin moves the item to the top of its type list and into the dashboard's Pinned section; unpinning moves it back. Its "Updated" date doesn't change.
-- [ ] The collection page's star adds the collection to the sidebar's Favorites group and to `/favorites`.
-- [ ] `/favorites` sorts each section by every option, item rows open the drawer, and collection rows open the collection.
-- [ ] Another user's item or collection id: each toggle gives 404 and changes nothing.
-- [ ] pytest:
+- [x] In the drawer, Favorite turns the star on with a toast; the item appears on `/favorites` and the dashboard's favorite count goes up. Toggling it again reverses all of that.
+- [x] Pin moves the item to the top of its type list and into the dashboard's Pinned section; unpinning moves it back. Its "Updated" date doesn't change.
+- [x] The collection page's star adds the collection to the sidebar's Favorites group and to `/favorites`.
+- [x] `/favorites` sorts each section by every option, item rows open the drawer, and collection rows open the collection.
+- [x] Another user's item or collection id: each toggle gives 404 and changes nothing.
+- [x] pytest:
   - the three toggles (owner both ways, `updated_at` kept, signed out, user B, method not allowed)
   - favorites (shape, order, only the user's own, query count, signed out)
-- [ ] Vitest:
+- [x] Vitest:
   - the hooks (requests, optimistic change, rollback, invalidations)
   - the drawer's Favorite and Pin buttons
   - the collection header's star
@@ -131,6 +131,28 @@ The star and pin marks only display today. Users need to favorite and pin items,
   - another user's ids via the API
   - 375 px
   - This uses a throwaway user, deleted afterwards.
+
+## Findings while building
+
+- **Toggles lock the row** (`select_for_update`) and save only the flag, so `updated_at` stays put. Tests pin both. The lookup uses DRF's `get_object_or_404`, which also turns a malformed id into a 404.
+- **Two quick clicks run in order:** the shared `useFlagToggle` hook gives each toggle a mutation `scope` (TanStack Query 5.109), so the second request waits for the first and the cache ends on the server's last answer. A test covers it.
+- **Toasts belong to the click,** not the hook. If the drawer closes before the server answers, the toast doesn't show, but the cache still settles or rolls back.
+- **Pressed buttons keep one name:** the drawer's buttons are "Favorite" and "Pin", and the collection's star is "Favorite", each with `aria-pressed`. The star's tooltip says "Add to favorites" or "Remove from favorites".
+- **Favorites query count:** 4 (session, user, items with their types, collections with counts).
+- **Rows on mobile** hide their dates below 640 px, so titles keep their room.
+- **The sort choice survives refetches** (unfavoriting from the drawer while on `/favorites`), and resets on a new visit as decided.
+- **Main bundle grew 7 kB** (656 → 663 kB).
+- **Tests:** 291 pytest, 359 Vitest.
+  - One run saw the Markdown preview test take 8 seconds under load and fail. It passed alone and in the next full run; it's the known slow first load of react-markdown. Watch it.
+  - Mocked pages again needed the mock server to answer with the new value after a POST, as the real one would.
+- **Context7** isn't connected in this session, so the optimistic pattern follows TanStack Query's documented `onMutate`/`onError`/`onSettled` shape from memory, checked against the installed 5.109 types for `scope`.
+- **Browser check** used two throwaway users on the development branch, deleted afterwards:
+  - Favorite and Pin worked from the drawer (yellow star, blue pin, toasts).
+  - The pinned snippet moved to the top of its list and into the dashboard's Pinned section, and Favorite Items went to 1.
+  - The collection star moved React Patterns into the sidebar's Favorites group.
+  - On `/favorites`, sorting worked, a row opened the drawer, and unfavoriting there removed the row.
+  - The other user's ids gave 404 on all three toggles.
+  - At 375 px there was no sideways scroll.
 
 ## Depends on
 

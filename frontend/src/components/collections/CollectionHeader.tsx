@@ -113,4 +113,3 @@ function FavoriteStar({ collection }: CollectionHeaderProps) {
     </Button>
   )
 }
-
