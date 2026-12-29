@@ -34,6 +34,9 @@ function makeDetail(overrides: Partial<ItemDetail> = {}): ItemDetail {
     language: 'typescript',
     collections: [{ id: 'col-1', name: 'React Patterns' }],
     created_at: '2026-01-15T10:00:00Z',
+    file_name: '',
+    file_size: null,
+    expires_at: null,
     ...overrides,
   }
 }

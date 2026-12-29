@@ -6,14 +6,33 @@ from collections.abc import Iterable
 from typing import Literal, TypedDict
 from uuid import UUID
 
+from django.conf import settings
 from django.db import transaction
-from django.db.models import Case, Count, Exists, OuterRef, Q, QuerySet, Value, When
+from django.db.models import (
+    Case,
+    Count,
+    Exists,
+    OuterRef,
+    Q,
+    QuerySet,
+    Sum,
+    Value,
+    When,
+)
 from django.db.models.functions import Substr
 from django.utils import timezone
 from rest_framework.generics import get_object_or_404
 
 from accounts.models import User
-from stash.models import Collection, Item, ItemCollection, ItemType, Tag, live_q
+from stash.models import (
+    Collection,
+    Item,
+    ItemCollection,
+    ItemType,
+    StoredFile,
+    Tag,
+    live_q,
+)
 from stash.providers import get_file_storage
 
 SIDEBAR_FAVORITES_LIMIT = 5
@@ -431,3 +450,32 @@ def purge_expired_files() -> int:
             storage.delete(item)
         Item.all_objects.filter(pk__in=[item.pk for item in expired]).delete()
     return len(expired)
+
+
+class StorageFull(Exception):
+    """New uploads would take the shared store past UPLOAD_TOTAL_MAX_BYTES."""
+
+
+def upload_file(user: User, data: dict) -> Item:
+    """Store a validated `UploadSerializer` upload as a new item that expires in
+    UPLOAD_LIFETIME. Expired uploads are purged first, so they don't count
+    towards the total. Raises `StorageFull`."""
+    purge_expired_files()
+    with transaction.atomic():
+        # Two uploads at the same moment can both pass this check; the small
+        # overshoot is accepted (docs/file-storage-plan.md, question 5).
+        stored = StoredFile.objects.aggregate(total=Sum("size"))["total"] or 0
+        if stored + len(data["data"]) > settings.UPLOAD_TOTAL_MAX_BYTES:
+            raise StorageFull
+        item = Item.objects.create(
+            user=user,
+            item_type=data["item_type"],
+            content_type=Item.ContentType.FILE,
+            title=data["title"],
+            description=data["description"],
+            file_name=data["file_name"],
+            file_size=len(data["data"]),
+            expires_at=timezone.now() + settings.UPLOAD_LIFETIME,
+        )
+        get_file_storage().save(item, data["data"], data["content_type"])
+    return items_for_detail(user).get(pk=item.pk)

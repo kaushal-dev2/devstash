@@ -14,6 +14,7 @@ urlpatterns = [
     path("item-types/", views.ItemTypeListView.as_view(), name="item-types"),
     path("favorites/", views.FavoritesView.as_view(), name="favorites"),
     path("search/", views.SearchView.as_view(), name="search"),
+    path("uploads/", views.UploadView.as_view(), name="uploads"),
     path(
         "collections/sidebar/",
         views.SidebarCollectionsView.as_view(),

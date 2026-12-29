@@ -2,11 +2,14 @@
 
 from uuid import UUID
 
+from django.conf import settings
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.core.files.uploadedfile import UploadedFile
 from rest_framework import serializers
 
 from stash import services
 from stash.models import Collection, Item, ItemType
+from stash.uploads import TEXT_TYPES, clean_file_name, detect_type, is_image
 
 
 class ItemTypeWithCountSerializer(serializers.ModelSerializer):
@@ -63,6 +66,9 @@ class ItemSummarySerializer(serializers.ModelSerializer):
             "item_type",
             "tags",
             "updated_at",
+            "file_name",
+            "file_size",
+            "expires_at",
         ]
 
 
@@ -149,7 +155,7 @@ class ItemDetailSerializer(ItemSummarySerializer):
 MAX_TAGS_PER_ITEM = 20
 MAX_COLLECTIONS_PER_ITEM = 50
 MAX_TAG_LENGTH = 50  # Tag.name's max_length
-# Uploads arrive in step 30; until then these types can't be created.
+# Files and images are created only by POST /api/uploads/.
 UPLOAD_TYPES = frozenset({"file", "image"})
 CODE_TYPES = frozenset({"snippet", "command"})
 
@@ -173,6 +179,8 @@ def apply_type_rules(type_name: str, values: dict) -> dict:
         values["content"] = ""
     else:
         values["url"] = ""
+    if type_name in UPLOAD_TYPES:
+        values["content"] = ""
     if type_name not in CODE_TYPES:
         values["language"] = ""
     return values
@@ -242,7 +250,9 @@ class ItemWriteSerializer(ItemFieldsSerializer):
         if item_type is None:
             raise serializers.ValidationError("Unknown item type.")
         if item_type.name in UPLOAD_TYPES:
-            raise serializers.ValidationError("Files and images can't be added yet.")
+            raise serializers.ValidationError(
+                "Files and images are uploaded with POST /api/uploads/."
+            )
         return item_type
 
     def validate(self, attrs: dict) -> dict:
@@ -380,3 +390,59 @@ class SearchResultsSerializer(serializers.Serializer):
 
     items = SearchItemSerializer(many=True, read_only=True)
     collections = SearchCollectionSerializer(many=True, read_only=True)
+
+
+IMAGE_ERROR = "This isn't a PNG, JPEG, GIF or WebP image."
+FILE_ERROR = "Upload a PDF or a UTF-8 text file: " + ", ".join(TEXT_TYPES) + "."
+
+
+class UploadSerializer(serializers.Serializer):
+    """A file or image: `POST /api/uploads/`, multipart. TypeScript: `UploadInput`.
+
+    The file is checked in order: not empty, size, then its real type (from its
+    bytes, never from the browser) against the kind chosen in `type`."""
+
+    type = serializers.ChoiceField(choices=sorted(UPLOAD_TYPES))
+    file = serializers.FileField()
+    title = serializers.CharField(
+        max_length=200, required=False, allow_blank=True, default=""
+    )
+    description = serializers.CharField(required=False, allow_blank=True, default="")
+
+    def validate_file(self, value: UploadedFile) -> UploadedFile:
+        if value.size > settings.UPLOAD_MAX_BYTES:
+            limit = settings.UPLOAD_MAX_BYTES // (1024 * 1024)
+            raise serializers.ValidationError(f"Files can be at most {limit} MB.")
+        return value
+
+    def validate(self, attrs: dict) -> dict:
+        upload = attrs["file"]
+        data = upload.read()
+        name = clean_file_name(upload.name or "")
+        content_type = detect_type(name, data)
+        wants_image = attrs["type"] == "image"
+        if content_type is None or is_image(content_type) != wants_image:
+            raise serializers.ValidationError(
+                {"file": [IMAGE_ERROR if wants_image else FILE_ERROR]}
+            )
+        return {
+            "item_type": ItemType.objects.get(name=attrs["type"], user__isnull=True),
+            "title": attrs["title"].strip() or name[:200],
+            "description": attrs["description"],
+            "file_name": name,
+            "data": data,
+            "content_type": content_type,
+        }
+
+
+class UploadResultSerializer(ItemDetailSerializer):
+    """The new upload: the item plus the type detected from its bytes.
+    Needs `file_content_type` in context. TypeScript: `UploadResult`."""
+
+    file_content_type = serializers.SerializerMethodField()
+
+    class Meta(ItemDetailSerializer.Meta):
+        fields = [*ItemDetailSerializer.Meta.fields, "file_content_type"]
+
+    def get_file_content_type(self, item: Item) -> str:
+        return self.context["file_content_type"]

@@ -16,6 +16,12 @@ export interface ItemSummary {
   tags: string[]
   /** ISO 8601, UTC. */
   updated_at: string
+  /** Uploads only: the cleaned original name; empty for other types. */
+  file_name: string
+  /** Uploads only: bytes; null for other types. */
+  file_size: number | null
+  /** Uploads only: when it is deleted (ISO 8601, UTC); null for other types. */
+  expires_at: string | null
 }
 
 /** GET /api/items/?type=: one page of a type's items, pinned first. */

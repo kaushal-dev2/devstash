@@ -21,7 +21,7 @@ In Progress
 
 - [x] 1. Research: `docs/file-storage-plan.md` (docs only)
 - [x] 2. Storage and expiry: model, migration, storage interface, shared filter, purge
-- [ ] 3. Upload endpoint
+- [x] 3. Upload endpoint
 - [ ] 4. Download endpoint, file fields; manual check
 
 ## Notes
@@ -33,4 +33,4 @@ In Progress
 
 ## Last step
 
-Slice 2 committed (migration applied on the Neon development branch only). Slice 3 planned; waiting for approval.
+Slice 3 committed. Slice 4 planned; waiting for approval.

@@ -4,6 +4,7 @@ Every secret and environment-specific value comes from environment variables,
 read from the `.env` file at the project root. See `.env.example` for the names.
 """
 
+from datetime import timedelta
 from pathlib import Path
 
 import environ
@@ -177,6 +178,14 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # Uploads (experimental; see docs/file-storage-plan.md). The storage
 # implementation, picked by stash.providers.get_file_storage().
 FILE_STORAGE = "postgres"
+UPLOAD_MAX_BYTES = 3 * 1024 * 1024  # Vercel accepts at most 4.5 MB per request
+UPLOAD_TOTAL_MAX_BYTES = 200 * 1024 * 1024  # across all users: Neon's free 1 GB
+UPLOAD_LIFETIME = timedelta(hours=1)
+UPLOADS_PER_HOUR = 10
+# Keep every request Vercel lets through in memory (Django's default, 2.5 MB,
+# would send a 3 MB upload to a temporary file). One file per request.
+FILE_UPLOAD_MAX_MEMORY_SIZE = 4 * 1024 * 1024
+DATA_UPLOAD_MAX_NUMBER_FILES = 1
 
 
 # Django REST Framework

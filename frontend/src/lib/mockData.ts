@@ -146,6 +146,9 @@ function mockItem(index: number, input: MockItemInput): ItemSummary {
     item_type: typeSummary(input.type),
     tags: input.tags,
     updated_at: daysAgo(input.daysOld),
+    file_name: '',
+    file_size: null,
+    expires_at: null,
   }
 }
 

@@ -93,7 +93,7 @@ AI, payments and file storage use the same pattern:
 - `IsAuthenticated` is the default permission. A public view sets `permission_classes = [AllowAny]` with a one-line comment saying why.
 - Validation happens in serializers (`validate_<field>`, `validate`). Views don't validate.
 - Use separate serializers when input and output differ (`ItemWriteSerializer`, `ItemSerializer`).
-- Rate limits use `ScopedRateThrottle` with scope names defined in settings.
+- Rate limits use `ScopedRateThrottle` with scope names defined in settings. One exception: the upload throttle (`stash/throttles.py`) counts the user's upload rows in the database, because DRF's cache is separate on each Vercel instance (`docs/file-storage-plan.md`).
 - Add `@extend_schema` to every custom action and non-model view, so Swagger stays correct.
 
 ### URLs and JSON

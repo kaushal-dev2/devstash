@@ -1,9 +1,10 @@
 """Stash endpoints. Signed-in users only (the default permission)."""
 
 from django.db.models import QuerySet
-from drf_spectacular.utils import OpenApiParameter, extend_schema
+from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.decorators import action
+from rest_framework.parsers import MultiPartParser
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -29,7 +30,10 @@ from stash.serializers import (
     SearchQuerySerializer,
     SearchResultsSerializer,
     SidebarCollectionsSerializer,
+    UploadResultSerializer,
+    UploadSerializer,
 )
+from stash.throttles import UploadRateThrottle
 
 
 class ItemTypeListView(APIView):
@@ -92,6 +96,43 @@ class SearchView(APIView):
         query.is_valid(raise_exception=True)
         results = services.search(request.user, query.validated_data["q"])
         return Response(SearchResultsSerializer(results).data)
+
+
+class UploadView(APIView):
+    """Upload a file or image as a new item that is deleted an hour later."""
+
+    parser_classes = [MultiPartParser]
+    throttle_classes = [UploadRateThrottle]
+
+    @extend_schema(
+        summary="Upload a file or image (experimental: deleted after an hour)",
+        request={"multipart/form-data": UploadSerializer},
+        responses={
+            201: UploadResultSerializer,
+            400: OpenApiResponse(description="Field errors, for example on `file`"),
+            403: OpenApiResponse(description='`{"code": "storage_full", ...}`'),
+            429: OpenApiResponse(description="More than 10 uploads in an hour"),
+        },
+    )
+    def post(self, request: Request) -> Response:
+        upload = UploadSerializer(data=request.data)
+        upload.is_valid(raise_exception=True)
+        try:
+            item = services.upload_file(request.user, upload.validated_data)
+        except services.StorageFull:
+            return Response(
+                {
+                    "code": "storage_full",
+                    "detail": "Uploads are paused: the shared storage is full. "
+                    "Files are deleted after an hour, so try again later.",
+                },
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        context = {"file_content_type": upload.validated_data["content_type"]}
+        return Response(
+            UploadResultSerializer(item, context=context).data,
+            status=status.HTTP_201_CREATED,
+        )
 
 
 class ItemViewSet(
