@@ -347,3 +347,36 @@ class FavoritesSerializer(serializers.Serializer):
 
     items = FavoriteItemSerializer(many=True, read_only=True)
     collections = FavoriteCollectionSerializer(many=True, read_only=True)
+
+
+class SearchQuerySerializer(serializers.Serializer):
+    """The search query string: `?q=hook`, trimmed, 1–100 characters."""
+
+    q = serializers.CharField(max_length=100, help_text="Text to look for.")
+
+
+class SearchItemSerializer(serializers.Serializer):
+    """An item result in the palette. TypeScript: `SearchItem`."""
+
+    id = serializers.UUIDField(read_only=True)
+    title = serializers.CharField(read_only=True)
+    item_type = ItemTypeSummarySerializer(read_only=True)
+    preview = serializers.SerializerMethodField()
+
+    def get_preview(self, item: Item) -> str:
+        return services.search_preview(item)
+
+
+class SearchCollectionSerializer(serializers.Serializer):
+    """A collection result in the palette. TypeScript: `SearchCollection`."""
+
+    id = serializers.UUIDField(read_only=True)
+    name = serializers.CharField(read_only=True)
+    item_count = serializers.IntegerField(read_only=True)
+
+
+class SearchResultsSerializer(serializers.Serializer):
+    """`GET /api/search/`. TypeScript: `SearchResults`."""
+
+    items = SearchItemSerializer(many=True, read_only=True)
+    collections = SearchCollectionSerializer(many=True, read_only=True)
