@@ -17,12 +17,15 @@ from stash.serializers import (
     CollectionSerializer,
     CollectionWriteSerializer,
     DashboardSerializer,
+    FavoritesSerializer,
+    FavoriteToggleSerializer,
     ItemDetailSerializer,
     ItemListQuerySerializer,
     ItemSummarySerializer,
     ItemTypeWithCountSerializer,
     ItemUpdateSerializer,
     ItemWriteSerializer,
+    PinToggleSerializer,
     SidebarCollectionsSerializer,
 )
 
@@ -61,6 +64,17 @@ class DashboardView(APIView):
     def get(self, request: Request) -> Response:
         dashboard = services.get_dashboard(request.user)
         return Response(DashboardSerializer(dashboard).data)
+
+
+class FavoritesView(APIView):
+    """Every favorite item and collection of the signed-in user."""
+
+    @extend_schema(
+        summary="The user's favorite items and collections, newest first",
+        responses=FavoritesSerializer,
+    )
+    def get(self, request: Request) -> Response:
+        return Response(FavoritesSerializer(services.get_favorites(request.user)).data)
 
 
 class ItemViewSet(
@@ -151,6 +165,24 @@ class ItemViewSet(
     def destroy(self, request: Request, *args: object, **kwargs: object) -> Response:
         return super().destroy(request, *args, **kwargs)
 
+    @extend_schema(
+        summary="Favorite or unfavorite an item",
+        request=None,
+        responses=FavoriteToggleSerializer,
+    )
+    @action(detail=True, methods=["post"], url_path="toggle-favorite")
+    def toggle_favorite(self, request: Request, pk: str) -> Response:
+        value = services.toggle_item_flag(request.user, pk, "is_favorite")
+        return Response({"is_favorite": value})
+
+    @extend_schema(
+        summary="Pin or unpin an item", request=None, responses=PinToggleSerializer
+    )
+    @action(detail=True, methods=["post"], url_path="toggle-pin")
+    def toggle_pin(self, request: Request, pk: str) -> Response:
+        value = services.toggle_item_flag(request.user, pk, "is_pinned")
+        return Response({"is_pinned": value})
+
 
 class CollectionViewSet(
     mixins.ListModelMixin,
@@ -222,6 +254,16 @@ class CollectionViewSet(
     @extend_schema(summary="Delete a collection (its items are kept)")
     def destroy(self, request: Request, *args: object, **kwargs: object) -> Response:
         return super().destroy(request, *args, **kwargs)
+
+    @extend_schema(
+        summary="Favorite or unfavorite a collection",
+        request=None,
+        responses=FavoriteToggleSerializer,
+    )
+    @action(detail=True, methods=["post"], url_path="toggle-favorite")
+    def toggle_favorite(self, request: Request, pk: str) -> Response:
+        value = services.toggle_collection_favorite(request.user, pk)
+        return Response({"is_favorite": value})
 
     # Not named `options`: that's the view's handler for HTTP OPTIONS.
     @extend_schema(

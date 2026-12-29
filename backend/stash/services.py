@@ -3,12 +3,13 @@ to scope its rows to the signed-in user."""
 
 from collections import defaultdict
 from collections.abc import Iterable
-from typing import TypedDict
+from typing import Literal, TypedDict
 from uuid import UUID
 
 from django.db import transaction
 from django.db.models import Count, Q, QuerySet
 from django.utils import timezone
+from rest_framework.generics import get_object_or_404
 
 from accounts.models import User
 from stash.models import Collection, Item, ItemCollection, ItemType, Tag
@@ -36,6 +37,14 @@ class DashboardStats(TypedDict):
     total_collections: int
     favorite_items: int
     favorite_collections: int
+
+
+class Favorites(TypedDict):
+    items: list[Item]
+    collections: list[Collection]
+
+
+ItemFlag = Literal["is_favorite", "is_pinned"]
 
 
 class Dashboard(TypedDict):
@@ -286,3 +295,55 @@ def _user_tags(user: User, names: list[str]) -> list[Tag]:
     """The user's tags with these clean names, made when missing. Always under
     `user`, so another user's tag can't be attached."""
     return [Tag.objects.get_or_create(user=user, name=name)[0] for name in names]
+
+
+def toggle_item_flag(user: User, pk: object, field: ItemFlag) -> bool:
+    """Flip an item's favorite or pin flag and return the new value. 404 for
+    another user's item or a bad id."""
+    with transaction.atomic():
+        # The row lock makes two quick clicks flip twice, not both read the old
+        # value.
+        item = get_object_or_404(
+            Item.objects.select_for_update().filter(user=user), pk=pk
+        )
+        value = not getattr(item, field)
+        setattr(item, field, value)
+        # Only this field: `updated_at` (auto_now) is left alone, since starring
+        # or pinning isn't an edit.
+        item.save(update_fields=[field])
+    return value
+
+
+def toggle_collection_favorite(user: User, pk: object) -> bool:
+    """Flip a collection's favorite flag and return the new value. 404 for
+    another user's collection or a bad id."""
+    with transaction.atomic():
+        collection = get_object_or_404(
+            Collection.objects.select_for_update().filter(user=user), pk=pk
+        )
+        collection.is_favorite = not collection.is_favorite
+        collection.save(update_fields=["is_favorite"])
+    return collection.is_favorite
+
+
+def get_favorites(user: User) -> Favorites:
+    """Every favorite item and collection, newest first, with what a row shows."""
+    items = (
+        Item.objects.filter(user=user, is_favorite=True)
+        .select_related("item_type")
+        .only(
+            "id",
+            "title",
+            "updated_at",
+            "item_type__name",
+            "item_type__icon",
+            "item_type__color",
+        )
+        .order_by("-updated_at", "id")
+    )
+    collections = (
+        Collection.objects.filter(user=user, is_favorite=True)
+        .annotate(item_count=Count("item_links"))
+        .order_by("-updated_at", "id")
+    )
+    return {"items": list(items), "collections": list(collections)}

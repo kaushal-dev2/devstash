@@ -12,6 +12,7 @@ router.register("collections", views.CollectionViewSet, basename="collection")
 urlpatterns = [
     path("dashboard/", views.DashboardView.as_view(), name="dashboard"),
     path("item-types/", views.ItemTypeListView.as_view(), name="item-types"),
+    path("favorites/", views.FavoritesView.as_view(), name="favorites"),
     path(
         "collections/sidebar/",
         views.SidebarCollectionsView.as_view(),
