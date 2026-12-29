@@ -74,8 +74,8 @@ I own this order. Re-order it any time a feature teaches me something.
 | # | Feature | Status | Depends on | Size | Spec |
 |---|---------|--------|------------|------|------|
 | 29 | ~~Research: file storage~~: becomes the first slice of 30 (2026-12-29) | merged | — | — | — |
-| 30 | Uploads phase 1: research slice first (type detection, safe download headers, expiry cleanup on upload, management command or Vercel Cron on Hobby → `docs/file-storage-plan.md`, from step 29), then `StoredFile` model, multipart upload (3 MB, allow-list), owner-only download with safe headers, 1-hour expiry and purge, 200 MB total cap, upload throttle | next | 21 | M | uploads-phase-1-spec |
-| 31 | Uploads phase 2: image gallery view, file list view, preview in drawer, "Experimental" notice and "Deletes in X min" badges | backlog | 30 | M | uploads-phase-2-spec |
+| 30 | Uploads phase 1: research slice first (type detection, safe download headers, expiry cleanup on upload, management command or Vercel Cron on Hobby → `docs/file-storage-plan.md`, from step 29), then `StoredFile` model, multipart upload (3 MB, allow-list), owner-only download with safe headers, 1-hour expiry and purge, 200 MB total cap, upload throttle | done | 21 | M | uploads-phase-1-spec |
+| 31 | Uploads phase 2: image gallery view, file list view, preview in drawer, "Experimental" notice and "Deletes in X min" badges | next | 30 | M | uploads-phase-2-spec |
 | 32 | ~~Export and import~~: moved to S10 (2026-12-29) | moved | — | — | — |
 | 33 | ~~AI skeleton~~: moved to S11 (2026-12-29) | moved | — | — | — |
 | 34 | Plans and limits: `/api/me/` (usage, plan, feature flags; from step 15), `pro_until`, free-tier limits (50 items, 3 collections), Pro-only files, images and AI, INR plans endpoint, `/upgrade` page with ₹1,000/year | backlog | 13, 31 | M | plans-limits-spec |

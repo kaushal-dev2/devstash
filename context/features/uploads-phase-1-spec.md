@@ -51,15 +51,15 @@ File and Image are two of the seven item types, but they can't be created yet. T
 
 ## Acceptance criteria
 
-- [ ] `docs/file-storage-plan.md` exists, answers every research question with sources, and is approved.
-- [ ] A PNG, JPEG, GIF, WebP, PDF and each allowed text format upload and come back byte-for-byte from the download endpoint, with the right headers.
-- [ ] A file over 3 MB, an SVG, an HTML file renamed `.png`, and a binary renamed `.txt` are refused with field errors.
-- [ ] An 11th upload within the hour gets 429, and an upload past the 200 MB total is refused with its code.
-- [ ] An expired item is gone from lists, detail, search, favorites, dashboard counts and collection counts before its row is deleted. The next upload or `purge_expired_files` deletes it along with its file.
-- [ ] User B gets 404 downloading user A's file. Signed-out requests get 403.
-- [ ] Item lists don't load file bytes (a test checks the query).
-- [ ] Checked against local runserver with real files (curl or the API docs page), on the Neon development branch.
-- [ ] pytest, Ruff, the migration check and CI pass.
+- [x] `docs/file-storage-plan.md` exists, answers every research question with sources, and is approved.
+- [x] A PNG, JPEG, GIF, WebP, PDF and each allowed text format upload and come back byte-for-byte from the download endpoint, with the right headers.
+- [x] A file over 3 MB, an SVG, an HTML file renamed `.png`, and a binary renamed `.txt` are refused with field errors.
+- [x] An 11th upload within the hour gets 429, and an upload past the 200 MB total is refused with its code.
+- [x] An expired item is gone from lists, detail, search, favorites, dashboard counts and collection counts before its row is deleted. The next upload or `purge_expired_files` deletes it along with its file.
+- [x] User B gets 404 downloading user A's file. Signed-out requests get 403.
+- [x] Item lists don't load file bytes (a test checks the query).
+- [x] Checked against local runserver with real files (curl or the API docs page), on the Neon development branch.
+- [x] pytest, Ruff, the migration check and CI pass.
 
 ## Slices
 
@@ -81,6 +81,30 @@ Each slice is planned in detail only when it starts, on the gated track, so the 
 7. **Purging on a schedule:** whether a Vercel Cron job can call a protected endpoint on the Hobby plan, how often, and how it would be protected. Otherwise, purge on upload plus the command only.
 8. **Postgres:** `BinaryField` up to 3 MB on Neon (TOAST, memory per request), and keeping `data` out of every list query.
 9. **The text-file list:** confirm txt, md, json, yaml, csv, and the content types to serve them with.
+
+## Findings while building
+
+- **Research (slice 1):** `docs/file-storage-plan.md`. No new package: five byte signatures plus a UTF-8 text check. `filetype` doesn't cover text, and `python-magic` needs a system library Vercel may lack.
+- **Decisions after the research:**
+  - A: the upload throttle counts rows in the database, because DRF's cache is per Vercel instance;
+  - B: no scheduled purge;
+  - C: the overview now lists the exact text formats.
+- **Slice 4 originally included a scheduled purge "if allowed"; it was dropped by decision B.** Hobby cron runs once a day at most, and Schedules is beta. Expiry is part of every query, so nothing needs a cron.
+- **The item file fields moved from slice 4 to slice 3,** because the upload response shows them. `file_content_type` appears only in the upload response, so item queries never touch the stored-file table.
+- **The default manager filters expired items.** Joined counts (`Count("item_links")`, `Count("items")`) skip it, so they use `live_q()`. Removing the filter makes the five count tests fail, which was checked on purpose.
+- **Django keeps uploads in memory only up to 2.5 MB by default.** `FILE_UPLOAD_MAX_MEMORY_SIZE` is now 4 MB, so a 3 MB upload never touches the disk. A size-limit upload handler was tried and rejected: it drops the file silently, so the user would see "No file was submitted."
+- **Two files in one request** hit `DATA_UPLOAD_MAX_NUMBER_FILES` and got Django's HTML 400 page. The view now catches it and returns a JSON field error (a review nit, fixed).
+- **On Windows,** `FileResponse` passes the name through `os.path.basename`, which splits at `\`. It can't affect real uploads (names are cleaned of `/` and `\`, and Vercel is Linux).
+- **curl on Windows** sends a non-ASCII file name in the system code page, so Django saw no file. Browsers send UTF-8, which round-trips: a test covers it, and the download header uses `filename*=utf-8''…`.
+- **Manual check:**
+  - real PNG, PDF, Markdown and JSON files went through local runserver on the Neon development branch;
+  - bytes matched, the headers were right, user B got 404, and signed out got 403;
+  - HTML named `.png` and a file over 3 MB were refused;
+  - an expired upload got 404, then the purge deleted it;
+  - the throwaway users were deleted afterwards.
+- **A flaky Vitest test** (Markdown editor, 5.1 s against a 5 s limit) is written up in `context/fixes/markdown-editor-test-timeout-fix.md`. It's unrelated.
+- **Tests:** 434 pytest (from 322), 377 Vitest. CI passed all three jobs on the branch.
+- **Production** needs migration `0004_stored_file` applied by hand before the deploy.
 
 ## Depends on
 
