@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { apiDelete, apiGet, apiPatch, apiPost } from '@/api/client'
 import { queryKeys } from '@/api/queryKeys'
+import { useFlagToggle } from '@/hooks/useFlagToggle'
 import type { ItemCreateInput, ItemDetail, ItemUpdateInput, PaginatedItems } from '@/types/item'
 
 /** The URL for one page of a type's items; page 1 has no `page`. */
@@ -98,3 +99,28 @@ export function useDeleteItem() {
     },
   })
 }
+
+/** Lists (pinned order), the dashboard (pinned section, stats) and favorites
+ * show an item's flags. */
+const ITEM_FLAG_REFRESH = [queryKeys.items.lists, queryKeys.dashboard, queryKeys.favorites]
+
+/** Favorite or unfavorite an item, optimistically. */
+export function useToggleItemFavorite(id: string) {
+  return useFlagToggle({
+    detailKey: queryKeys.items.detail(id),
+    url: `${itemUrl(id)}toggle-favorite/`,
+    flag: 'is_favorite',
+    refresh: ITEM_FLAG_REFRESH,
+  })
+}
+
+/** Pin or unpin an item, optimistically. */
+export function useToggleItemPin(id: string) {
+  return useFlagToggle({
+    detailKey: queryKeys.items.detail(id),
+    url: `${itemUrl(id)}toggle-pin/`,
+    flag: 'is_pinned',
+    refresh: ITEM_FLAG_REFRESH,
+  })
+}
+

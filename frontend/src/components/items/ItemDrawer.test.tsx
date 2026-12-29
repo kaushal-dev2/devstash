@@ -1,8 +1,9 @@
-import { act, fireEvent, screen, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
+import { toast } from 'sonner'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { ApiError, apiGet } from '@/api/client'
+import { ApiError, apiGet, apiPost } from '@/api/client'
 import { ItemDrawer } from '@/components/items/ItemDrawer'
 import { renderWithQueryClient } from '@/test/utils'
 import type { ItemDetail } from '@/types/item'
@@ -10,6 +11,7 @@ import type { ItemDetail } from '@/types/item'
 vi.mock('@/api/client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/api/client')>()),
   apiGet: vi.fn(),
+  apiPost: vi.fn(),
 }))
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
@@ -54,6 +56,9 @@ beforeEach(() => {
 
 afterEach(() => {
   apiGetMock.mockReset()
+  vi.mocked(apiPost).mockReset()
+  vi.mocked(toast.success).mockReset()
+  vi.mocked(toast.error).mockReset()
   Reflect.deleteProperty(navigator, 'clipboard')
 })
 
@@ -82,7 +87,9 @@ describe('ItemDrawer', () => {
     expect(within(drawer).getByText('Snippets')).toBeInTheDocument()
     expect(within(drawer).getByText('typescript')).toBeInTheDocument()
     expect(within(drawer).getByText('Pinned')).toBeInTheDocument()
-    expect(within(drawer).getByText('Favorite')).toBeInTheDocument()
+    expect(within(drawer).getByTitle('Favorite')).toBeInTheDocument()
+    expect(within(drawer).getByRole('button', { name: 'Favorite' })).toHaveAttribute('aria-pressed', 'true')
+    expect(within(drawer).getByRole('button', { name: 'Pin' })).toHaveAttribute('aria-pressed', 'true')
     expect(within(drawer).getByText('Custom authentication hook')).toBeInTheDocument()
     expect(within(drawer).getByText('export function useAuth() {}').tagName).toBe('CODE')
     expect(within(drawer).getByText('react')).toBeInTheDocument()
@@ -218,6 +225,38 @@ describe('ItemDrawer', () => {
     fireEvent.click(link)
 
     expect(onClose).toHaveBeenCalled()
+  })
+
+  it('favorites the item at once, then toasts', async () => {
+    apiGetMock.mockResolvedValue(makeDetail({ is_favorite: false }))
+    let answer: (value: unknown) => void = () => {}
+    vi.mocked(apiPost).mockImplementation(() => new Promise((resolve) => (answer = resolve)))
+    renderDrawer()
+    const drawer = await screen.findByRole('dialog', { name: 'useAuth Hook' })
+    const favorite = within(drawer).getByRole('button', { name: 'Favorite' })
+    expect(favorite).toHaveAttribute('aria-pressed', 'false')
+
+    fireEvent.click(favorite)
+
+    // Optimistic: pressed before the server answers.
+    await waitFor(() => expect(favorite).toHaveAttribute('aria-pressed', 'true'))
+    expect(apiPost).toHaveBeenCalledWith('/api/items/item-1/toggle-favorite/')
+    await act(async () => answer({ is_favorite: true }))
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Added to favorites'))
+  })
+
+  it('unpins the item, and pins it back when the request fails', async () => {
+    apiGetMock.mockResolvedValue(makeDetail({ is_pinned: true }))
+    vi.mocked(apiPost).mockRejectedValue(new ApiError('Server error', { status: 500 }))
+    renderDrawer()
+    const drawer = await screen.findByRole('dialog', { name: 'useAuth Hook' })
+    const pin = within(drawer).getByRole('button', { name: 'Pin' })
+
+    fireEvent.click(pin)
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalled())
+    expect(apiPost).toHaveBeenCalledWith('/api/items/item-1/toggle-pin/')
+    expect(pin).toHaveAttribute('aria-pressed', 'true')
   })
 })
 

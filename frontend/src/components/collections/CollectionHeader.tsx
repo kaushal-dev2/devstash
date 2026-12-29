@@ -1,19 +1,23 @@
 // Adapted from DevStash by Brad Traversy, MIT License.
 import { Pencil, Star, Trash2 } from 'lucide-react'
 import { createElement, useState } from 'react'
+import { toast } from 'sonner'
 
 import { DeleteCollectionDialog } from '@/components/collections/DeleteCollectionDialog'
 import { EditCollectionDialog } from '@/components/collections/EditCollectionDialog'
 import { Button } from '@/components/ui/button'
+import { useToggleCollectionFavorite } from '@/hooks/useCollections'
+import { toFormErrors } from '@/lib/formErrors'
 import { getItemTypeIcon, typePluralLabel } from '@/lib/itemTypes'
+import { cn } from '@/lib/utils'
 import type { CollectionDetail } from '@/types/collection'
 
 interface CollectionHeaderProps {
   collection: CollectionDetail
 }
 
-/** A collection page's title row, description and type counts, with Edit and
- * Delete. The favorite star only shows; toggling it comes in step 25. */
+/** A collection page's title row (with its favorite star toggle), description
+ * and type counts, with Edit and Delete. */
 export function CollectionHeader({ collection }: CollectionHeaderProps) {
   const [editing, setEditing] = useState(0) // counts openings, to reset the form
   const [editOpen, setEditOpen] = useState(false)
@@ -24,12 +28,7 @@ export function CollectionHeader({ collection }: CollectionHeaderProps) {
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-semibold">{collection.name}</h1>
-        {collection.is_favorite && (
-          <span title="Favorite">
-            <Star className="size-5 fill-yellow-500 text-yellow-500" aria-hidden="true" />
-            <span className="sr-only">Favorite</span>
-          </span>
-        )}
+        <FavoriteStar collection={collection} />
         <span className="text-muted-foreground">
           ({count} {count === 1 ? 'item' : 'items'})
         </span>
@@ -84,3 +83,34 @@ export function CollectionHeader({ collection }: CollectionHeaderProps) {
     </div>
   )
 }
+
+function FavoriteStar({ collection }: CollectionHeaderProps) {
+  const toggle = useToggleCollectionFavorite(collection.id)
+  const on = collection.is_favorite
+  const label = on ? 'Remove from favorites' : 'Add to favorites'
+
+  return (
+    <Button
+      variant="ghost"
+      size="icon"
+      className="size-8"
+      // A pressed-state button keeps one name; the tooltip says what a click does.
+      aria-label="Favorite"
+      title={label}
+      aria-pressed={on}
+      onClick={() =>
+        toggle.mutate(undefined, {
+          onSuccess: (now) => toast.success(now ? 'Added to favorites' : 'Removed from favorites'),
+          onError: (error) =>
+            toast.error(toFormErrors(error).general ?? 'The favorite could not be changed.'),
+        })
+      }
+    >
+      <Star
+        className={cn('size-5', on ? 'fill-yellow-500 text-yellow-500' : 'text-muted-foreground')}
+        aria-hidden="true"
+      />
+    </Button>
+  )
+}
+

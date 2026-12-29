@@ -9,6 +9,7 @@ export const queryKeys = {
     resetKey: (key: string) => ['auth', 'reset-key', key] as const,
   },
   dashboard: ['dashboard'] as const,
+  favorites: ['favorites'] as const,
   itemTypes: ['item-types'] as const,
   items: {
     all: ['items'] as const,

@@ -4,7 +4,7 @@ import { RouterProvider } from 'react-router/dom'
 import { toast } from 'sonner'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { ApiError, apiDelete, apiGet, apiPatch } from '@/api/client'
+import { ApiError, apiDelete, apiGet, apiPatch, apiPost } from '@/api/client'
 import { MOCK_DASHBOARD } from '@/lib/mockData'
 import { routes } from '@/router'
 import { mockApiGetByPath } from '@/test/apiMocks'
@@ -17,6 +17,7 @@ vi.mock('@/api/client', async (importOriginal) => ({
   apiGet: vi.fn(),
   apiPatch: vi.fn(),
   apiDelete: vi.fn(),
+  apiPost: vi.fn(),
 }))
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
@@ -59,6 +60,7 @@ afterEach(() => {
   vi.mocked(apiGet).mockReset()
   vi.mocked(apiPatch).mockReset()
   vi.mocked(apiDelete).mockReset()
+  vi.mocked(apiPost).mockReset()
   vi.mocked(toast.success).mockReset()
 })
 
@@ -107,7 +109,7 @@ describe('CollectionPage', () => {
     expect(within(main).getByText('(3 items)')).toBeInTheDocument()
     expect(within(main).getByText('Hooks and components')).toBeInTheDocument()
     expect(within(main).getByRole('list', { name: 'Item types' })).toHaveTextContent('2 Snippets')
-    expect(within(main).getByText('Favorite')).toBeInTheDocument()
+    expect(within(main).getByRole('button', { name: 'Favorite' })).toHaveAttribute('aria-pressed', 'true')
     expect(await within(main).findByRole('button', { name: `Open ${ITEMS.results[0].title}` })).toBeInTheDocument()
   })
 
@@ -171,6 +173,25 @@ describe('CollectionPage', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
 
     expect(await within(dialog).findByText('This field may not be blank.')).toBeInTheDocument()
+  })
+
+  it('unfavorites the collection from its star', async () => {
+    mockOne()
+    // Like the server: once toggled, later reads give the new value too.
+    vi.mocked(apiPost).mockImplementation(() => {
+      mockOne({ ...MOCK_COLLECTION, is_favorite: false })
+      return Promise.resolve({ is_favorite: false })
+    })
+    renderAt('/collections/col-1')
+    const star = await screen.findByRole('button', { name: 'Favorite' })
+    expect(star).toHaveAttribute('title', 'Remove from favorites')
+
+    fireEvent.click(star)
+
+    await waitFor(() => expect(star).toHaveAttribute('aria-pressed', 'false'))
+    expect(apiPost).toHaveBeenCalledWith('/api/collections/col-1/toggle-favorite/')
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Removed from favorites'))
+    expect(star).toHaveAttribute('title', 'Add to favorites')
   })
 
   it('deletes the collection and goes back to /collections', async () => {

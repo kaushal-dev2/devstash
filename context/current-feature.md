@@ -19,7 +19,7 @@ In Progress
 ## Slices
 
 - [x] 1. Backend: toggle actions, favorites endpoint, services, tests
-- [ ] 2. React toggles: hooks, drawer buttons, collection star, invalidations, tests
+- [x] 2. React toggles: hooks, drawer buttons, collection star, invalidations, tests
 - [ ] 3. Favorites page: sortable sections and rows, route, tests; one browser check
 
 ## Notes
