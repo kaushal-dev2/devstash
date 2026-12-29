@@ -17,7 +17,7 @@ In Progress
 
 ## Slices
 
-- [ ] 1. Unit checks: backend and frontend jobs, pushed and green
+- [x] 1. Unit checks: backend and frontend jobs, pushed and green
 - [ ] 2. E2E and docs: e2e job, docs, failing-check test and revert
 
 ## Notes
