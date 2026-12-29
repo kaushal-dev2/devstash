@@ -18,7 +18,7 @@ In Progress
 ## Slices
 
 - [x] 1. Backend: search endpoint, service, serializers, tests
-- [ ] 2. React palette: cmdk, hooks, palette, provider, shortcut, top bar, tests; one browser check
+- [x] 2. React palette: cmdk, hooks, palette, provider, shortcut, top bar, tests; one browser check
 
 ## Notes
 
