@@ -194,6 +194,9 @@ FREE_ITEM_LIMIT = 50
 FREE_COLLECTION_LIMIT = 3
 PRO_PRICE_PAISE = 100_000  # Rs 1,000. Money is always whole paise.
 PRO_DURATION_DAYS = 365
+# Picked by billing.providers.get_payment_provider(). The mock moves no money.
+PAYMENT_PROVIDER = "mock"
+ORDERS_PER_HOUR = 10
 
 
 # Django REST Framework

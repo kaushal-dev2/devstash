@@ -17,3 +17,12 @@ class PlanSerializer(serializers.Serializer):
     collection_limit = serializers.IntegerField(
         allow_null=True, help_text="Null: unlimited."
     )
+
+
+class OrderSerializer(serializers.Serializer):
+    """What the browser needs to open the checkout."""
+
+    provider = serializers.CharField()
+    order_id = serializers.CharField(source="provider_order_id")
+    amount_paise = serializers.IntegerField()
+    currency = serializers.CharField()

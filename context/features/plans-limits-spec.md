@@ -81,7 +81,7 @@ Steps 35 and 37 (payments) need something for a payment to unlock. This step add
 - [x] Both dialogs show the limit message with a working link to `/upgrade`.
 - [x] No PRO badges in the sidebar.
 - [x] Works at desktop and mobile widths with no console errors.
-- [ ] All checks, E2E and CI pass. (CI runs at the push; the rest pass.)
+- [x] All checks, E2E and CI pass.
 
 ## Slices
 

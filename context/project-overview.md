@@ -529,7 +529,7 @@ The upgrade flow works end to end, but no real money can move.
 | AI features (coming soon) | ❌ | ✅ |
 | JSON export and import | ✅ | ✅ |
 
-- Pro is a one-time payment of ₹1,000 for 12 months (`pro_until` = now + 365 days). No auto-renew.
+- Pro is a one-time payment of ₹1,000 for 12 months (`pro_until` = now + 365 days, or 365 days after the current `pro_until` if that is later). No auto-renew.
 - The price lives in one place on the server: `PRO_PRICE_PAISE = 100000`. The browser never sends an amount.
 - The free-tier limits are settings (`FREE_ITEM_LIMIT`, `FREE_COLLECTION_LIMIT`), so they can be loosened during development.
 - Limits apply to creating only. When Pro ends, nothing is deleted and everything can still be edited.
