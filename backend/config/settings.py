@@ -204,6 +204,8 @@ ORDERS_PER_HOUR = 10
 PAYMENT_PROVIDER = env("PAYMENT_PROVIDER", default="mock")
 RAZORPAY_KEY_ID = env("RAZORPAY_KEY_ID", default="")
 RAZORPAY_KEY_SECRET = env("RAZORPAY_KEY_SECRET", default="")
+# Typed into the webhook's form in Razorpay's dashboard too. Not the key secret.
+RAZORPAY_WEBHOOK_SECRET = env("RAZORPAY_WEBHOOK_SECRET", default="")
 check_payment_settings(PAYMENT_PROVIDER, RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET)
 
 

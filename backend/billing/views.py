@@ -1,3 +1,4 @@
+from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny
@@ -10,6 +11,7 @@ from accounts.services import get_me
 from billing import services
 from billing.plans import get_plans
 from billing.providers.base import PaymentsUnavailable
+from billing.providers.razorpay import InvalidWebhook
 from billing.serializers import (
     MockPayResultSerializer,
     MockPaySerializer,
@@ -154,3 +156,35 @@ class VerifyView(APIView):
         except PaymentsUnavailable:
             return payments_unavailable()
         return Response(MeSerializer(get_me(user)).data)
+
+
+class RazorpayWebhookView(APIView):
+    """Razorpay calls this when an order is paid. Any 2xx stops it from resending."""
+
+    # Public: Razorpay has no account here. Its signature proves who is calling, and
+    # without session auth there is no CSRF check to fail.
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    @extend_schema(
+        summary="Razorpay's webhook (signature-checked; 404 with the mock)",
+        request=OpenApiTypes.OBJECT,
+        responses={
+            200: OpenApiResponse(description="Received"),
+            400: OpenApiResponse(description="Wrong signature or unreadable"),
+            404: OpenApiResponse(description="Razorpay isn't the provider"),
+            503: UNAVAILABLE_RESPONSE,
+        },
+    )
+    def post(self, request: Request) -> Response:
+        signature = request.headers.get("X-Razorpay-Signature", "")
+        try:
+            # The raw bytes, not request.data: the signature covers them exactly.
+            services.handle_webhook(request.body, signature)
+        except InvalidWebhook:
+            return Response(
+                {"detail": "Invalid webhook."}, status=status.HTTP_400_BAD_REQUEST
+            )
+        except PaymentsUnavailable:
+            return payments_unavailable()
+        return Response()

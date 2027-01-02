@@ -12,7 +12,9 @@ def get_payment_provider() -> PaymentProvider:
         return MockPaymentProvider()
     if settings.PAYMENT_PROVIDER == "razorpay":
         return RazorpayPaymentProvider(
-            settings.RAZORPAY_KEY_ID, settings.RAZORPAY_KEY_SECRET
+            settings.RAZORPAY_KEY_ID,
+            settings.RAZORPAY_KEY_SECRET,
+            settings.RAZORPAY_WEBHOOK_SECRET,
         )
     raise ImproperlyConfigured(
         f"Unknown PAYMENT_PROVIDER: {settings.PAYMENT_PROVIDER!r}"

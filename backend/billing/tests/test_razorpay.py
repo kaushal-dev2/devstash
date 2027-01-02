@@ -18,9 +18,21 @@ from accounts.models import User
 from billing.models import Payment
 
 KEY_ID, KEY_SECRET = "rzp_test_madeup", "made-up-secret"
+WEBHOOK_SECRET = "made-up-webhook-secret"
 ORDERS_URL = "/api/billing/orders/"
 VERIFY_URL = "/api/billing/verify/"
+WEBHOOK_URL = "/api/billing/webhooks/razorpay/"
 ClientFor = Callable[[User], APIClient]
+
+
+# A payment as Razorpay describes it.
+PAID = {
+    "id": "pay_1",
+    "order_id": "order_rzp_1",
+    "amount": 100_000,
+    "currency": "INR",
+    "status": "captured",
+}
 
 
 def answer(body: Any, status: int = 200) -> requests.Response:
@@ -61,6 +73,7 @@ def razorpay(settings: Any) -> Any:
     settings.PAYMENT_PROVIDER = "razorpay"
     settings.RAZORPAY_KEY_ID = KEY_ID
     settings.RAZORPAY_KEY_SECRET = KEY_SECRET
+    settings.RAZORPAY_WEBHOOK_SECRET = WEBHOOK_SECRET
     session = FakeSession()
     with patch("razorpay.client.requests.Session", return_value=session):
         yield session
@@ -72,14 +85,7 @@ def sign(order_id: str, payment_id: str) -> str:
 
 
 def payment_reply(**changes: Any) -> requests.Response:
-    payment = {
-        "id": "pay_1",
-        "order_id": "order_rzp_1",
-        "amount": 100_000,
-        "currency": "INR",
-        "status": "captured",
-    }
-    return answer(payment | changes)
+    return answer(PAID | changes)
 
 
 def verify(client: APIClient, **changes: str) -> Any:
@@ -277,3 +283,173 @@ class TestVerifying:
 
         assert response.status_code == 404
         assert razorpay.calls == []
+
+
+def webhook_body(event: str = "order.paid", **changes: Any) -> bytes:
+    payer = {"email": "payer@example.com", "contact": "+919000090000"}
+    payment = {"entity": PAID | payer | changes}
+    return json.dumps({"event": event, "payload": {"payment": payment}}).encode()
+
+
+def send_webhook(body: bytes, signature: str | None = None) -> Any:
+    """Send it as Razorpay does: no session, signed over the raw body."""
+    if signature is None:
+        key = WEBHOOK_SECRET.encode()
+        signature = hmac.new(key, body, hashlib.sha256).hexdigest()
+    return APIClient(enforce_csrf_checks=True).post(
+        WEBHOOK_URL,
+        body,
+        content_type="application/json",
+        headers={"X-Razorpay-Signature": signature},
+    )
+
+
+class TestWebhook:
+    @pytest.fixture(autouse=True)
+    def order(self, razorpay: FakeSession, user: User) -> Payment:
+        return Payment.objects.create(
+            user=user,
+            provider="razorpay",
+            provider_order_id="order_rzp_1",
+            amount_paise=100_000,
+        )
+
+    def test_grants_pro_when_the_browser_never_comes_back(
+        self, user: User, order: Payment, razorpay: FakeSession
+    ) -> None:
+        response = send_webhook(webhook_body())
+
+        assert response.status_code == 200
+        assert is_pro(user)
+        order.refresh_from_db()
+        assert order.status == Payment.Status.PAID
+        assert order.provider_payment_id == "pay_1"
+        assert razorpay.calls == []  # Razorpay wants an answer within 5 seconds
+
+    def test_the_same_event_twice_grants_one_year(self, user: User) -> None:
+        send_webhook(webhook_body())
+        first = User.objects.get(pk=user.pk).pro_until
+
+        assert send_webhook(webhook_body()).status_code == 200
+        assert User.objects.get(pk=user.pk).pro_until == first
+
+    @pytest.mark.parametrize("webhook_first", [True, False])
+    def test_with_the_browsers_check_grants_one_year(
+        self,
+        user: User,
+        razorpay: FakeSession,
+        client_for: ClientFor,
+        webhook_first: bool,
+    ) -> None:
+        razorpay.reply = payment_reply()
+        client = client_for(user)
+        steps = [lambda: send_webhook(webhook_body()), lambda: verify(client)]
+        if not webhook_first:
+            steps.reverse()
+
+        assert steps[0]().status_code == 200
+        first = User.objects.get(pk=user.pk).pro_until
+        assert steps[1]().status_code == 200
+
+        assert first is not None
+        assert User.objects.get(pk=user.pk).pro_until == first
+
+    @pytest.mark.parametrize("signature", ["", "0" * 64, "not-hex"])
+    def test_a_wrong_signature_is_refused(self, user: User, signature: str) -> None:
+        response = send_webhook(webhook_body(), signature)
+
+        assert response.status_code == 400
+        assert not is_pro(user)
+
+    def test_a_changed_body_is_refused(self, user: User) -> None:
+        genuine = webhook_body(order_id="order_other")
+        key = WEBHOOK_SECRET.encode()
+        signature = hmac.new(key, genuine, hashlib.sha256).hexdigest()
+
+        assert send_webhook(webhook_body(), signature).status_code == 400
+        assert not is_pro(user)
+
+    def test_the_key_secret_cant_sign_a_webhook(self, user: User) -> None:
+        body = webhook_body()
+        signature = hmac.new(KEY_SECRET.encode(), body, hashlib.sha256).hexdigest()
+
+        assert send_webhook(body, signature).status_code == 400
+        assert not is_pro(user)
+
+    @pytest.mark.parametrize(
+        "body", [b"", b"not json", b"\xff", b"[]", b"{}", b'{"event": "order.paid"}']
+    )
+    def test_an_unreadable_message_is_refused(self, body: bytes) -> None:
+        assert send_webhook(body).status_code == 400
+
+    @pytest.mark.parametrize(
+        "body",
+        [
+            webhook_body("payment.failed"),
+            webhook_body("payment.captured"),
+            webhook_body(order_id="order_unknown"),
+        ],
+        ids=["failed", "captured", "unknown order"],
+    )
+    def test_anything_else_is_accepted_and_ignored(
+        self, user: User, body: bytes
+    ) -> None:
+        assert send_webhook(body).status_code == 200
+        assert not is_pro(user)
+
+    @pytest.mark.parametrize(
+        "changes", [{"amount": 100}, {"currency": "USD"}, {"status": "authorized"}]
+    )
+    def test_details_that_dont_match_are_logged_not_granted(
+        self,
+        user: User,
+        order: Payment,
+        caplog: pytest.LogCaptureFixture,
+        changes: dict[str, Any],
+    ) -> None:
+        response = send_webhook(webhook_body(**changes))
+
+        assert response.status_code == 200
+        assert not is_pro(user)
+        assert str(order.id) in caplog.text
+
+    def test_a_second_payment_for_a_paid_order_grants_nothing_more(
+        self, user: User, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        send_webhook(webhook_body())
+        first = User.objects.get(pk=user.pk).pro_until
+
+        response = send_webhook(webhook_body(id="pay_2"))
+
+        assert response.status_code == 200
+        assert User.objects.get(pk=user.pk).pro_until == first
+        assert "closed order" in caplog.text
+
+    def test_without_our_secret_it_asks_razorpay_to_try_later(
+        self, user: User, settings: Any, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        settings.RAZORPAY_WEBHOOK_SECRET = ""
+        body = webhook_body()
+        forged = hmac.new(b"", body, hashlib.sha256).hexdigest()
+
+        assert send_webhook(body, forged).status_code == 503
+        assert not is_pro(user)
+        assert "RAZORPAY_WEBHOOK_SECRET is not set" in caplog.text
+
+    def test_is_404_with_the_mock(self, user: User, settings: Any) -> None:
+        settings.PAYMENT_PROVIDER = "mock"
+
+        assert send_webhook(webhook_body()).status_code == 404
+        assert not is_pro(user)
+
+    def test_never_logs_the_payer_or_a_secret(
+        self, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        with caplog.at_level(logging.DEBUG):
+            send_webhook(webhook_body())
+            send_webhook(webhook_body(), "wrong")
+            send_webhook(webhook_body(amount=1))
+            send_webhook(webhook_body()[:-5])
+
+        for private in ("payer@example.com", "+919000090000", WEBHOOK_SECRET):
+            assert private not in caplog.text

@@ -1,5 +1,6 @@
 """Buying Pro. Each function takes the user, so a payment is always their own."""
 
+import logging
 from datetime import timedelta
 from typing import Literal
 
@@ -14,6 +15,9 @@ from billing.models import Payment
 from billing.plans import pro_plan
 from billing.providers import get_payment_provider
 from billing.providers.mock import MockPaymentProvider
+from billing.providers.razorpay import RazorpayPaymentProvider
+
+logger = logging.getLogger(__name__)
 
 
 class AlreadyPro(Exception):
@@ -104,6 +108,34 @@ def verify_payment(user: User, order_id: str, payment_id: str, signature: str) -
         if state == "invalid":
             raise InvalidPayment
     return _settle(payment, payment_id)
+
+
+def handle_webhook(body: bytes, signature: str) -> None:
+    """Grant Pro for a payment Razorpay tells us about, even if the browser never came
+    back. Returns quietly for anything that isn't news, so Razorpay stops resending.
+    404 unless Razorpay is the provider. Raises `InvalidWebhook` or
+    `PaymentsUnavailable`."""
+    provider = get_payment_provider()
+    if not isinstance(provider, RazorpayPaymentProvider):
+        raise Http404
+    paid = provider.read_webhook(body, signature)
+    if paid is None:
+        return
+    payment = Payment.objects.filter(
+        provider=provider.name, provider_order_id=paid["order_id"]
+    ).first()
+    if payment is None:
+        return
+    state = provider.state_of(
+        paid, payment.provider_order_id, payment.amount_paise, payment.currency
+    )
+    if state != "captured":
+        logger.error("Webhook doesn't match payment %s", payment.id)
+        return
+    try:
+        _settle(payment, paid["id"])
+    except OrderClosed:
+        logger.error("Webhook for a closed order, payment %s", payment.id)
 
 
 @transaction.atomic

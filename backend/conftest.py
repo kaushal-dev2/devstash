@@ -23,6 +23,7 @@ def mock_payments(settings: Any) -> None:
     settings.PAYMENT_PROVIDER = "mock"
     settings.RAZORPAY_KEY_ID = ""
     settings.RAZORPAY_KEY_SECRET = ""
+    settings.RAZORPAY_WEBHOOK_SECRET = ""
 
 
 @pytest.fixture

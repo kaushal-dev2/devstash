@@ -1,3 +1,4 @@
+import json
 import logging
 from collections.abc import Callable
 from typing import Any
@@ -18,13 +19,18 @@ logger = logging.getLogger(__name__)
 TIMEOUT_SECONDS = 10  # the package has no limit of its own
 
 
+class InvalidWebhook(Exception):
+    """Not a message from Razorpay, or not one we can read."""
+
+
 class RazorpayPaymentProvider:
     """Razorpay's API with test keys (docs/razorpay-plan.md)."""
 
     name = "razorpay"
 
-    def __init__(self, key_id: str, key_secret: str) -> None:
+    def __init__(self, key_id: str, key_secret: str, webhook_secret: str) -> None:
         self.key_id = key_id
+        self._webhook_secret = webhook_secret
         self._client = razorpay.Client(auth=(key_id, key_secret))
 
     def create_order(self, amount_paise: int, currency: str, receipt: str) -> str:
@@ -63,12 +69,44 @@ class RazorpayPaymentProvider:
         self, payment_id: str, order_id: str, amount_paise: int, currency: str
     ) -> PaymentState:
         payment = self._call(self._client.payment.fetch, payment_id)
+        return self.state_of(payment, order_id, amount_paise, currency)
+
+    @staticmethod
+    def state_of(
+        payment: dict[str, Any], order_id: str, amount_paise: int, currency: str
+    ) -> PaymentState:
+        """Judge a payment as Razorpay describes it, in an answer or a webhook."""
         expected = (order_id, amount_paise, currency)
         if (payment["order_id"], payment["amount"], payment["currency"]) != expected:
             return "invalid"
         if payment["status"] in ("captured", "authorized"):
             return payment["status"]
         return "invalid"
+
+    def read_webhook(self, body: bytes, signature: str) -> dict[str, Any] | None:
+        """The payment in an `order.paid` message, or None for any other event. The
+        signature covers the raw body, so it's checked before anything is read.
+        Raises `InvalidWebhook`, or `PaymentsUnavailable` without our secret."""
+        if not self._webhook_secret:
+            logger.error("RAZORPAY_WEBHOOK_SECRET is not set; webhook refused")
+            raise PaymentsUnavailable
+        try:
+            text = body.decode()
+            self._client.utility.verify_webhook_signature(
+                text, signature, self._webhook_secret
+            )
+            message = json.loads(text)
+            if message["event"] != "order.paid":
+                return None
+            payment = message["payload"]["payment"]["entity"]
+            return {
+                key: payment[key]
+                for key in ("id", "order_id", "amount", "currency", "status")
+            }
+        # ValueError covers text that isn't UTF-8 or JSON. `from None`: the original
+        # error can quote the message, which holds the payer's email and phone.
+        except (SignatureVerificationError, TypeError, ValueError, KeyError):
+            raise InvalidWebhook from None
 
     def _call(self, method: Callable[..., Any], argument: Any) -> dict[str, Any]:
         """Call the API with a time limit, and turn every way it can fail into one."""
