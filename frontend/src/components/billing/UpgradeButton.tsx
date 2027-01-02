@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 
 import { ApiError } from '@/api/client'
 import { MockCheckoutDialog } from '@/components/billing/MockCheckoutDialog'
+import { RazorpayCheckoutDialog } from '@/components/billing/RazorpayCheckoutDialog'
 import { Button } from '@/components/ui/button'
 import { useCreateOrder } from '@/hooks/useCheckout'
 import { toFormErrors } from '@/lib/formErrors'
@@ -18,6 +19,8 @@ interface UpgradeButtonProps {
 export function UpgradeButton({ plan }: UpgradeButtonProps) {
   const createOrder = useCreateOrder()
   const [order, setOrder] = useState<Order | null>(null)
+
+  const CheckoutDialog = order?.provider === 'razorpay' ? RazorpayCheckoutDialog : MockCheckoutDialog
 
   function startOrder() {
     createOrder.mutate(undefined, {
@@ -37,7 +40,7 @@ export function UpgradeButton({ plan }: UpgradeButtonProps) {
       </Button>
       {order && (
         // Keyed by the order, so a new one starts the dialog afresh.
-        <MockCheckoutDialog
+        <CheckoutDialog
           key={order.order_id}
           order={order}
           onClose={() => setOrder(null)}

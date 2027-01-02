@@ -549,12 +549,12 @@ The upgrade flow works end to end, but no real money can move.
 2. `POST /api/billing/orders/` creates a `Payment` (status `created`) and a provider order. It returns the order id, amount, currency and, for Razorpay, the public key id.
 3. The browser shows the mock dialog or Razorpay Checkout.
 4. On success, the browser posts the order id, payment id and signature to `POST /api/billing/verify/`.
-5. The server verifies the signature and checks that the order belongs to this user and is still `created`. Then it marks it `paid` and sets `pro_until`.
+5. The server verifies the signature and checks that the order belongs to this user and is still `created`. With Razorpay it also asks whether the money was taken (captured); if it is only reserved so far, the answer is 409 `payment_pending` and the browser can check again. Then it marks the order `paid` and sets `pro_until`.
 6. Razorpay only: the webhook checks the `X-Razorpay-Signature` header with the webhook secret and updates the same payment. It is safe to receive twice.
 
 ### Safety rules
 
-- The app refuses to start with a key that begins with `rzp_live_`. Live mode is a stretch goal.
+- The app refuses to start with a key that begins with `rzp_live_`, or an unknown `PAYMENT_PROVIDER`. Live mode is a stretch goal.
 - Never grant Pro from the browser callback alone. Only server-side signature verification grants it.
 - Amounts are integers in paise, never floats.
 - Keys and secrets live only in environment variables. The key secret is never sent to the browser.

@@ -34,6 +34,7 @@ function mockPosts(answers: { orders?: Answer[]; pay?: Answer[]; verify?: Answer
         order_id: `order_${orders}`,
         amount_paise: 100_000,
         currency: 'INR',
+        key_id: null,
       }
     } else {
       answer = (path === '/api/billing/verify/' ? answers.verify : answers.pay)?.shift()

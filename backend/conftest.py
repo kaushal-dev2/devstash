@@ -17,6 +17,15 @@ def fast_password_hasher(settings: Any) -> None:
     settings.PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 
 
+@pytest.fixture(autouse=True)
+def mock_payments(settings: Any) -> None:
+    """Whatever `.env` says, tests use the mock and never see real Razorpay keys."""
+    settings.PAYMENT_PROVIDER = "mock"
+    settings.RAZORPAY_KEY_ID = ""
+    settings.RAZORPAY_KEY_SECRET = ""
+    settings.RAZORPAY_WEBHOOK_SECRET = ""
+
+
 @pytest.fixture
 def user(db: None) -> User:
     return User.objects.create_user("user@example.com", TEST_PASSWORD)

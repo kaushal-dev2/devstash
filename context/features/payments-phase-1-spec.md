@@ -71,7 +71,7 @@ A free user can reach a limit (step 34) but can't do anything about it: the butt
 - [x] The mock payment endpoint answers 404 when the provider isn't `mock`.
 - [x] Works at desktop and mobile widths with no console errors.
 - [x] All checks, E2E and CI pass.
-- [ ] After the deploy, the mock upgrade works on the live site.
+- [x] After the deploy, the mock upgrade works on the live site.
 
 ## Slices
 

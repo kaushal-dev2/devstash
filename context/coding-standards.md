@@ -113,6 +113,8 @@ AI, payments and file storage use the same pattern:
 | Another user's object | 404 | `{"detail": "Not found."}` |
 | Business rule refused | 403 | `{"code": "pro_required" \| "limit_reached" \| "already_pro", "detail": "..."}` |
 | Too many requests | 429 | DRF throttle message |
+| Payment not captured yet | 409 | `{"code": "payment_pending", "detail": "..."}` |
+| Payment provider not answering | 503 | `{"code": "payments_unavailable", "detail": "..."}` |
 | Feature not switched on | 503 | `{"code": "ai_not_available", "detail": "..."}` |
 
 - Business errors always carry a stable `code` the frontend can check, plus a human `detail`.

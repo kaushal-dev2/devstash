@@ -7,4 +7,9 @@ urlpatterns = [
     path("orders/", views.OrderView.as_view(), name="orders"),
     path("mock/pay/", views.MockPayView.as_view(), name="mock-pay"),
     path("verify/", views.VerifyView.as_view(), name="verify"),
+    path(
+        "webhooks/razorpay/",
+        views.RazorpayWebhookView.as_view(),
+        name="razorpay-webhook",
+    ),
 ]

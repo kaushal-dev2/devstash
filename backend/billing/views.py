@@ -1,3 +1,4 @@
+from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny
@@ -9,6 +10,8 @@ from accounts.serializers import MeSerializer
 from accounts.services import get_me
 from billing import services
 from billing.plans import get_plans
+from billing.providers.base import PaymentsUnavailable
+from billing.providers.razorpay import InvalidWebhook
 from billing.serializers import (
     MockPayResultSerializer,
     MockPaySerializer,
@@ -22,12 +25,25 @@ INVALID_PAYMENT_RESPONSE = OpenApiResponse(
     description="Field errors: a bad signature, or an order that is finished"
 )
 UNKNOWN_ORDER_RESPONSE = OpenApiResponse(description="Not one of the user's orders")
+UNAVAILABLE_RESPONSE = OpenApiResponse(
+    description='No answer from the provider: `{"code": "payments_unavailable", ...}`'
+)
 
 
 def order_closed() -> Response:
     return Response(
         {"order_id": ["This order is already finished. Start a new one."]},
         status=status.HTTP_400_BAD_REQUEST,
+    )
+
+
+def payments_unavailable() -> Response:
+    return Response(
+        {
+            "code": "payments_unavailable",
+            "detail": "Payments aren't available right now. Try again in a moment.",
+        },
+        status=status.HTTP_503_SERVICE_UNAVAILABLE,
     )
 
 
@@ -60,6 +76,7 @@ class OrderView(APIView):
                 description='Already Pro: `{"code": "already_pro", ...}`'
             ),
             429: OpenApiResponse(description="More than 10 orders in an hour"),
+            503: UNAVAILABLE_RESPONSE,
         },
     )
     def post(self, request: Request) -> Response:
@@ -70,6 +87,8 @@ class OrderView(APIView):
                 {"code": "already_pro", "detail": "You already have Pro."},
                 status=status.HTTP_403_FORBIDDEN,
             )
+        except PaymentsUnavailable:
+            return payments_unavailable()
         return Response(OrderSerializer(payment).data, status=status.HTTP_201_CREATED)
 
 
@@ -107,6 +126,10 @@ class VerifyView(APIView):
             200: MeSerializer,
             400: INVALID_PAYMENT_RESPONSE,
             404: UNKNOWN_ORDER_RESPONSE,
+            409: OpenApiResponse(
+                description='Not captured yet: `{"code": "payment_pending", ...}`'
+            ),
+            503: UNAVAILABLE_RESPONSE,
         },
     )
     def post(self, request: Request) -> Response:
@@ -114,11 +137,54 @@ class VerifyView(APIView):
         serializer.is_valid(raise_exception=True)
         try:
             user = services.verify_payment(request.user, **serializer.validated_data)
-        except services.InvalidSignature:
+        except services.InvalidPayment:
             return Response(
                 {"signature": ["This payment could not be verified."]},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         except services.OrderClosed:
             return order_closed()
+        except services.PaymentPending:
+            return Response(
+                {
+                    "code": "payment_pending",
+                    "detail": "Your payment is still being confirmed. "
+                    "Check again in a moment.",
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
+        except PaymentsUnavailable:
+            return payments_unavailable()
         return Response(MeSerializer(get_me(user)).data)
+
+
+class RazorpayWebhookView(APIView):
+    """Razorpay calls this when an order is paid. Any 2xx stops it from resending."""
+
+    # Public: Razorpay has no account here. Its signature proves who is calling, and
+    # without session auth there is no CSRF check to fail.
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    @extend_schema(
+        summary="Razorpay's webhook (signature-checked; 404 with the mock)",
+        request=OpenApiTypes.OBJECT,
+        responses={
+            200: OpenApiResponse(description="Received"),
+            400: OpenApiResponse(description="Wrong signature or unreadable"),
+            404: OpenApiResponse(description="Razorpay isn't the provider"),
+            503: UNAVAILABLE_RESPONSE,
+        },
+    )
+    def post(self, request: Request) -> Response:
+        signature = request.headers.get("X-Razorpay-Signature", "")
+        try:
+            # The raw bytes, not request.data: the signature covers them exactly.
+            services.handle_webhook(request.body, signature)
+        except InvalidWebhook:
+            return Response(
+                {"detail": "Invalid webhook."}, status=status.HTTP_400_BAD_REQUEST
+            )
+        except PaymentsUnavailable:
+            return payments_unavailable()
+        return Response()
