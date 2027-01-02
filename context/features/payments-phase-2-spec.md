@@ -105,6 +105,10 @@ Each slice is planned in detail only when it starts, so the plan can use what th
   - C: the site sends `Cross-Origin-Opener-Policy: same-origin-allow-popups`, because `same-origin` cuts off bank popups;
   - D: "Try again" reuses the same Razorpay order, and a failed attempt leaves our payment `created`;
   - E: the webhook listens to `order.paid` only.
+- **Slice 2:**
+  - A `.env` line written `NAME: value` made django-environ log the whole line, test keys included. `config/env_log.py` now hides the contents, and the exposed secret was rotated.
+  - `RAZORPAY_WEBHOOK_SECRET` moves to slice 3, with the webhook that uses it.
+  - Razorpay accepts automatic capture with `automatic_expiry_period` and `refund_speed` (checked with a real test order).
 
 ## Depends on
 

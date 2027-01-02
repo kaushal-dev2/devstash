@@ -21,7 +21,7 @@ def test_an_unknown_provider_is_refused() -> None:
 
 
 def test_every_order_id_is_different() -> None:
-    first, second = (mock.create_order(100_000, "INR") for _ in range(2))
+    first, second = (mock.create_order(100_000, "INR", "receipt") for _ in range(2))
 
     assert first != second
 

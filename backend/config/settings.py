@@ -9,6 +9,9 @@ from pathlib import Path
 
 import environ
 
+from billing.keys import check_payment_settings
+from config.env_log import protect_env_log
+
 # backend/ (holds manage.py); the project root is one level up.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -16,6 +19,7 @@ env = environ.Env(
     DJANGO_DEBUG=(bool, False),
     DJANGO_ALLOWED_HOSTS=(list, []),
 )
+protect_env_log()
 # Real environment variables win over values in .env.
 environ.Env.read_env(BASE_DIR.parent / ".env")
 
@@ -194,9 +198,13 @@ FREE_ITEM_LIMIT = 50
 FREE_COLLECTION_LIMIT = 3
 PRO_PRICE_PAISE = 100_000  # Rs 1,000. Money is always whole paise.
 PRO_DURATION_DAYS = 365
-# Picked by billing.providers.get_payment_provider(). The mock moves no money.
-PAYMENT_PROVIDER = "mock"
 ORDERS_PER_HOUR = 10
+# mock or razorpay, picked by billing.providers.get_payment_provider(). Neither
+# moves money: live Razorpay keys are refused.
+PAYMENT_PROVIDER = env("PAYMENT_PROVIDER", default="mock")
+RAZORPAY_KEY_ID = env("RAZORPAY_KEY_ID", default="")
+RAZORPAY_KEY_SECRET = env("RAZORPAY_KEY_SECRET", default="")
+check_payment_settings(PAYMENT_PROVIDER, RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET)
 
 
 # Django REST Framework

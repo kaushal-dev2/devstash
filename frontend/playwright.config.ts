@@ -27,8 +27,9 @@ export default defineConfig({
       command: `uv run python manage.py runserver ${DJANGO_PORT} --noreload`,
       cwd: '../backend',
       url: `http://127.0.0.1:${DJANGO_PORT}/api/health/`,
-      // Real environment variables win over .env: new accounts sign in at once.
-      env: { EMAIL_VERIFICATION_REQUIRED: 'False' },
+      // Real environment variables win over .env: new accounts sign in at once, and
+      // the checkout is always the mock.
+      env: { EMAIL_VERIFICATION_REQUIRED: 'False', PAYMENT_PROVIDER: 'mock' },
       reuseExistingServer: false,
       timeout: 120_000,
     },

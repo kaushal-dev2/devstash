@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+Planning
 
 ## Spec
 
@@ -21,7 +21,7 @@ In Progress
 ## Slices
 
 - [x] 1. Research: `docs/razorpay-plan.md` (docs only)
-- [ ] 2. Razorpay on the server: settings and key checks, provider, orders and verify
+- [x] 2. Razorpay on the server: settings and key checks, provider, orders and verify
 - [ ] 3. Webhook: endpoint, signature check, shared granting function
 - [ ] 4. Checkout in the app: test-mode dialog, Razorpay's window, browser check with a real test payment
 
@@ -36,4 +36,4 @@ In Progress
 
 ## Last step
 
-Slice 1 committed; decisions A–E approved. Next: the user creates the Razorpay account and test keys, then slice 2 is planned.
+Slice 2 committed (536 pytest). Planning slice 3. Waiting for approval of its plan.

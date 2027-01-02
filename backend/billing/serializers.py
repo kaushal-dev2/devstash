@@ -1,6 +1,8 @@
 from rest_framework import serializers
 
+from billing.models import Payment
 from billing.plans import PLAN_IDS
+from billing.providers import get_payment_provider
 
 
 class PlanSerializer(serializers.Serializer):
@@ -26,6 +28,12 @@ class OrderSerializer(serializers.Serializer):
     order_id = serializers.CharField(source="provider_order_id")
     amount_paise = serializers.IntegerField()
     currency = serializers.CharField()
+    key_id = serializers.SerializerMethodField(
+        help_text="Razorpay's public key; null for the mock."
+    )
+
+    def get_key_id(self, payment: Payment) -> str | None:
+        return get_payment_provider().key_id
 
 
 class MockPaySerializer(serializers.Serializer):

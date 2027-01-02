@@ -40,6 +40,7 @@ def test_a_free_user_gets_an_order_at_the_servers_price(
         "order_id": payment.provider_order_id,
         "amount_paise": 100_000,
         "currency": "INR",
+        "key_id": None,
     }
     assert payment.user == user
     assert payment.status == Payment.Status.CREATED
