@@ -13,7 +13,7 @@ interface ItemsPageHeaderProps {
   count: number | undefined
 }
 
-// "New <Type>" shows for the types the dialog can create (not files or images yet).
+// "New <Type>" shows for the types the dialog can create.
 export function ItemsPageHeader({ itemType, count }: ItemsPageHeaderProps) {
   const { openNewItem } = useNewItemDialog()
   const creatable = (CREATABLE_TYPES as readonly string[]).includes(itemType.name)

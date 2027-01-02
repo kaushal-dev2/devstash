@@ -32,6 +32,11 @@ describe('typeFields', () => {
     expect(typeFields('note')).toEqual({ content: true, language: false, url: false })
   })
 
+  it('gives an upload none of them', () => {
+    expect(typeFields('file')).toEqual({ content: false, language: false, url: false })
+    expect(typeFields('image')).toEqual({ content: false, language: false, url: false })
+  })
+
   it('gives a link a URL only', () => {
     expect(typeFields('link')).toEqual({ content: false, language: false, url: true })
   })
@@ -42,8 +47,12 @@ describe('creatableTypeFromRoute', () => {
     expect(creatableTypeFromRoute('links')).toBe('link')
   })
 
-  it('finds nothing for files, unknown words or no word', () => {
-    expect(creatableTypeFromRoute('files')).toBeUndefined()
+  it('finds the upload types too', () => {
+    expect(creatableTypeFromRoute('files')).toBe('file')
+    expect(creatableTypeFromRoute('images')).toBe('image')
+  })
+
+  it('finds nothing for unknown words or no word', () => {
     expect(creatableTypeFromRoute('widgets')).toBeUndefined()
     expect(creatableTypeFromRoute(undefined)).toBeUndefined()
   })

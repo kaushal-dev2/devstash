@@ -1,9 +1,16 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { apiDelete, apiGet, apiPatch, apiPost } from '@/api/client'
 import { queryKeys } from '@/api/queryKeys'
 import { useFlagToggle } from '@/hooks/useFlagToggle'
-import type { ItemCreateInput, ItemDetail, ItemUpdateInput, PaginatedItems } from '@/types/item'
+import type {
+  ItemCreateInput,
+  ItemDetail,
+  ItemUpdateInput,
+  PaginatedItems,
+  UploadInput,
+  UploadResult,
+} from '@/types/item'
 
 /** The URL for one page of a type's items; page 1 has no `page`. */
 export function itemsUrl(type: string, page: number): string {
@@ -47,20 +54,39 @@ export function useItem(id: string | null) {
   })
 }
 
-/** Create an item. Afterwards every item list, the dashboard and the sidebar's
- * type counts refetch, so the new item shows everywhere. The refetches run in the
- * background (no promise returned), so the dialog closes as soon as the save works. */
+/** After a new item: every item list, the dashboard and the sidebar's type counts
+ * refetch, so it shows everywhere. The refetches run in the background (no promise
+ * returned), so the dialog closes as soon as the save works. */
+function refreshAfterCreate(queryClient: QueryClient): void {
+  void queryClient.invalidateQueries({ queryKey: queryKeys.items.all })
+  void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard })
+  void queryClient.invalidateQueries({ queryKey: queryKeys.itemTypes })
+  // Collection counts, type summaries and order change with the item.
+  void queryClient.invalidateQueries({ queryKey: queryKeys.collections.all })
+}
+
+/** Create an item from text or a URL. */
 export function useCreateItem() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (input: ItemCreateInput) => apiPost<ItemDetail>('/api/items/', input),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.items.all })
-      void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard })
-      void queryClient.invalidateQueries({ queryKey: queryKeys.itemTypes })
-      // Collection counts, type summaries and order change with the item.
-      void queryClient.invalidateQueries({ queryKey: queryKeys.collections.all })
+    onSuccess: () => refreshAfterCreate(queryClient),
+  })
+}
+
+/** Create a file or image item by uploading its file. */
+export function useUploadFile() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ type, file, title, description }: UploadInput) => {
+      const form = new FormData()
+      form.append('type', type)
+      form.append('title', title)
+      form.append('description', description)
+      form.append('file', file)
+      return apiPost<UploadResult>('/api/uploads/', form)
     },
+    onSuccess: () => refreshAfterCreate(queryClient),
   })
 }
 

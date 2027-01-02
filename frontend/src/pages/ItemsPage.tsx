@@ -2,13 +2,17 @@ import { Link, useParams, useSearchParams } from 'react-router'
 
 import { ApiError } from '@/api/client'
 import { ItemCard } from '@/components/dashboard/ItemCard'
+import { FileRow } from '@/components/items/FileRow'
+import { ImageCard } from '@/components/items/ImageCard'
 import { ItemsPageHeader } from '@/components/items/ItemsPageHeader'
+import { UploadNotice } from '@/components/items/UploadNotice'
 import { Pagination } from '@/components/shared/Pagination'
 import { useItems } from '@/hooks/useItems'
 import { useItemTypes } from '@/hooks/useItemTypes'
 import { useScrollTopOnPageChange } from '@/hooks/useScrollTopOnPageChange'
-import { typeFromRoute } from '@/lib/itemTypes'
+import { isUploadType, typeFromRoute } from '@/lib/itemTypes'
 import { pageFromQuery } from '@/lib/pagination'
+import type { ItemSummary } from '@/types/item'
 import type { ItemType } from '@/types/itemType'
 
 /** /items/:type: one type's items, pinned first, 21 to a page. */
@@ -41,6 +45,7 @@ function TypeItems({ itemType, basePath }: TypeItemsProps) {
   return (
     <div className="mx-auto max-w-6xl space-y-8">
       <ItemsPageHeader itemType={itemType} count={items.data?.count} />
+      {isUploadType(itemType.name) && <UploadNotice />}
       {items.isPending && <p className="text-muted-foreground">Loading {plural}…</p>}
       {items.isError && !items.data && (
         <ItemsError error={items.error} basePath={basePath} />
@@ -51,15 +56,37 @@ function TypeItems({ itemType, basePath }: TypeItemsProps) {
         </div>
       )}
       {items.data && items.data.results.length > 0 && (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {items.data.results.map((item) => (
-            <ItemCard key={item.id} item={item} />
-          ))}
-        </div>
+        <ItemList type={itemType.name} items={items.data.results} />
       )}
       {items.data && (
         <Pagination currentPage={page} totalPages={items.data.total_pages} basePath={basePath} />
       )}
+    </div>
+  )
+}
+
+interface ItemListProps {
+  type: string
+  items: ItemSummary[]
+}
+
+/** Files as rows, images as a gallery, every other type as cards. */
+function ItemList({ type, items }: ItemListProps) {
+  if (type === 'file') {
+    return (
+      <ul className="space-y-3">
+        {items.map((item) => (
+          <FileRow key={item.id} item={item} />
+        ))}
+      </ul>
+    )
+  }
+  const ItemTile = type === 'image' ? ImageCard : ItemCard
+  return (
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+      {items.map((item) => (
+        <ItemTile key={item.id} item={item} />
+      ))}
     </div>
   )
 }

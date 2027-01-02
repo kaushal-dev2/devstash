@@ -10,6 +10,7 @@ import {
   Terminal,
 } from 'lucide-react'
 
+import type { UploadType } from '@/types/item'
 import type { ItemType } from '@/types/itemType'
 
 /** Maps an item type's `icon` name from the API to its lucide icon. */
@@ -43,13 +44,18 @@ export function typeFromRoute(word: string, types: ItemType[]): ItemType | undef
   return types.find((type) => `${type.name}s` === word)
 }
 
-/** The types the New Item dialog offers. Files and images wait for uploads (31). */
-export const CREATABLE_TYPES = ['snippet', 'prompt', 'command', 'note', 'link'] as const
+/** The types the New Item dialog offers. */
+export const CREATABLE_TYPES = ['snippet', 'prompt', 'command', 'note', 'file', 'image', 'link'] as const
+
+/** Whether a type's items are uploaded files, rather than text or a URL. */
+export function isUploadType(name: string): name is UploadType {
+  return name === 'file' || name === 'image'
+}
 
 /** Which fields a type's form shows. */
 export function typeFields(name: string): { content: boolean; language: boolean; url: boolean } {
   return {
-    content: name !== 'link',
+    content: name !== 'link' && !isUploadType(name),
     language: name === 'snippet' || name === 'command',
     url: name === 'link',
   }

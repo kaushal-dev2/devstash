@@ -25,9 +25,11 @@ describe('ItemsPageHeader', () => {
     expect(openNewItem).toHaveBeenCalledWith('link')
   })
 
-  it('has no New button for files until uploads exist', () => {
-    renderHeader('file')
+  it('has a New button for uploads too', () => {
+    const openNewItem = renderHeader('image')
 
-    expect(screen.queryByRole('button', { name: /New/ })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'New Image' }))
+
+    expect(openNewItem).toHaveBeenCalledWith('image')
   })
 })

@@ -50,7 +50,7 @@ describe('CreateActions', () => {
     fireEvent.keyDown(screen.getByRole('button', { name: 'Create new' }), { key: 'Enter' })
     fireEvent.click(screen.getByRole('menuitem', { name: 'New Item' }))
 
-    expect(openNewItem).toHaveBeenCalledWith(undefined)
+    expect(openNewItem).toHaveBeenCalledWith('image')
   })
 
   it('opens New Collection from the top bar', () => {
