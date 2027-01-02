@@ -2,8 +2,8 @@ import { Loader2 } from 'lucide-react'
 import { useState } from 'react'
 
 import { FormAlert } from '@/components/auth/FormFields'
+import type { CheckoutDialogProps } from '@/components/billing/checkoutDialog'
 import { CheckoutNotice } from '@/components/billing/CheckoutNotice'
-import type { CheckoutDialogProps } from '@/components/billing/MockCheckoutDialog'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -14,11 +14,14 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { useConfirmPayment } from '@/hooks/useCheckout'
+import { useMe } from '@/hooks/useMe'
 import { formatPaise } from '@/lib/format'
 import { loadRazorpay } from '@/lib/razorpay'
 
 /** From Razorpay's published test cards (docs/razorpay-plan.md, question 8). */
 const TEST_CARD = '4100 2800 0000 1007'
+
+const PLAN_CHECK_MS = 5_000
 
 /** Explains test mode, then hands over to Razorpay's own window. */
 export function RazorpayCheckoutDialog({
@@ -31,10 +34,15 @@ export function RazorpayCheckoutDialog({
   const { payment, refused, message, setMessage, confirm, checking } = useConfirmPayment(onClose)
   const [loading, setLoading] = useState(false)
   const [windowOpen, setWindowOpen] = useState(false)
+  // Someone can pay (by UPI, say) and close the window before it notices. Razorpay's
+  // webhook still brings Pro, so watch for it; the page then replaces this dialog.
+  const [mayHavePaid, setMayHavePaid] = useState(false)
+  useMe({ refetchInterval: mayHavePaid && PLAN_CHECK_MS })
   const busy = loading || checking || retrying
 
   async function openWindow() {
     setMessage(undefined)
+    setMayHavePaid(false)
     setLoading(true)
     try {
       const Razorpay = await loadRazorpay()
@@ -55,8 +63,9 @@ export function RazorpayCheckoutDialog({
         modal: {
           ondismiss: () => {
             setWindowOpen(false)
+            setMayHavePaid(true)
             setMessage(
-              `${attemptFailed ? 'The payment failed' : 'You closed the payment window'}. Nothing was charged.`,
+              `${attemptFailed ? 'The payment failed' : "The payment wasn't completed"}. If you did pay, your plan updates in a moment.`,
             )
           },
         },

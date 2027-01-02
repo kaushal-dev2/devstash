@@ -109,6 +109,9 @@ FAILURES = [
     refusal("BAD_REQUEST_ERROR"),
     refusal("GATEWAY_ERROR"),
     refusal("SERVER_ERROR"),
+    answer({"error": None}, 400),
+    answer({}),
+    answer([]),
 ]
 
 

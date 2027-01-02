@@ -5,13 +5,15 @@ from django.core.exceptions import ImproperlyConfigured
 
 
 def check_payment_settings(provider: str, key_id: str, key_secret: str) -> None:
-    """Refuse to start with a live key, or with Razorpay chosen and a key missing.
+    """Refuse to start with a live key, an unknown provider, or Razorpay without keys.
     The messages name the setting, never its value."""
     if key_id.startswith("rzp_live_"):
         raise ImproperlyConfigured(
             "RAZORPAY_KEY_ID is a live key. This project accepts test keys only."
         )
-    if provider != "razorpay":
+    if provider not in ("mock", "razorpay"):
+        raise ImproperlyConfigured("PAYMENT_PROVIDER must be mock or razorpay.")
+    if provider == "mock":
         return
     if not key_id.startswith("rzp_test_"):
         raise ImproperlyConfigured(

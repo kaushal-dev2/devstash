@@ -36,4 +36,4 @@ In Progress
 
 ## Last step
 
-Slice 4 committed. All four slices are done (561 pytest, 456 Vitest, 5 E2E, one paid test payment in the browser). Next: the review.
+Review done and its five points fixed (570 pytest, 457 Vitest, 5 E2E). Branch pushed for CI. Next: explain, then complete.

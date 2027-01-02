@@ -33,3 +33,9 @@ def test_razorpay_needs_both_keys(key_id: str, key_secret: str, setting: str) ->
 def test_test_keys_are_accepted_and_the_mock_needs_none() -> None:
     check_payment_settings("razorpay", "rzp_test_madeup", "secret-value")
     check_payment_settings("mock", "", "")
+
+
+@pytest.mark.parametrize("provider", ["Razorpay", "razor", ""])
+def test_an_unknown_provider_is_refused(provider: str) -> None:
+    with pytest.raises(ImproperlyConfigured, match="PAYMENT_PROVIDER must be"):
+        check_payment_settings(provider, "rzp_test_madeup", "secret-value")

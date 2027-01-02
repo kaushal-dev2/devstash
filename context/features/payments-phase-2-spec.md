@@ -114,6 +114,9 @@ Each slice is planned in detail only when it starts, so the plan can use what th
   - Razorpay's window insists on a mobile number. A made-up one (90000 90000) works, and our dialog says so.
   - Cards open the bank's page in a popup. A card payment completed locally with the new header (decision C).
   - The window offered UPI only as a QR code, with no field for `success@razorpay`, so the dialog gives only the test card.
+- **Review:**
+  - A closed window doesn't prove nothing was paid (UPI can finish later), so the dialog no longer says "Nothing was charged" and checks the plan every 5 seconds until Pro arrives or it's closed.
+  - An unknown `PAYMENT_PROVIDER` stops the app from starting, and a malformed answer from Razorpay is a 503 too.
 
 ## Depends on
 

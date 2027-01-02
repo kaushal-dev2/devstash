@@ -17,6 +17,8 @@ from billing.providers.base import PaymentState, PaymentsUnavailable
 logger = logging.getLogger(__name__)
 
 TIMEOUT_SECONDS = 10  # the package has no limit of its own
+# What we use of a payment. The rest holds the payer's email and phone.
+PAYMENT_FIELDS = ("id", "order_id", "amount", "currency", "status")
 
 
 class InvalidWebhook(Exception):
@@ -49,6 +51,7 @@ class RazorpayPaymentProvider:
                     },
                 },
             },
+            fields=("id",),
         )
         return order["id"]
 
@@ -68,7 +71,9 @@ class RazorpayPaymentProvider:
     def payment_state(
         self, payment_id: str, order_id: str, amount_paise: int, currency: str
     ) -> PaymentState:
-        payment = self._call(self._client.payment.fetch, payment_id)
+        payment = self._call(
+            self._client.payment.fetch, payment_id, fields=PAYMENT_FIELDS
+        )
         return self.state_of(payment, order_id, amount_paise, currency)
 
     @staticmethod
@@ -99,24 +104,28 @@ class RazorpayPaymentProvider:
             if message["event"] != "order.paid":
                 return None
             payment = message["payload"]["payment"]["entity"]
-            return {
-                key: payment[key]
-                for key in ("id", "order_id", "amount", "currency", "status")
-            }
+            return {field: payment[field] for field in PAYMENT_FIELDS}
         # ValueError covers text that isn't UTF-8 or JSON. `from None`: the original
         # error can quote the message, which holds the payer's email and phone.
         except (SignatureVerificationError, TypeError, ValueError, KeyError):
             raise InvalidWebhook from None
 
-    def _call(self, method: Callable[..., Any], argument: Any) -> dict[str, Any]:
-        """Call the API with a time limit, and turn every way it can fail into one."""
+    def _call(
+        self, method: Callable[..., Any], argument: Any, fields: tuple[str, ...]
+    ) -> dict[str, Any]:
+        """Call the API with a time limit and keep only `fields` of its answer. Turns
+        every way it can fail into one error."""
         try:
-            return method(argument, timeout=TIMEOUT_SECONDS)
+            answer = method(argument, timeout=TIMEOUT_SECONDS)
+            return {field: answer[field] for field in fields}
         except (
             requests.RequestException,
             BadRequestError,
             GatewayError,
             ServerError,
+            # An answer in a shape that we, or the package, didn't expect.
+            KeyError,
+            TypeError,
         ) as error:
             logger.warning("Razorpay failed: %s: %s", type(error).__name__, error)
             raise PaymentsUnavailable from error

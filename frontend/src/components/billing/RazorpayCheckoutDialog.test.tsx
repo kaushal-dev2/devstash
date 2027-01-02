@@ -137,8 +137,8 @@ describe('RazorpayCheckoutDialog', () => {
   })
 
   it.each([
-    [false, 'You closed the payment window. Nothing was charged.'],
-    [true, 'The payment failed. Nothing was charged.'],
+    [false, "The payment wasn't completed. If you did pay"],
+    [true, 'The payment failed. If you did pay'],
   ])('comes back after a closed window (failed: %s) and reuses the order', async (failed, text) => {
     mockPosts()
     await openDialog()
@@ -155,6 +155,24 @@ describe('RazorpayCheckoutDialog', () => {
     expect(windows[1].options.order_id).toBe('order_rzp_1')
     expect(callsTo('/api/billing/orders/')).toHaveLength(1)
     expect(callsTo('/api/billing/verify/')).toHaveLength(0)
+  })
+
+  it('shows Pro when a payment arrives after the window was closed', async () => {
+    mockPosts()
+    await openDialog()
+    await press('Continue to Razorpay')
+    vi.useFakeTimers()
+    try {
+      await act(async () => windows[0].options.modal.ondismiss())
+      // The webhook grants Pro on the server; nothing tells the browser.
+      vi.mocked(apiGet).mockResolvedValue(MOCK_PRO_ME)
+      await act(async () => vi.advanceTimersByTimeAsync(5_100))
+    } finally {
+      vi.useRealTimers()
+    }
+
+    expect(await screen.findByText(/^You have Pro until/)).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
   it('checks a pending payment again instead of paying twice', async () => {

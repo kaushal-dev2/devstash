@@ -2,6 +2,7 @@ import { Loader2 } from 'lucide-react'
 import { useState } from 'react'
 
 import { FormAlert } from '@/components/auth/FormFields'
+import type { CheckoutDialogProps } from '@/components/billing/checkoutDialog'
 import { CheckoutNotice } from '@/components/billing/CheckoutNotice'
 import { Button } from '@/components/ui/button'
 import {
@@ -14,18 +15,7 @@ import {
 } from '@/components/ui/dialog'
 import { useConfirmPayment, useMockPay } from '@/hooks/useCheckout'
 import { formatPaise } from '@/lib/format'
-import type { MockPayInput, Order } from '@/types/plan'
-
-export interface CheckoutDialogProps {
-  order: Order
-  onClose: () => void
-  /** Start again with a new order, since this one is finished. */
-  onTryAgain: () => void
-  /** Whether that new order is being made. */
-  retrying: boolean
-  /** Why that new order was refused. */
-  retryError?: string
-}
+import type { MockPayInput } from '@/types/plan'
 
 /** Stands in for a real checkout: the user picks how the payment goes. */
 export function MockCheckoutDialog({
