@@ -54,15 +54,15 @@ Step 30 built the upload and download endpoints, but nothing in the app uses the
 
 ## Acceptance criteria
 
-- [ ] A PNG uploaded from the dialog appears in the gallery, opens in the drawer and downloads. A PDF does the same through the file list.
-- [ ] Drag and drop, clicking and the keyboard all choose a file.
-- [ ] A file that is too big or has the wrong extension is refused before sending. An HTML file renamed `.png` shows the server's error under the file box.
-- [ ] The 429 and `storage_full` answers each show a clear message, and the dialog keeps what was typed.
-- [ ] The notice shows on both pages and in the dialog. The badge shows on cards, rows and the drawer, and counts down.
-- [ ] An upload that expires while on screen disappears without a reload.
-- [ ] Editing an upload shows no Content field, and its tags and collections can be changed.
-- [ ] Works at desktop and mobile widths, with no console errors.
-- [ ] Lint, Vitest, the build, `npm run e2e` (with a new upload test) and CI pass.
+- [x] A PNG uploaded from the dialog appears in the gallery, opens in the drawer and downloads. A PDF does the same through the file list.
+- [x] Drag and drop, clicking and the keyboard all choose a file.
+- [x] A file that is too big or has the wrong extension is refused before sending. An HTML file renamed `.png` shows the server's error under the file box.
+- [x] The 429 and `storage_full` answers each show a clear message, and the dialog keeps what was typed.
+- [x] The notice shows on both pages and in the dialog. The badge shows on cards, rows and the drawer, and counts down.
+- [x] An upload that expires while on screen disappears without a reload.
+- [x] Editing an upload shows no Content field, and its tags and collections can be changed.
+- [x] Works at desktop and mobile widths, with no console errors.
+- [x] Lint, Vitest, the build, `npm run e2e` (with a new upload test) and CI pass.
 - [ ] After the deploy, one real upload and download work on the live site.
 
 ## Slices
