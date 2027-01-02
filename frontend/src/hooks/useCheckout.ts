@@ -31,6 +31,12 @@ export function useVerifyPayment() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (input: VerifyInput) => apiPost<Me>('/api/billing/verify/', input),
-    onSuccess: (me) => queryClient.setQueryData(queryKeys.me, me),
+    onSuccess: async (me) => {
+      // An older answer still on its way must not put the old plan back.
+      await queryClient.cancelQueries({ queryKey: queryKeys.me })
+      queryClient.setQueryData(queryKeys.me, me)
+    },
+    // Only the answer may have been lost: ask whether Pro was granted after all.
+    onError: () => void queryClient.invalidateQueries({ queryKey: queryKeys.me }),
   })
 }

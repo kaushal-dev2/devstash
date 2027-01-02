@@ -136,6 +136,30 @@ describe('MockCheckoutDialog', () => {
     expect(callsTo('/api/billing/verify/')[0][1]).toMatchObject({ order_id: 'order_2' })
   })
 
+  it('shows in the dialog why trying again was refused', async () => {
+    const order = { provider: 'mock', order_id: 'order_1', amount_paise: 100_000, currency: 'INR' }
+    mockPosts({ orders: [order, new ApiError('x', { status: 429 })], pay: [FAILED] })
+    await openCheckout()
+
+    await press('Simulate failure')
+    await press('Try again')
+
+    expect(await screen.findByText(/hourly order limit/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeEnabled()
+    expect(toast.error).not.toHaveBeenCalled()
+  })
+
+  it('shows Pro when it was granted but the answer was lost', async () => {
+    mockPosts({ pay: [PAYMENT], verify: [OFFLINE] })
+    await openCheckout()
+    vi.mocked(apiGet).mockImplementation((() => Promise.resolve(MOCK_PRO_ME)) as typeof apiGet)
+
+    await press('Simulate success')
+
+    expect(await screen.findByText(/^You have Pro until/)).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
   it('checks the same payment again when the answer is lost', async () => {
     mockPosts({ pay: [PAYMENT], verify: [OFFLINE, MOCK_PRO_ME] })
     await openCheckout()

@@ -422,6 +422,7 @@ All endpoints live under `/api/` and require a signed-in user unless marked publ
 | POST | `/api/ai/suggest-tags/`, `/api/ai/describe/`, `/api/ai/explain/`, `/api/ai/optimize-prompt/` | AI skeleton |
 | GET | `/api/billing/plans/` | Plans and prices in INR (public) |
 | POST | `/api/billing/orders/` | Create an order for the Pro plan |
+| POST | `/api/billing/mock/pay/` | Simulate the bank; 404 unless the provider is `mock` |
 | POST | `/api/billing/verify/` | Verify the payment signature, then grant Pro |
 | POST | `/api/billing/webhooks/razorpay/` | Razorpay test-mode webhook (public, signature-checked) |
 | — | `/_allauth/browser/v1/...` | Auth: signup, login, logout, session, verify email, reset password, GitHub |

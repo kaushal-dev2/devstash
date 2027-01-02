@@ -25,10 +25,18 @@ interface MockCheckoutDialogProps {
   onTryAgain: () => void
   /** Whether that new order is being made. */
   retrying: boolean
+  /** Why that new order was refused. */
+  retryError?: string
 }
 
 /** Stands in for a real checkout: the user picks how the payment goes. */
-export function MockCheckoutDialog({ order, onClose, onTryAgain, retrying }: MockCheckoutDialogProps) {
+export function MockCheckoutDialog({
+  order,
+  onClose,
+  onTryAgain,
+  retrying,
+  retryError,
+}: MockCheckoutDialogProps) {
   const mockPay = useMockPay()
   const verifyPayment = useVerifyPayment()
   // A payment that was made; kept so a lost answer can be checked, not paid again.
@@ -87,7 +95,7 @@ export function MockCheckoutDialog({ order, onClose, onTryAgain, retrying }: Moc
             don&apos;t need a card. Choose how the payment goes.
           </span>
         </p>
-        <FormAlert message={message} />
+        <FormAlert message={retryError ?? message} />
         {busy && (
           <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
             <Loader2 className="size-4 animate-spin" aria-hidden="true" />

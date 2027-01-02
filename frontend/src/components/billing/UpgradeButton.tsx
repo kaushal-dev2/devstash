@@ -22,7 +22,10 @@ export function UpgradeButton({ plan }: UpgradeButtonProps) {
   function startOrder() {
     createOrder.mutate(undefined, {
       onSuccess: setOrder,
-      onError: (error) => toast.error(orderErrorText(error)),
+      // With the checkout open (Try again), the dialog shows the error instead.
+      onError: (error) => {
+        if (!order) toast.error(orderErrorText(error))
+      },
     })
   }
 
@@ -40,6 +43,7 @@ export function UpgradeButton({ plan }: UpgradeButtonProps) {
           onClose={() => setOrder(null)}
           onTryAgain={startOrder}
           retrying={createOrder.isPending}
+          retryError={createOrder.error ? orderErrorText(createOrder.error) : undefined}
         />
       )}
     </>

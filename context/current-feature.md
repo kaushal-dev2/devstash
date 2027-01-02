@@ -31,4 +31,4 @@ In Progress
 
 ## Last step
 
-Slice 3 committed (501 pytest, 446 Vitest, 5 Playwright). Next: the review.
+Reviewed: no bugs, three nits fixed (501 pytest, 448 Vitest, 5 Playwright). Next: the explanation, then complete.
