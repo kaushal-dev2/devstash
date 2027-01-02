@@ -73,8 +73,8 @@ Step 35 built the whole upgrade against a pretend bank. This step connects a rea
 - [x] Razorpay being down gives a clear message and saves nothing.
 - [x] The key secret and webhook secret appear in no response, log or frontend bundle.
 - [x] The mock still works, and is still the default.
-- [ ] Works at desktop and mobile widths. All checks, E2E and CI pass.
-- [ ] After the deploy, a test payment works on the live site, and its webhook arrives.
+- [x] Works at desktop and mobile widths. All checks, E2E and CI pass.
+- [x] After the deploy, a test payment works on the live site, and its webhook arrives.
 
 ## Slices
 
@@ -117,6 +117,8 @@ Each slice is planned in detail only when it starts, so the plan can use what th
 - **Review:**
   - A closed window doesn't prove nothing was paid (UPI can finish later), so the dialog no longer says "Nothing was charged" and checks the plan every 5 seconds until Pro arrives or it's closed.
   - An unknown `PAYMENT_PROVIDER` stops the app from starting, and a malformed answer from Razorpay is a 503 too.
+- **Live (2027-01-02):** a test payment on the live site. Razorpay's webhook was answered 200 about 11 seconds before the browser's check, also 200.
+- **Phone preview (not our bug):** in the dev tools' device toolbar (Chrome and Edge 159), Razorpay's window fills only 1/DPR of the screen: half at DPR 2, a third at DPR 3. Any frame from another site does the same, shown with a plain page without our code or Razorpay's. In a 390 px window with a true DPR of 3 and no emulation it fills the screen. To preview the checkout, set the DPR to 1 or use a real phone. Not yet tried on a physical phone.
 
 ## Depends on
 
