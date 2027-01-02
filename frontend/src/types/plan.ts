@@ -32,3 +32,30 @@ export interface Me {
   pro_until: string | null
   usage: Usage
 }
+
+/** POST /api/billing/orders/. */
+export interface Order {
+  provider: string
+  order_id: string
+  amount_paise: number
+  currency: string
+}
+
+/** POST /api/billing/mock/pay/. */
+export interface MockPayInput {
+  order_id: string
+  outcome: 'success' | 'failure'
+}
+
+/** What the mock bank answers; both null when the payment failed. */
+export interface MockPayResult {
+  payment_id: string | null
+  signature: string | null
+}
+
+/** POST /api/billing/verify/. It answers with `Me`. */
+export interface VerifyInput {
+  order_id: string
+  payment_id: string
+  signature: string
+}

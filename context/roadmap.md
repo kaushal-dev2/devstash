@@ -79,9 +79,9 @@ I own this order. Re-order it any time a feature teaches me something.
 | 32 | ~~Export and import~~: moved to S10 (2026-12-29) | moved | — | — | — |
 | 33 | ~~AI skeleton~~: moved to S11 (2026-12-29) | moved | — | — | — |
 | 34 | Plans and limits: `/api/me/` (plan and usage; from step 15), `pro_until`, free-tier limits (50 items, 3 collections; files and images open to everyone and not counted), INR plans endpoint, `/upgrade` page with ₹1,000/year | done | 13, 31 | M | plans-limits-spec |
-| 35 | Payments phase 1: `billing` app, `Payment` model, provider interface, mock provider with simulated checkout, orders + verify endpoints | next | 34 | M | payments-phase-1-spec |
+| 35 | Payments phase 1: `billing` app, `Payment` model, provider interface, mock provider with simulated checkout, orders + verify endpoints | done | 34 | M | payments-phase-1-spec |
 | 36 | ~~Research: Razorpay test mode~~: becomes the first slice of 37 (2026-12-29) | merged | — | — | — |
-| 37 | Payments phase 2: research slice first (test keys, Orders API, Checkout, signature verification, webhooks, test cards and UPI → `docs/razorpay-plan.md`, from step 36), then Razorpay test-mode provider, Checkout in the browser, server signature check, webhook, refuse `rzp_live_` keys | backlog | 35 | M | payments-phase-2-spec |
+| 37 | Payments phase 2: research slice first (test keys, Orders API, Checkout, signature verification, webhooks, test cards and UPI → `docs/razorpay-plan.md`, from step 36), then Razorpay test-mode provider, Checkout in the browser, server signature check, webhook, refuse `rzp_live_` keys | next | 35 | M | payments-phase-2-spec |
 
 ### Phase 7 · Launch (gate: production verified)
 

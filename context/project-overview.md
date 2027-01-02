@@ -422,6 +422,7 @@ All endpoints live under `/api/` and require a signed-in user unless marked publ
 | POST | `/api/ai/suggest-tags/`, `/api/ai/describe/`, `/api/ai/explain/`, `/api/ai/optimize-prompt/` | AI skeleton |
 | GET | `/api/billing/plans/` | Plans and prices in INR (public) |
 | POST | `/api/billing/orders/` | Create an order for the Pro plan |
+| POST | `/api/billing/mock/pay/` | Simulate the bank; 404 unless the provider is `mock` |
 | POST | `/api/billing/verify/` | Verify the payment signature, then grant Pro |
 | POST | `/api/billing/webhooks/razorpay/` | Razorpay test-mode webhook (public, signature-checked) |
 | — | `/_allauth/browser/v1/...` | Auth: signup, login, logout, session, verify email, reset password, GitHub |
@@ -529,7 +530,7 @@ The upgrade flow works end to end, but no real money can move.
 | AI features (coming soon) | ❌ | ✅ |
 | JSON export and import | ✅ | ✅ |
 
-- Pro is a one-time payment of ₹1,000 for 12 months (`pro_until` = now + 365 days). No auto-renew.
+- Pro is a one-time payment of ₹1,000 for 12 months (`pro_until` = now + 365 days, or 365 days after the current `pro_until` if that is later). No auto-renew.
 - The price lives in one place on the server: `PRO_PRICE_PAISE = 100000`. The browser never sends an amount.
 - The free-tier limits are settings (`FREE_ITEM_LIMIT`, `FREE_COLLECTION_LIMIT`), so they can be loosened during development.
 - Limits apply to creating only. When Pro ends, nothing is deleted and everything can still be edited.

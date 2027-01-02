@@ -93,7 +93,7 @@ AI, payments and file storage use the same pattern:
 - `IsAuthenticated` is the default permission. A public view sets `permission_classes = [AllowAny]` with a one-line comment saying why.
 - Validation happens in serializers (`validate_<field>`, `validate`). Views don't validate.
 - Use separate serializers when input and output differ (`ItemWriteSerializer`, `ItemSerializer`).
-- Rate limits use `ScopedRateThrottle` with scope names defined in settings. One exception: the upload throttle (`stash/throttles.py`) counts the user's upload rows in the database, because DRF's cache is separate on each Vercel instance (`docs/file-storage-plan.md`).
+- Rate limits use `ScopedRateThrottle` with scope names defined in settings. Two exceptions: the upload and order throttles (`stash/throttles.py`, `billing/throttles.py`) count the user's rows in the database, because DRF's cache is separate on each Vercel instance (`docs/file-storage-plan.md`).
 - Add `@extend_schema` to every custom action and non-model view, so Swagger stays correct.
 
 ### URLs and JSON
@@ -111,7 +111,7 @@ AI, payments and file storage use the same pattern:
 | Invalid input | 400 | DRF field errors: `{"field": ["message"]}` |
 | Signed out | 403 | DRF's default with session auth |
 | Another user's object | 404 | `{"detail": "Not found."}` |
-| Business rule refused | 403 | `{"code": "pro_required" \| "limit_reached", "detail": "..."}` |
+| Business rule refused | 403 | `{"code": "pro_required" \| "limit_reached" \| "already_pro", "detail": "..."}` |
 | Too many requests | 429 | DRF throttle message |
 | Feature not switched on | 503 | `{"code": "ai_not_available", "detail": "..."}` |
 
