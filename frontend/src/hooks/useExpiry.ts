@@ -16,9 +16,10 @@ function nextDelay(end: number): number {
   return MINUTE_MS
 }
 
-/** Everything that lists or counts items; the expired one is gone from all of it. */
+/** Everything that shows or counts items; the expired one is gone from all of it. An
+ * open drawer's item refetches too, and its 404 tells the drawer. */
 function refreshAfterExpiry(queryClient: QueryClient): void {
-  void queryClient.invalidateQueries({ queryKey: queryKeys.items.lists })
+  void queryClient.invalidateQueries({ queryKey: queryKeys.items.all })
   void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard })
   void queryClient.invalidateQueries({ queryKey: queryKeys.itemTypes })
   void queryClient.invalidateQueries({ queryKey: queryKeys.collections.all })

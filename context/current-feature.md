@@ -21,7 +21,7 @@ In Progress
 
 - [x] 1. Upload from the dialog
 - [x] 2. Pages and expiry: gallery, file list, notice, badges, refetch on expiry
-- [ ] 3. Drawer and wrap-up: preview, Download, edit form, E2E, browser check
+- [x] 3. Drawer and wrap-up: preview, Download, edit form, E2E, browser check
 
 ## Notes
 
@@ -31,4 +31,4 @@ In Progress
 
 ## Last step
 
-Slice 2 committed; slice 3 planned, waiting for approval.
+All slices committed. Next: /feature review.

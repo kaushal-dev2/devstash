@@ -1,5 +1,5 @@
 // Adapted from DevStash by Brad Traversy, MIT License.
-import { Calendar, Check, Copy, FolderOpen, Pencil, Pin, Star, Tag, Trash2 } from 'lucide-react'
+import { Calendar, Check, Copy, Download, FolderOpen, Pencil, Pin, Star, Tag, Trash2 } from 'lucide-react'
 import { createElement, type ComponentType, type ReactNode, useState } from 'react'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
@@ -9,7 +9,9 @@ import { CodeEditor } from '@/components/items/CodeEditor'
 import { EditorHeader } from '@/components/items/EditorHeader'
 import { LazyMarkdownView } from '@/components/items/LazyMarkdownView'
 import { DeleteItemDialog } from '@/components/items/DeleteItemDialog'
+import { ExpiryBadge } from '@/components/items/ExpiryBadge'
 import { ItemEditForm } from '@/components/items/ItemEditForm'
+import { UploadSection } from '@/components/items/UploadSection'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
@@ -25,7 +27,8 @@ import { useCopy } from '@/hooks/useCopy'
 import { useItem, useToggleItemFavorite, useToggleItemPin } from '@/hooks/useItems'
 import { toFormErrors } from '@/lib/formErrors'
 import { formatLongDate } from '@/lib/format'
-import { getItemTypeIcon, typePluralLabel } from '@/lib/itemTypes'
+import { getItemTypeIcon, isUploadType, typeLabel, typePluralLabel } from '@/lib/itemTypes'
+import { downloadUrl } from '@/lib/uploads'
 import { cn } from '@/lib/utils'
 import type { ItemDetail } from '@/types/item'
 
@@ -42,6 +45,8 @@ interface ItemDrawerProps {
 
 export function ItemDrawer({ itemId, onClose, onClosed }: ItemDrawerProps) {
   const { data: item, error, isPending } = useItem(itemId)
+  // A refetch that finds the item gone (an expired upload, say) still keeps the old data.
+  const missing = isMissing(error)
 
   return (
     <Sheet open={itemId !== null} onOpenChange={(open) => !open && onClose()}>
@@ -54,7 +59,7 @@ export function ItemDrawer({ itemId, onClose, onClosed }: ItemDrawerProps) {
           onClosed?.()
         }}
       >
-        {item ? (
+        {item && !missing ? (
           // Keyed by id, so edit mode and the delete dialog reset for each item.
           <ItemPanel key={item.id} item={item} onDeleted={onClose} onLeave={onClose} />
         ) : isPending ? (
@@ -90,12 +95,16 @@ function DrawerSkeleton() {
   )
 }
 
+function isMissing(error: Error | null): boolean {
+  return error instanceof ApiError && error.status === 404
+}
+
 interface DrawerErrorProps {
   error: Error | null
 }
 
 function DrawerError({ error }: DrawerErrorProps) {
-  const missing = error instanceof ApiError && error.status === 404
+  const missing = isMissing(error)
   return (
     <SheetHeader className="p-6">
       <SheetTitle>{missing ? 'Item not found' : 'Something went wrong'}</SheetTitle>
@@ -149,13 +158,18 @@ interface ItemViewProps {
 }
 
 function ItemView({ item, onEdit, onDelete, onLeave }: ItemViewProps) {
+  const isUpload = isUploadType(item.item_type.name)
   return (
     <>
       <ItemHeader item={item} />
       <div className="flex flex-wrap items-center gap-1 px-6 py-3">
         <FavoriteAction item={item} />
         <PinAction item={item} />
-        <CopyAction text={item.content || item.url || item.title} />
+        {isUpload ? (
+          <DownloadAction itemId={item.id} />
+        ) : (
+          <CopyAction text={item.content || item.url || item.title} />
+        )}
         <Button variant="ghost" size="sm" onClick={onEdit}>
           <Pencil className="size-4" aria-hidden="true" />
           Edit
@@ -175,6 +189,11 @@ function ItemView({ item, onEdit, onDelete, onLeave }: ItemViewProps) {
         {item.description && (
           <Section title="Description">
             <p className="text-base">{item.description}</p>
+          </Section>
+        )}
+        {isUpload && (
+          <Section title={typeLabel(item.item_type.name)}>
+            <UploadSection item={item} />
           </Section>
         )}
         {item.content && (
@@ -259,6 +278,7 @@ function ItemHeader({ item }: ItemProps) {
           <div className="flex flex-wrap gap-1.5">
             <Badge variant="secondary">{typePluralLabel(item.item_type.name)}</Badge>
             {item.language && <Badge variant="outline">{item.language}</Badge>}
+            {item.expires_at && <ExpiryBadge expiresAt={item.expires_at} />}
           </div>
         </div>
       </div>
@@ -345,6 +365,22 @@ function CopyAction({ text }: CopyActionProps) {
         <Copy className="size-4" aria-hidden="true" />
       )}
       {copied ? 'Copied' : 'Copy'}
+    </Button>
+  )
+}
+
+interface DownloadActionProps {
+  itemId: string
+}
+
+/** A plain link: the browser does the download, with the name the server sends. */
+function DownloadAction({ itemId }: DownloadActionProps) {
+  return (
+    <Button variant="ghost" size="sm" asChild>
+      <a href={downloadUrl(itemId)} download>
+        <Download className="size-4" aria-hidden="true" />
+        Download
+      </a>
     </Button>
   )
 }

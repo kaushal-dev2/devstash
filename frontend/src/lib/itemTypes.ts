@@ -55,7 +55,7 @@ export function isUploadType(name: string): name is UploadType {
 /** Which fields a type's form shows. */
 export function typeFields(name: string): { content: boolean; language: boolean; url: boolean } {
   return {
-    content: name !== 'link',
+    content: name !== 'link' && !isUploadType(name),
     language: name === 'snippet' || name === 'command',
     url: name === 'link',
   }

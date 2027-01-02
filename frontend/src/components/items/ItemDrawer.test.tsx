@@ -263,3 +263,69 @@ describe('ItemDrawer', () => {
   })
 })
 
+describe('ItemDrawer for uploads', () => {
+  function makeUpload(type: 'file' | 'image', msLeft = 42.5 * 60_000): ItemDetail {
+    return makeDetail({
+      title: 'Login page',
+      content: '',
+      language: '',
+      content_type: 'FILE',
+      item_type: { name: type, icon: 'File', color: '#6b7280' },
+      file_name: type === 'image' ? 'login.png' : 'notes.pdf',
+      file_size: 2048,
+      expires_at: new Date(Date.now() + msLeft).toISOString(),
+    })
+  }
+
+  it('shows an image with its name, size and time left', async () => {
+    apiGetMock.mockResolvedValue(makeUpload('image'))
+    renderDrawer()
+
+    const drawer = await screen.findByRole('dialog', { name: 'Login page' })
+    expect(within(drawer).getByRole('img', { name: 'Login page' })).toHaveAttribute(
+      'src',
+      '/api/items/item-1/download/',
+    )
+    expect(within(drawer).getByText('login.png')).toBeInTheDocument()
+    expect(within(drawer).getByText('2 KB')).toBeInTheDocument()
+    expect(within(drawer).getByText('Deletes in 42 min')).toBeInTheDocument()
+  })
+
+  it('offers Download instead of Copy, and no preview for a file', async () => {
+    apiGetMock.mockResolvedValue(makeUpload('file'))
+    renderDrawer()
+
+    const drawer = await screen.findByRole('dialog', { name: 'Login page' })
+    expect(within(drawer).getByRole('link', { name: 'Download' })).toHaveAttribute(
+      'href',
+      '/api/items/item-1/download/',
+    )
+    expect(within(drawer).queryByRole('button', { name: 'Copy' })).not.toBeInTheDocument()
+    expect(within(drawer).queryByRole('img')).not.toBeInTheDocument()
+    expect(within(drawer).getByText('notes.pdf')).toBeInTheDocument()
+  })
+
+  it('edits an upload without a Content field', async () => {
+    apiGetMock.mockResolvedValue(makeUpload('file'))
+    renderDrawer()
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit' }))
+
+    expect(screen.getByLabelText('Tags')).toBeInTheDocument()
+    expect(screen.getByLabelText('Collections')).toBeInTheDocument()
+    expect(screen.queryByText('Content')).not.toBeInTheDocument()
+  })
+
+  it('says the item is gone when it expires while open', async () => {
+    // Expired already, so the refetch comes as soon as the 2 second wait is over.
+    apiGetMock.mockResolvedValueOnce(makeUpload('image', -1_500))
+    apiGetMock.mockRejectedValue(new ApiError('Not found.', { status: 404 }))
+    renderDrawer()
+    await screen.findByRole('dialog', { name: 'Login page' })
+
+    expect(
+      await screen.findByRole('dialog', { name: 'Item not found' }, { timeout: 3_000 }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('img')).not.toBeInTheDocument()
+  })
+})

@@ -26,9 +26,9 @@ function renderMinutes(msLeft: number) {
       <QueryClientProvider client={client}>{children}</QueryClientProvider>
     ),
   })
-  /** How many times the item lists were asked for again. */
+  /** How many times the items were asked for again. */
   const refetches = () =>
-    invalidate.mock.calls.filter(([filters]) => filters?.queryKey === queryKeys.items.lists).length
+    invalidate.mock.calls.filter(([filters]) => filters?.queryKey === queryKeys.items.all).length
   return { ...view, refetches }
 }
 
