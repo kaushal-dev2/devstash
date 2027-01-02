@@ -17,7 +17,7 @@ beforeEach(() => {
 })
 
 describe('UpgradePage', () => {
-  it("shows a free user's usage and both plans, with checkout to come", async () => {
+  it("shows a free user's usage and both plans, with a way to upgrade", async () => {
     mockApiGetByPath()
     renderWithQueryClient(<UpgradePage />)
 
@@ -37,7 +37,7 @@ describe('UpgradePage', () => {
     expect(within(pro).getByText('₹1,000')).toBeInTheDocument()
     expect(within(pro).getByText('for a year')).toBeInTheDocument()
     expect(within(pro).getByText('Unlimited items')).toBeInTheDocument()
-    expect(within(pro).getByRole('button', { name: 'Checkout coming soon' })).toBeDisabled()
+    expect(within(pro).getByRole('button', { name: 'Upgrade to Pro, ₹1,000' })).toBeEnabled()
   })
 
   it('takes prices and limits from the API', async () => {

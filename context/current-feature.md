@@ -2,7 +2,7 @@
 
 ## Status
 
-Planning
+In Progress
 
 ## Spec
 
@@ -20,7 +20,7 @@ Planning
 
 - [x] 1. Orders: model, migration, admin, provider, orders endpoint with its rate limit
 - [x] 2. Paying and verifying: mock pay and verify endpoints, granting Pro
-- [ ] 3. Checkout in the app: button, dialog, E2E test, browser check
+- [x] 3. Checkout in the app: button, dialog, E2E test, browser check
 
 ## Notes
 
@@ -31,4 +31,4 @@ Planning
 
 ## Last step
 
-Slice 2 committed (501 pytest). Planning slice 3. Waiting for approval of its plan.
+Slice 3 committed (501 pytest, 446 Vitest, 5 Playwright). Next: the review.

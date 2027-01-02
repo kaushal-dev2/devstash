@@ -2,6 +2,7 @@
 import { Sparkles } from 'lucide-react'
 
 import { PlanCard } from '@/components/billing/PlanCard'
+import { UpgradeButton } from '@/components/billing/UpgradeButton'
 import { Button } from '@/components/ui/button'
 import { useMe } from '@/hooks/useMe'
 import { usePlans } from '@/hooks/usePlans'
@@ -57,14 +58,7 @@ function PlanAction({ plan, me }: PlanActionProps) {
       </p>
     )
   }
-  if (plan.id === 'pro') {
-    // TODO(35): start the checkout.
-    return (
-      <Button className="w-full" disabled>
-        Checkout coming soon
-      </Button>
-    )
-  }
+  if (plan.id === 'pro') return <UpgradeButton plan={plan} />
   if (me.plan === 'pro') return null
   return (
     <Button variant="outline" className="w-full" disabled>

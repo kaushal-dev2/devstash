@@ -10,7 +10,7 @@ async function submitNewCollection(page: Page, name: string) {
   return dialog
 }
 
-test('a free user is stopped at the 4th collection and sent to the plans', async ({ page }) => {
+test('a free user is stopped at the 4th collection, upgrades and creates it', async ({ page }) => {
   await registerFreshUser(page)
 
   for (const name of ['One', 'Two', 'Three']) {
@@ -26,5 +26,19 @@ test('a free user is stopped at the 4th collection and sent to the plans', async
 
   await expect(page.getByRole('heading', { name: 'Plans' })).toBeVisible()
   await expect(page.getByText(/0 of 50 items and 3 of 3 collections/)).toBeVisible()
-  await expect(page.getByRole('region', { name: 'Pro' })).toContainText('₹1,000')
+
+  // A failed payment first: still on Free, with another try.
+  await page.getByRole('button', { name: 'Upgrade to Pro, ₹1,000' }).click()
+  const checkout = page.getByRole('dialog', { name: 'Upgrade to Pro' })
+  await checkout.getByRole('button', { name: 'Simulate failure' }).click()
+  await expect(checkout.getByRole('alert')).toContainText('Nothing was charged')
+  await checkout.getByRole('button', { name: 'Try again' }).click()
+  await checkout.getByRole('button', { name: 'Simulate success' }).click()
+
+  await expect(page.getByText(/^You have Pro until/)).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByRole('link', { name: 'Upgrade' })).toHaveCount(0)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+
+  await submitNewCollection(page, 'Four')
+  await expect(page.getByRole('main').getByRole('heading', { name: 'Four' })).toBeVisible()
 })
