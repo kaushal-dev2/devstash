@@ -64,15 +64,15 @@ Step 35 built the whole upgrade against a pretend bank. This step connects a rea
 ## Acceptance criteria
 
 - [x] `docs/razorpay-plan.md` exists, answers every research question with sources, and is approved.
-- [ ] Locally, a free user pays in Razorpay's test checkout and becomes Pro for a year.
-- [ ] A failed or closed checkout leaves the user on Free and lets them try again.
-- [ ] A forged signature, on verify or the webhook, never grants Pro.
-- [ ] The browser check and the webhook for one payment, in either order or at the same moment, grant one year.
-- [ ] The webhook alone grants Pro when the browser never comes back.
-- [ ] The app won't start with an `rzp_live_` key.
-- [ ] Razorpay being down gives a clear message and saves nothing.
-- [ ] The key secret and webhook secret appear in no response, log or frontend bundle.
-- [ ] The mock still works, and is still the default.
+- [x] Locally, a free user pays in Razorpay's test checkout and becomes Pro for a year.
+- [x] A failed or closed checkout leaves the user on Free and lets them try again.
+- [x] A forged signature, on verify or the webhook, never grants Pro.
+- [x] The browser check and the webhook for one payment, in either order or at the same moment, grant one year.
+- [x] The webhook alone grants Pro when the browser never comes back.
+- [x] The app won't start with an `rzp_live_` key.
+- [x] Razorpay being down gives a clear message and saves nothing.
+- [x] The key secret and webhook secret appear in no response, log or frontend bundle.
+- [x] The mock still works, and is still the default.
 - [ ] Works at desktop and mobile widths. All checks, E2E and CI pass.
 - [ ] After the deploy, a test payment works on the live site, and its webhook arrives.
 
@@ -109,6 +109,11 @@ Each slice is planned in detail only when it starts, so the plan can use what th
   - A `.env` line written `NAME: value` made django-environ log the whole line, test keys included. `config/env_log.py` now hides the contents, and the exposed secret was rotated.
   - `RAZORPAY_WEBHOOK_SECRET` moves to slice 3, with the webhook that uses it.
   - Razorpay accepts automatic capture with `automatic_expiry_period` and `refund_speed` (checked with a real test order).
+- **Slice 3:** a missing webhook secret answers 503 and logs an error, so Razorpay keeps retrying for 24 hours while it's fixed.
+- **Slice 4:**
+  - Razorpay's window insists on a mobile number. A made-up one (90000 90000) works, and our dialog says so.
+  - Cards open the bank's page in a popup. A card payment completed locally with the new header (decision C).
+  - The window offered UPI only as a QR code, with no field for `success@razorpay`, so the dialog gives only the test card.
 
 ## Depends on
 

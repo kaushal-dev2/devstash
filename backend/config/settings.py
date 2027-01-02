@@ -233,6 +233,12 @@ SPECTACULAR_SETTINGS = {
 }
 
 
+# Django's default, same-origin, also cuts off windows that DevStash itself opens, so a
+# bank's page opened from Razorpay's checkout could never answer. This still isolates
+# DevStash from sites that open it (docs/razorpay-plan.md, question 7).
+SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin-allow-popups"
+
+
 # HTTPS, on whenever DEBUG is off (production). Tests read DEBUG from .env when
 # settings load, so these stay off in local test runs; a test run with DEBUG off
 # at load time (CI, say) would see every request redirected to HTTPS.

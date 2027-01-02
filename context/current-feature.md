@@ -2,7 +2,7 @@
 
 ## Status
 
-Planning
+In Progress
 
 ## Spec
 
@@ -23,7 +23,7 @@ Planning
 - [x] 1. Research: `docs/razorpay-plan.md` (docs only)
 - [x] 2. Razorpay on the server: settings and key checks, provider, orders and verify
 - [x] 3. Webhook: endpoint, signature check, shared granting function
-- [ ] 4. Checkout in the app: test-mode dialog, Razorpay's window, browser check with a real test payment
+- [x] 4. Checkout in the app: test-mode dialog, Razorpay's window, browser check with a real test payment
 
 ## Notes
 
@@ -36,4 +36,4 @@ Planning
 
 ## Last step
 
-Slice 3 committed (561 pytest). Planning slice 4. Waiting for approval of its plan.
+Slice 4 committed. All four slices are done (561 pytest, 456 Vitest, 5 E2E, one paid test payment in the browser). Next: the review.

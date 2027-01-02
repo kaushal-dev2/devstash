@@ -26,6 +26,8 @@ def test_page_routes_get_index_html(built_frontend: Path, path: str) -> None:
     assert response.status_code == 200
     assert response.content.decode() == INDEX_HTML
     assert "no-cache" in response["Cache-Control"]
+    # Razorpay's checkout opens bank pages in a popup, which must be able to answer.
+    assert response["Cross-Origin-Opener-Policy"] == "same-origin-allow-popups"
 
 
 @pytest.mark.parametrize(

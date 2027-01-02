@@ -35,10 +35,12 @@ export interface Me {
 
 /** POST /api/billing/orders/. */
 export interface Order {
-  provider: string
+  provider: 'mock' | 'razorpay'
   order_id: string
   amount_paise: number
   currency: string
+  /** Razorpay's public key, which opens its window. Null for the mock. */
+  key_id: string | null
 }
 
 /** POST /api/billing/mock/pay/. */
