@@ -1,6 +1,7 @@
 // Adapted from DevStash by Brad Traversy, MIT License.
 import { Check, Sparkles } from 'lucide-react'
 
+import { FadeIn } from '@/components/homepage/FadeIn'
 import { SectionHeading } from '@/components/homepage/SectionHeading'
 
 const PLANNED = [
@@ -33,7 +34,7 @@ export function AISection() {
   return (
     <section className="py-20 md:py-28">
       <div className="mx-auto grid max-w-6xl items-center gap-10 px-6 md:grid-cols-2 md:gap-16">
-        <div>
+        <FadeIn>
           <span className="mb-5 inline-block rounded-full bg-amber-500 px-3 py-1 text-xs font-bold tracking-wide text-black uppercase">
             Coming soon
           </span>
@@ -49,8 +50,10 @@ export function AISection() {
               </li>
             ))}
           </ul>
-        </div>
-        <CodeExample />
+        </FadeIn>
+        <FadeIn className="min-w-0">
+          <CodeExample />
+        </FadeIn>
       </div>
     </section>
   )
@@ -58,7 +61,7 @@ export function AISection() {
 
 function CodeExample() {
   return (
-    <figure className="min-w-0 overflow-hidden rounded-xl border border-border bg-card">
+    <figure className="overflow-hidden rounded-xl border border-border bg-card">
       <div className="flex items-center justify-between border-b border-border bg-muted/50 px-4 py-3">
         <div className="flex gap-2" aria-hidden="true">
           <span className="size-3 rounded-full bg-red-500" />

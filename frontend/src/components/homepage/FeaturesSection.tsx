@@ -9,6 +9,7 @@ import {
   Terminal,
 } from 'lucide-react'
 
+import { FadeIn } from '@/components/homepage/FadeIn'
 import { SectionHeading } from '@/components/homepage/SectionHeading'
 
 interface Feature {
@@ -66,17 +67,19 @@ export function FeaturesSection() {
   return (
     <section id="features" className="scroll-mt-16 bg-card/40 py-20 md:py-28">
       <div className="mx-auto max-w-6xl px-6">
-        <div className="mb-14 text-center">
+        <FadeIn className="mb-14 text-center">
           <SectionHeading title="Everything You Need," highlight="One Place" />
           <p className="mx-auto max-w-lg leading-relaxed text-muted-foreground">
             Stop switching between tools. DevStash keeps your developer resources organized and
             searchable.
           </p>
-        </div>
+        </FadeIn>
         <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map((feature) => (
             <li key={feature.title}>
-              <FeatureCard feature={feature} />
+              <FadeIn className="h-full">
+                <FeatureCard feature={feature} />
+              </FadeIn>
             </li>
           ))}
         </ul>

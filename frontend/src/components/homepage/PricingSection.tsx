@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 
 import { PlanCard } from '@/components/billing/PlanCard'
 import { AccountLink } from '@/components/homepage/AccountLink'
+import { FadeIn } from '@/components/homepage/FadeIn'
 import { SectionHeading } from '@/components/homepage/SectionHeading'
 import { Button } from '@/components/ui/button'
 import { useSession } from '@/hooks/useAuth'
@@ -15,18 +16,18 @@ export function PricingSection() {
   return (
     <section id="pricing" className="scroll-mt-16 bg-card/40 py-20 md:py-28">
       <div className="mx-auto max-w-4xl px-6">
-        <div className="mb-12 text-center">
+        <FadeIn className="mb-12 text-center">
           <SectionHeading title="Simple, Transparent" highlight="Pricing" />
           <p className="text-muted-foreground">Start free. Upgrade when you need more room.</p>
-        </div>
+        </FadeIn>
         {plans.data ? (
-          <div className="grid gap-6 md:grid-cols-2">
+          <FadeIn className="grid gap-6 md:grid-cols-2">
             {plans.data.map((plan) => (
               <PlanCard key={plan.id} plan={plan} headingLevel="h3">
                 <PlanLink plan={plan} />
               </PlanCard>
             ))}
-          </div>
+          </FadeIn>
         ) : (
           <p className="text-center text-muted-foreground">
             {plans.isError ? "Couldn't load the plans. Try again later." : 'Loading plans…'}

@@ -47,6 +47,13 @@
     --radius-2xl: calc(var(--radius) * 1.8);
     --radius-3xl: calc(var(--radius) * 2.2);
     --radius-4xl: calc(var(--radius) * 2.6);
+
+    /* The arrow between the homepage's two pictures. */
+    --animate-pulse-arrow: pulse-arrow 2s ease-in-out infinite;
+    @keyframes pulse-arrow {
+        0%, 100% { opacity: 0.4; transform: scale(1); }
+        50% { opacity: 1; transform: scale(1.1); }
+    }
 }
 
 :root {

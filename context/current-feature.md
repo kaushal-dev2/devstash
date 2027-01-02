@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+In Review
 
 ## Spec
 
@@ -19,7 +19,7 @@ In Progress
 ## Slices
 
 - [x] 1. The page: all sections, phone menu, pricing, footer
-- [ ] 2. Pictures and movement: drifting icons, dashboard preview, fade-ins, browser check
+- [x] 2. Pictures and movement: drifting icons, dashboard preview, fade-ins, browser check
 
 ## Notes
 
@@ -29,4 +29,4 @@ In Progress
 
 ## Last step
 
-Slice 1 committed. Building slice 2.
+Slices 1 and 2 committed. Browser check, then review.

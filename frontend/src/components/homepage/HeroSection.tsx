@@ -1,5 +1,10 @@
 // Adapted from DevStash by Brad Traversy, MIT License.
+import { ArrowDown, ArrowRight } from 'lucide-react'
+
 import { AccountLink } from '@/components/homepage/AccountLink'
+import { ChaosAnimation } from '@/components/homepage/ChaosAnimation'
+import { DashboardPreview } from '@/components/homepage/DashboardPreview'
+import { FadeIn } from '@/components/homepage/FadeIn'
 import { Button } from '@/components/ui/button'
 
 export function HeroSection() {
@@ -23,6 +28,31 @@ export function HeroSection() {
           </Button>
         </div>
       </div>
+      <FadeIn className="mt-16 flex w-full max-w-5xl flex-col items-center gap-6 md:flex-row md:gap-8">
+        <div className="w-full flex-1">
+          <PictureLabel>Your knowledge today…</PictureLabel>
+          <ChaosAnimation />
+        </div>
+        <div
+          aria-hidden="true"
+          className="shrink-0 text-muted-foreground motion-safe:animate-pulse-arrow"
+        >
+          <ArrowRight className="size-12 max-md:hidden" />
+          <ArrowDown className="size-12 md:hidden" />
+        </div>
+        <div className="w-full flex-1">
+          <PictureLabel>…with DevStash</PictureLabel>
+          <DashboardPreview />
+        </div>
+      </FadeIn>
     </section>
+  )
+}
+
+function PictureLabel({ children }: { children: string }) {
+  return (
+    <p className="mb-3 text-xs font-semibold tracking-widest text-muted-foreground uppercase">
+      {children}
+    </p>
   )
 }
