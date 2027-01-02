@@ -72,16 +72,16 @@ Steps 35 and 37 (payments) need something for a payment to unlock. This step add
 
 ## Acceptance criteria
 
-- [ ] A free user's 51st item and 4th collection are refused with 403 `limit_reached`. Deleting one allows a new one.
-- [ ] A Pro user can go past both limits. When Pro has ended, nothing is deleted and everything can still be edited, but creating is refused.
-- [ ] Uploads work for a free user with 50 items, and don't change the item usage.
-- [ ] Two simultaneous requests for the last free place save only one.
-- [ ] `/api/me/` returns the signed-in user's own plan and usage only, and refuses signed-out requests. `/api/billing/plans/` works signed out.
-- [ ] `/upgrade` shows the plans, prices and usage. No price or limit is written in the frontend.
-- [ ] Both dialogs show the limit message with a working link to `/upgrade`.
-- [ ] No PRO badges in the sidebar.
-- [ ] Works at desktop and mobile widths with no console errors.
-- [ ] All checks, E2E and CI pass.
+- [x] A free user's 51st item and 4th collection are refused with 403 `limit_reached`. Deleting one allows a new one.
+- [x] A Pro user can go past both limits. When Pro has ended, nothing is deleted and everything can still be edited, but creating is refused.
+- [x] Uploads work for a free user with 50 items, and don't change the item usage.
+- [x] Two simultaneous requests for the last free place save only one.
+- [x] `/api/me/` returns the signed-in user's own plan and usage only, and refuses signed-out requests. `/api/billing/plans/` works signed out.
+- [x] `/upgrade` shows the plans, prices and usage. No price or limit is written in the frontend.
+- [x] Both dialogs show the limit message with a working link to `/upgrade`.
+- [x] No PRO badges in the sidebar.
+- [x] Works at desktop and mobile widths with no console errors.
+- [ ] All checks, E2E and CI pass. (CI runs at the push; the rest pass.)
 
 ## Slices
 

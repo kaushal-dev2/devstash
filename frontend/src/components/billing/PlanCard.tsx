@@ -19,7 +19,7 @@ export function PlanCard({ plan, children }: PlanCardProps) {
     <section
       aria-labelledby={`plan-${plan.id}`}
       className={cn(
-        'relative flex flex-col gap-6 rounded-xl border border-border bg-card p-6 md:p-8',
+        'flex flex-col gap-6 rounded-xl border border-border bg-card p-6 md:p-8',
         isPro && 'border-primary/50',
       )}
     >
