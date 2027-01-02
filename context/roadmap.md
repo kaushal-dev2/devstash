@@ -81,13 +81,13 @@ I own this order. Re-order it any time a feature teaches me something.
 | 34 | Plans and limits: `/api/me/` (plan and usage; from step 15), `pro_until`, free-tier limits (50 items, 3 collections; files and images open to everyone and not counted), INR plans endpoint, `/upgrade` page with ₹1,000/year | done | 13, 31 | M | plans-limits-spec |
 | 35 | Payments phase 1: `billing` app, `Payment` model, provider interface, mock provider with simulated checkout, orders + verify endpoints | done | 34 | M | payments-phase-1-spec |
 | 36 | ~~Research: Razorpay test mode~~: becomes the first slice of 37 (2026-12-29) | merged | — | — | — |
-| 37 | Payments phase 2: research slice first (test keys, Orders API, Checkout, signature verification, webhooks, test cards and UPI → `docs/razorpay-plan.md`, from step 36), then Razorpay test-mode provider, Checkout in the browser, server signature check, webhook, refuse `rzp_live_` keys | next | 35 | M | payments-phase-2-spec |
+| 37 | Payments phase 2: research slice first (test keys, Orders API, Checkout, signature verification, webhooks, test cards and UPI → `docs/razorpay-plan.md`, from step 36), then Razorpay test-mode provider, Checkout in the browser, server signature check, webhook, refuse `rzp_live_` keys | done | 35 | M | payments-phase-2-spec |
 
 ### Phase 7 · Launch (gate: production verified)
 
 | # | Feature | Status | Depends on | Size | Spec |
 |---|---------|--------|------------|------|------|
-| 38 | Homepage: port the DevStash homepage sections, INR pricing | backlog | 11, 34 | M | homepage-spec |
+| 38 | Homepage: port the DevStash homepage sections, INR pricing | next | 11, 34 | M | homepage-spec |
 | 43 | Demo button (added 2026-12-29): "Try the demo" on the homepage and sign-in page signs into the shared demo account from `seed_demo` with one click; the demo account can't change its email or password, delete itself or pay; its data resets on a schedule or a reset command (decided in the spec); rate-limited | backlog | 8, 34, 38 | M | demo-button-spec |
 | 39 | Security and code audit: `/security-review`, `code-scanner`, ownership test sweep, payment safety rules, `check --deploy`; auth audit from step 17 (cookie and CSRF settings on Vercel, session security, `auth-auditor` review); rate limits from step 16 (check allauth's limits, which use the per-instance cache on Vercel, and add DRF throttle settings) | backlog | 14, 28, 31, 37, 43 | M | — |
 | 40 | README and API docs: architecture diagram, local setup, Swagger at `/api/docs/`, CI badge and demo link (steps 42, 43), credits | backlog | 39 | S | readme-spec |
