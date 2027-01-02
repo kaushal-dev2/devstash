@@ -18,8 +18,7 @@ interface AuthCardProps {
   children: ReactNode
 }
 
-// The centered card the sign-in and register pages share. DevStash puts its
-// homepage navbar above it; that navbar arrives with the homepage (step 38).
+// The centered card the sign-in and register pages share.
 export function AuthCard({ title, description, footer, children }: AuthCardProps) {
   return (
     <main className="flex min-h-svh flex-col items-center justify-center gap-6 p-4">

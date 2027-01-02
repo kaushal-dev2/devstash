@@ -8,12 +8,14 @@ import type { Plan } from '@/types/plan'
 
 interface PlanCardProps {
   plan: Plan
+  /** h3 where the cards sit under a section's own h2. */
+  headingLevel?: 'h2' | 'h3'
   /** What's at the bottom: a button, or what the user has. */
   children: ReactNode
 }
 
 /** One plan: its price, what it includes and its action. */
-export function PlanCard({ plan, children }: PlanCardProps) {
+export function PlanCard({ plan, headingLevel: Heading = 'h2', children }: PlanCardProps) {
   const isPro = plan.id === 'pro'
   return (
     <section
@@ -24,9 +26,9 @@ export function PlanCard({ plan, children }: PlanCardProps) {
       )}
     >
       <div className="space-y-1">
-        <h2 id={`plan-${plan.id}`} className="text-lg font-bold">
+        <Heading id={`plan-${plan.id}`} className="text-lg font-bold">
           {plan.name}
-        </h2>
+        </Heading>
         <p className="flex items-baseline gap-1">
           <span className="text-4xl font-extrabold tracking-tight">
             {formatPaise(plan.price_paise, plan.currency)}

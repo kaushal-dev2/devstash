@@ -30,7 +30,7 @@ describe('routes', () => {
 
     renderAt('/')
 
-    expect(screen.getByRole('heading', { name: 'DevStash' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /Stop Losing Your/ })).toBeInTheDocument()
     expect(await screen.findByText('API: ok')).toBeInTheDocument()
   })
 
@@ -38,7 +38,8 @@ describe('routes', () => {
     mockApiGetByPath()
     renderAt('/')
 
-    fireEvent.click(screen.getByRole('link', { name: 'Go to dashboard' }))
+    const [link] = await screen.findAllByRole('link', { name: 'Go to dashboard' })
+    fireEvent.click(link)
 
     expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeInTheDocument()
   })

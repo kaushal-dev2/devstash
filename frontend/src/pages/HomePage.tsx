@@ -1,20 +1,33 @@
-import { Link } from 'react-router'
+// Adapted from DevStash by Brad Traversy, MIT License.
+import { useEffect } from 'react'
 
-import { ApiStatus } from '@/components/health/ApiStatus'
-import { Button } from '@/components/ui/button'
+import { AISection } from '@/components/homepage/AISection'
+import { CTASection } from '@/components/homepage/CTASection'
+import { FeaturesSection } from '@/components/homepage/FeaturesSection'
+import { HeroSection } from '@/components/homepage/HeroSection'
+import { HomeFooter } from '@/components/homepage/HomeFooter'
+import { HomeNavbar } from '@/components/homepage/HomeNavbar'
+import { PricingSection } from '@/components/homepage/PricingSection'
 
-// Placeholder: the real homepage is ported from DevStash in step 38.
+/** The public page at /: what DevStash does and what it costs. */
 export function HomePage() {
+  // For a link straight to /#pricing: the browser looks for the section before
+  // React has drawn it, finds nothing and stays at the top.
+  useEffect(() => {
+    document.getElementById(window.location.hash.slice(1))?.scrollIntoView()
+  }, [])
+
   return (
-    <main className="flex min-h-svh flex-col items-center justify-center gap-6 p-6 text-center">
-      <h1 className="text-3xl font-semibold tracking-tight">DevStash</h1>
-      <p className="text-muted-foreground">
-        One searchable hub for your snippets, prompts, commands, notes and links.
-      </p>
-      <ApiStatus />
-      <Button asChild>
-        <Link to="/dashboard">Go to dashboard</Link>
-      </Button>
-    </main>
+    <>
+      <HomeNavbar />
+      <main>
+        <HeroSection />
+        <FeaturesSection />
+        <AISection />
+        <PricingSection />
+        <CTASection />
+      </main>
+      <HomeFooter />
+    </>
   )
 }
