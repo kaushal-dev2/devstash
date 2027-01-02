@@ -15,6 +15,11 @@ class MockPaymentProvider:
     def verify_signature(self, order_id: str, payment_id: str, signature: str) -> bool:
         return constant_time_compare(self._sign(order_id, payment_id), signature)
 
+    def pay(self, order_id: str) -> tuple[str, str]:
+        """Play the bank: a successful payment's id and its signature."""
+        payment_id = f"pay_mock_{secrets.token_hex(12)}"
+        return payment_id, self._sign(order_id, payment_id)
+
     def _sign(self, order_id: str, payment_id: str) -> str:
         # The key is derived from SECRET_KEY, so the mock needs no secret of its own.
         message = f"{order_id}|{payment_id}"

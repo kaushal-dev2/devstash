@@ -6,8 +6,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.serializers import MeSerializer
-from billing.plans import plan_for
-from stash.services import get_usage
+from accounts.services import get_me
 
 
 class MeView(APIView):
@@ -17,11 +16,4 @@ class MeView(APIView):
         summary="The signed-in user's plan and usage", responses=MeSerializer
     )
     def get(self, request: Request) -> Response:
-        user = request.user
-        me = {
-            "email": user.email,
-            "plan": plan_for(user).id,
-            "pro_until": user.pro_until,
-            "usage": get_usage(user),
-        }
-        return Response(MeSerializer(me).data)
+        return Response(MeSerializer(get_me(request.user)).data)

@@ -5,10 +5,30 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from accounts.serializers import MeSerializer
+from accounts.services import get_me
 from billing import services
 from billing.plans import get_plans
-from billing.serializers import OrderSerializer, PlanSerializer
+from billing.serializers import (
+    MockPayResultSerializer,
+    MockPaySerializer,
+    OrderSerializer,
+    PlanSerializer,
+    VerifySerializer,
+)
 from billing.throttles import OrderRateThrottle
+
+INVALID_PAYMENT_RESPONSE = OpenApiResponse(
+    description="Field errors: a bad signature, or an order that is finished"
+)
+UNKNOWN_ORDER_RESPONSE = OpenApiResponse(description="Not one of the user's orders")
+
+
+def order_closed() -> Response:
+    return Response(
+        {"order_id": ["This order is already finished. Start a new one."]},
+        status=status.HTTP_400_BAD_REQUEST,
+    )
 
 
 class PlanListView(APIView):
@@ -51,3 +71,54 @@ class OrderView(APIView):
                 status=status.HTTP_403_FORBIDDEN,
             )
         return Response(OrderSerializer(payment).data, status=status.HTTP_201_CREATED)
+
+
+class MockPayView(APIView):
+    """Play the bank for the mock checkout. 404 with a real provider."""
+
+    @extend_schema(
+        summary="Simulate a payment (mock provider only)",
+        request=MockPaySerializer,
+        responses={
+            200: MockPayResultSerializer,
+            400: INVALID_PAYMENT_RESPONSE,
+            404: UNKNOWN_ORDER_RESPONSE,
+        },
+    )
+    def post(self, request: Request) -> Response:
+        serializer = MockPaySerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            paid = services.mock_pay(request.user, **serializer.validated_data)
+        except services.OrderClosed:
+            return order_closed()
+        payment_id, signature = paid or (None, None)
+        result = {"payment_id": payment_id, "signature": signature}
+        return Response(MockPayResultSerializer(result).data)
+
+
+class VerifyView(APIView):
+    """Check a payment's signature and grant Pro. Safe to send twice."""
+
+    @extend_schema(
+        summary="Verify a payment and grant Pro; answers like /api/me/",
+        request=VerifySerializer,
+        responses={
+            200: MeSerializer,
+            400: INVALID_PAYMENT_RESPONSE,
+            404: UNKNOWN_ORDER_RESPONSE,
+        },
+    )
+    def post(self, request: Request) -> Response:
+        serializer = VerifySerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            user = services.verify_payment(request.user, **serializer.validated_data)
+        except services.InvalidSignature:
+            return Response(
+                {"signature": ["This payment could not be verified."]},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        except services.OrderClosed:
+            return order_closed()
+        return Response(MeSerializer(get_me(user)).data)

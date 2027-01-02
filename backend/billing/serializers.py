@@ -26,3 +26,21 @@ class OrderSerializer(serializers.Serializer):
     order_id = serializers.CharField(source="provider_order_id")
     amount_paise = serializers.IntegerField()
     currency = serializers.CharField()
+
+
+class MockPaySerializer(serializers.Serializer):
+    order_id = serializers.CharField(max_length=100)
+    outcome = serializers.ChoiceField(choices=["success", "failure"])
+
+
+class MockPayResultSerializer(serializers.Serializer):
+    """What a real checkout would hand the browser. Both null on a failure."""
+
+    payment_id = serializers.CharField(allow_null=True)
+    signature = serializers.CharField(allow_null=True)
+
+
+class VerifySerializer(serializers.Serializer):
+    order_id = serializers.CharField(max_length=100)
+    payment_id = serializers.CharField(max_length=100)
+    signature = serializers.CharField(max_length=200)

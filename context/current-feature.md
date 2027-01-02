@@ -19,7 +19,7 @@ Planning
 ## Slices
 
 - [x] 1. Orders: model, migration, admin, provider, orders endpoint with its rate limit
-- [ ] 2. Paying and verifying: mock pay and verify endpoints, granting Pro
+- [x] 2. Paying and verifying: mock pay and verify endpoints, granting Pro
 - [ ] 3. Checkout in the app: button, dialog, E2E test, browser check
 
 ## Notes
@@ -31,4 +31,4 @@ Planning
 
 ## Last step
 
-Slice 1 committed (477 pytest). Planning slice 2. Waiting for approval of its plan.
+Slice 2 committed (501 pytest). Planning slice 3. Waiting for approval of its plan.
