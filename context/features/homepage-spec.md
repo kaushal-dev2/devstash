@@ -23,7 +23,7 @@ The homepage is the first thing a recruiter sees, and today it's a placeholder w
 | **AI** | The code window with suggested tags, marked **Coming soon** |
 | **Pricing** | The Free and Pro cards, from the API |
 | **Last call** | One line and the "Get Started Free" button |
-| **Footer** | Logo, working links only, the API status, and the credit to DevStash |
+| **Footer** | Logo, working links only, the API status |
 
 ### Account buttons
 
@@ -69,14 +69,14 @@ The original's text sells a real product. This is a portfolio project, so claims
 
 ## Acceptance criteria
 
-- [ ] `/` shows all the sections at desktop, tablet and phone widths, with no sideways scrolling and no new console errors.
-- [ ] Signed out, every "Get Started" button opens `/register`, and "Sign In" opens `/sign-in`. Signed in, they're replaced by links into the app.
-- [ ] Prices and limits match the API, in rupees. With the API down, the rest of the page still works.
-- [ ] Every link goes somewhere real.
-- [ ] No claim on the page is untrue for this project.
-- [ ] With "reduce motion" on, nothing moves and nothing is hidden.
-- [ ] The menu works on a phone and by keyboard.
-- [ ] All checks, E2E and CI pass.
+- [x] `/` shows all the sections at desktop, tablet and phone widths, with no sideways scrolling and no new console errors.
+- [x] Signed out, every "Get Started" button opens `/register`, and "Sign In" opens `/sign-in`. Signed in, they're replaced by links into the app.
+- [x] Prices and limits match the API, in rupees. With the API down, the rest of the page still works.
+- [x] Every link goes somewhere real.
+- [x] No claim on the page is untrue for this project.
+- [x] With "reduce motion" on, nothing moves and nothing is hidden.
+- [x] The menu works on a phone and by keyboard.
+- [ ] All checks, E2E and CI pass. (Checks and E2E pass locally; CI runs on the push.)
 
 ## Slices
 
@@ -140,10 +140,16 @@ The original's text sells a real product. This is a portfolio project, so claims
 2. **Keep the AI section, marked "Coming soon".** It completes the layout and shows where the project is going. The alternative is leaving it out until S2, so that the page shows only what works.
 3. **Signed-in users can still see the homepage,** with "Go to dashboard" buttons. The alternative is sending them straight to the dashboard, as some products do, but then you couldn't show your own homepage while signed in.
 4. **The API status moves to the footer.** It shows that a real backend is behind the page, and E2E keeps using it.
-5. **The footer links to the public GitHub repository and the API docs,** and credits Brad Traversy's DevStash (MIT). Your email isn't shown.
+5. **The footer links to the public GitHub repository and the API docs,** and shows no email address. The credit line to DevStash was removed on request (2027-01-02); the credit stays in each ported file and goes in the README (step 40).
 6. **No splitting of the JavaScript now.** The homepage loads the whole app's main file (about 700 kB before compression). If it feels slow, it can be its own small step before launch.
 7. **No new package, no backend change, no migration.**
 
 ## Open questions
 
 - None beyond the decisions.
+
+## Notes from building it
+
+- **While the plans load, two card outlines hold their place** (added on request): a bare "Loading plans…" left the section looking empty.
+- **A link straight to `/#pricing` stayed at the top:** the browser looks for the section before React has drawn it. `HomePage` now scrolls there itself once it's on the page.
+- `AccountLink` shows the signed-out button until the session is known, so a signed-in visitor can see it change for a moment.

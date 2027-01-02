@@ -11,23 +11,25 @@ const PLANNED = [
   'Better wording for your prompts',
 ]
 
-const EXAMPLE_TAGS = ['react', 'hooks', 'debounce', 'typescript', 'performance']
+const EXAMPLE_TAGS = ['docker', 'django', 'compose', 'migrations', 'logs']
 
-const EXAMPLE_CODE = `export function useDebounce<T>(
-  value: T,
-  delay: number
-): T {
-  const [debounced, setDebounced] =
-    useState(value);
+// Lines are short enough to fit a phone without scrolling.
+const EXAMPLE_CODE = `# Build and start the containers
+docker compose up -d --build
 
-  useEffect(() => {
-    const t = setTimeout(() =>
-      setDebounced(value), delay);
-    return () => clearTimeout(t);
-  }, [value, delay]);
+# Apply Django migrations
+docker compose exec web \\
+  python manage.py migrate
 
-  return debounced;
-}`
+# Create an admin user
+docker compose exec web \\
+  python manage.py createsuperuser
+
+# Follow the web server's logs
+docker compose logs -f web
+
+# Stop everything
+docker compose down`
 
 /** The AI features, which don't exist yet (S2), so all of it says "coming soon". */
 export function AISection() {
@@ -68,15 +70,22 @@ function CodeExample() {
           <span className="size-3 rounded-full bg-amber-500" />
           <span className="size-3 rounded-full bg-green-500" />
         </div>
-        <span className="font-mono text-xs text-muted-foreground">typescript</span>
+        <span className="font-mono text-xs text-muted-foreground">bash</span>
       </div>
       <pre
         // A keyboard user needs focus here to scroll long lines on a phone.
         tabIndex={0}
-        aria-label="Example snippet"
+        aria-label="Example commands"
         className="overflow-x-auto p-4 font-mono text-[0.8125rem] leading-relaxed"
       >
-        <code>{EXAMPLE_CODE}</code>
+        <code>
+          {EXAMPLE_CODE.split('\n').map((line, index) => (
+            <span key={index} className={line.startsWith('#') ? 'text-muted-foreground' : undefined}>
+              {line}
+              {'\n'}
+            </span>
+          ))}
+        </code>
       </pre>
       <figcaption className="border-t border-border bg-amber-500/5 p-4">
         <span className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold tracking-wide text-amber-500 uppercase">

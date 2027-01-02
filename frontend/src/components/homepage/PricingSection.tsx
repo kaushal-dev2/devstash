@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { PlanCard } from '@/components/billing/PlanCard'
 import { AccountLink } from '@/components/homepage/AccountLink'
 import { FadeIn } from '@/components/homepage/FadeIn'
+import { PlanCardSkeleton } from '@/components/homepage/PlanCardSkeleton'
 import { SectionHeading } from '@/components/homepage/SectionHeading'
 import { Button } from '@/components/ui/button'
 import { useSession } from '@/hooks/useAuth'
@@ -20,7 +21,19 @@ export function PricingSection() {
           <SectionHeading title="Simple, Transparent" highlight="Pricing" />
           <p className="text-muted-foreground">Start free. Upgrade when you need more room.</p>
         </FadeIn>
-        {plans.data ? (
+        {plans.isPending && (
+          <div className="grid gap-6 md:grid-cols-2">
+            <span className="sr-only">Loading plans…</span>
+            <PlanCardSkeleton />
+            <PlanCardSkeleton />
+          </div>
+        )}
+        {plans.isError && !plans.data && (
+          <p className="text-center text-muted-foreground">
+            Couldn&apos;t load the plans. Try again later.
+          </p>
+        )}
+        {plans.data && (
           <FadeIn className="grid gap-6 md:grid-cols-2">
             {plans.data.map((plan) => (
               <PlanCard key={plan.id} plan={plan} headingLevel="h3">
@@ -28,10 +41,6 @@ export function PricingSection() {
               </PlanCard>
             ))}
           </FadeIn>
-        ) : (
-          <p className="text-center text-muted-foreground">
-            {plans.isError ? "Couldn't load the plans. Try again later." : 'Loading plans…'}
-          </p>
         )}
         <p className="mt-8 text-center text-sm text-muted-foreground">
           This is a portfolio project: payments run in test mode and no real money is taken.

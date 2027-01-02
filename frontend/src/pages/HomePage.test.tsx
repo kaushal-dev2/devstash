@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { ApiError, apiGet } from '@/api/client'
 import { HomePage } from '@/pages/HomePage'
-import { mockApiGetByPath, NO_SESSION, SESSION_URL } from '@/test/apiMocks'
+import { mockApiGetByPath, mockApiGetPending, NO_SESSION, SESSION_URL } from '@/test/apiMocks'
 import { renderWithQueryClient } from '@/test/utils'
 
 vi.mock('@/api/client', async (importOriginal) => ({
@@ -58,6 +58,18 @@ describe('HomePage', () => {
     expect(screen.getByRole('heading', { name: 'Pro', level: 3 })).toBeInTheDocument()
   })
 
+  it('holds the place of the plans while they load', () => {
+    mockApiGetPending()
+    renderWithQueryClient(
+      <MemoryRouter>
+        <HomePage />
+      </MemoryRouter>,
+    )
+
+    expect(screen.getByText('Loading plans…')).toBeInTheDocument()
+    expect(screen.queryByText(/Couldn't load/)).not.toBeInTheDocument()
+  })
+
   it('sends a signed-out visitor to register or sign in', async () => {
     renderHomePage()
     await screen.findByRole('region', { name: 'Pro' })
@@ -84,8 +96,19 @@ describe('HomePage', () => {
     renderHomePage({ [SESSION_URL]: down, '/api/billing/plans/': down })
 
     expect(await screen.findByText("Couldn't load the plans. Try again later.")).toBeInTheDocument()
+    expect(screen.queryByText('Loading plans…')).not.toBeInTheDocument()
     expect(linkTargets('Get Started Free')).toEqual(['/register', '/register'])
     expect(screen.getByRole('heading', { name: 'Code Snippets' })).toBeInTheDocument()
+  })
+
+  it('goes to the section named in the address', () => {
+    window.location.hash = '#pricing'
+    const scrollIntoView = vi.spyOn(Element.prototype, 'scrollIntoView')
+    renderHomePage()
+
+    expect(scrollIntoView.mock.contexts).toEqual([document.getElementById('pricing')])
+    scrollIntoView.mockRestore()
+    window.location.hash = ''
   })
 
   it('has no dead links', () => {
