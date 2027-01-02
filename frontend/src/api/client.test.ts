@@ -84,6 +84,20 @@ describe('requests', () => {
     expect(lastRequestInit().headers).not.toHaveProperty('X-CSRFToken')
   })
 
+  it('POST sends FormData as it is, leaving Content-Type to the browser', async () => {
+    document.cookie = 'csrftoken=token-123; path=/'
+    fetchMock.mockResolvedValue(jsonResponse(201, { id: 1 }))
+    const form = new FormData()
+    form.append('type', 'file')
+
+    await apiPost('/api/uploads/', form)
+
+    const init = lastRequestInit()
+    expect(init.body).toBe(form)
+    expect(init.headers).toMatchObject({ 'X-CSRFToken': 'token-123' })
+    expect(init.headers).not.toHaveProperty('Content-Type')
+  })
+
   it('PUT sends the CSRF token and a JSON body', async () => {
     document.cookie = 'csrftoken=token-123; path=/'
     fetchMock.mockResolvedValue(jsonResponse(200, { id: 1 }))

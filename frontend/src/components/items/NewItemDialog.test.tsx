@@ -165,3 +165,121 @@ describe('NewItemDialog', () => {
     expect(apiPost).not.toHaveBeenCalled()
   })
 })
+
+describe('NewItemDialog for uploads', () => {
+  const PNG = new File(['12345'], 'shot.png', { type: 'image/png' })
+
+  function choose(label: string, ...files: File[]) {
+    fireEvent.change(screen.getByLabelText(label), { target: { files } })
+  }
+
+  function sentForm(): FormData {
+    return vi.mocked(apiPost).mock.calls[0][1] as FormData
+  }
+
+  it('shows the notice and a file box instead of the text fields', () => {
+    renderDialog('image')
+
+    expect(screen.getByText(/deleted 1 hour after\s+upload/)).toBeInTheDocument()
+    expect(screen.getByLabelText('Image')).toBeInTheDocument()
+    expect(screen.getByLabelText('Title')).not.toBeRequired()
+    expect(screen.getByLabelText('Description')).toBeInTheDocument()
+    for (const label of ['Content', 'Tags', 'Collections']) {
+      expect(screen.queryByLabelText(label)).not.toBeInTheDocument()
+    }
+  })
+
+  it('uploads the file, toasts and closes', async () => {
+    vi.mocked(apiPost).mockResolvedValue({ id: 'new' })
+    const { onClose } = renderDialog('image')
+    choose('Image', PNG)
+    type('Title', 'Login page')
+    type('Description', 'Before the redesign')
+
+    await submit()
+
+    expect(apiPost).toHaveBeenCalledWith('/api/uploads/', expect.any(FormData))
+    expect(Object.fromEntries(sentForm())).toEqual({
+      type: 'image',
+      file: PNG,
+      title: 'Login page',
+      description: 'Before the redesign',
+    })
+    await waitFor(() => expect(onClose).toHaveBeenCalled())
+    expect(toast.success).toHaveBeenCalledWith('Image uploaded')
+  })
+
+  it('asks for a file and sends nothing without one', async () => {
+    renderDialog('file')
+
+    await submit()
+
+    expect(screen.getByText('Choose a file.')).toBeInTheDocument()
+    expect(screen.getByLabelText('File')).toHaveAttribute('aria-invalid', 'true')
+    expect(apiPost).not.toHaveBeenCalled()
+  })
+
+  it("refuses a file the type doesn't allow, until an allowed one is chosen", () => {
+    renderDialog('image')
+
+    choose('Image', new File(['x'], 'notes.pdf'))
+    expect(screen.getByText('Choose a PNG, JPEG, GIF or WebP file.')).toBeInTheDocument()
+
+    choose('Image', PNG)
+    expect(screen.getByText('shot.png')).toBeInTheDocument()
+    expect(screen.queryByText('Choose a PNG, JPEG, GIF or WebP file.')).not.toBeInTheDocument()
+  })
+
+  it("shows the server's file error and keeps what was entered", async () => {
+    const message = "This isn't a PNG, JPEG, GIF or WebP image."
+    vi.mocked(apiPost).mockRejectedValue(
+      new ApiError('Invalid', { status: 400, fieldErrors: { file: [message] } }),
+    )
+    const { onClose } = renderDialog('image')
+    choose('Image', PNG)
+    type('Title', 'Login page')
+
+    await submit()
+
+    expect(await screen.findByText(message)).toBeInTheDocument()
+    expect(screen.getByText('shot.png')).toBeInTheDocument()
+    expect(screen.getByLabelText('Title')).toHaveValue('Login page')
+    expect(onClose).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    [new ApiError('x', { status: 429 }), /hourly upload limit/],
+    [new ApiError('x', { status: 403, code: 'storage_full', detail: 'Uploads are paused.' }), /are paused/],
+  ])('explains a refused upload (%#)', async (error, message) => {
+    vi.mocked(apiPost).mockRejectedValue(error)
+    renderDialog('image')
+    choose('Image', PNG)
+
+    await submit()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(message)
+    expect(screen.getByText('shot.png')).toBeInTheDocument()
+  })
+
+  it('keeps the title but drops the file when the type changes', async () => {
+    renderDialog('image')
+    choose('Image', PNG)
+    type('Title', 'Login page')
+
+    await chooseOption('Type', 'File')
+
+    expect(screen.getByLabelText('File')).toBeInTheDocument()
+    expect(screen.queryByText('shot.png')).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Title')).toHaveValue('Login page')
+  })
+
+  it('shows "Uploading…" while the file is sent', async () => {
+    vi.mocked(apiPost).mockReturnValue(new Promise(() => {}))
+    renderDialog('image')
+    choose('Image', PNG)
+
+    await submit()
+
+    expect(await screen.findByRole('button', { name: 'Uploading…' })).toBeDisabled()
+  })
+})

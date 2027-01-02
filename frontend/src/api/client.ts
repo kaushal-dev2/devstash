@@ -109,7 +109,10 @@ async function request<T>(
   extraHeaders: Record<string, string> = {},
 ): Promise<T> {
   const headers: Record<string, string> = { ...extraHeaders, Accept: 'application/json' }
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  // FormData (an upload) goes as it is: the browser sets its Content-Type itself,
+  // since only it knows the boundary between the parts.
+  const isForm = body instanceof FormData
+  if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json'
   if (UNSAFE_METHODS.has(method)) {
     const csrfToken = getCookie('csrftoken')
     if (csrfToken) headers['X-CSRFToken'] = csrfToken
@@ -121,7 +124,7 @@ async function request<T>(
       method,
       headers,
       credentials: 'include',
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined || isForm ? body : JSON.stringify(body),
     })
   } catch (error) {
     throw new ApiError("Can't reach the server", {
@@ -141,6 +144,7 @@ export function apiGet<T>(path: string, headers?: Record<string, string>): Promi
   return request<T>('GET', path, undefined, headers)
 }
 
+/** `body` is sent as JSON, or as multipart when it is FormData. */
 export function apiPost<T>(path: string, body?: unknown): Promise<T> {
   return request<T>('POST', path, body)
 }

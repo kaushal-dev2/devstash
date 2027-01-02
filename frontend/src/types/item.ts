@@ -60,6 +60,18 @@ export interface ItemCreateInput {
   collection_ids: string[]
 }
 
+/** The types that hold an uploaded file. */
+export type UploadType = 'file' | 'image'
+
+/** POST /api/uploads/, sent as multipart: a new file or image item. */
+export interface UploadInput {
+  type: UploadType
+  file: File
+  /** Empty: the server uses the file's name. */
+  title: string
+  description: string
+}
+
 /** PATCH /api/items/{id}/: only the fields being changed. The type can't change;
  * `tags` and `collection_ids`, when sent, replace the item's tags or collections. */
 export type ItemUpdateInput = Partial<Omit<ItemCreateInput, 'type'>>

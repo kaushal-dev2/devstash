@@ -42,8 +42,12 @@ describe('creatableTypeFromRoute', () => {
     expect(creatableTypeFromRoute('links')).toBe('link')
   })
 
-  it('finds nothing for files, unknown words or no word', () => {
-    expect(creatableTypeFromRoute('files')).toBeUndefined()
+  it('finds the upload types too', () => {
+    expect(creatableTypeFromRoute('files')).toBe('file')
+    expect(creatableTypeFromRoute('images')).toBe('image')
+  })
+
+  it('finds nothing for unknown words or no word', () => {
     expect(creatableTypeFromRoute('widgets')).toBeUndefined()
     expect(creatableTypeFromRoute(undefined)).toBeUndefined()
   })

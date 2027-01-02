@@ -40,15 +40,12 @@ export function ItemFormFields({ type, values, onChange, errors, disabled }: Ite
   const fields = typeFields(type)
   return (
     <>
-      <Field id="item-description" label="Description" errors={errors.description}>
-        <Input
-          id="item-description"
-          value={values.description}
-          onChange={(event) => onChange('description', event.target.value)}
-          disabled={disabled}
-          {...invalidProps('item-description', errors.description)}
-        />
-      </Field>
+      <DescriptionField
+        value={values.description}
+        onChange={(value) => onChange('description', value)}
+        errors={errors.description}
+        disabled={disabled}
+      />
       {fields.language && (
         <Field id="item-language" label="Language" errors={errors.language}>
           <Select
@@ -128,6 +125,28 @@ export function ItemFormFields({ type, values, onChange, errors, disabled }: Ite
         />
       </Field>
     </>
+  )
+}
+
+interface DescriptionFieldProps {
+  value: string
+  onChange: (value: string) => void
+  errors?: string[]
+  disabled: boolean
+}
+
+/** Shared with the upload form, which has none of the other fields. */
+export function DescriptionField({ value, onChange, errors, disabled }: DescriptionFieldProps) {
+  return (
+    <Field id="item-description" label="Description" errors={errors}>
+      <Input
+        id="item-description"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        disabled={disabled}
+        {...invalidProps('item-description', errors)}
+      />
+    </Field>
   )
 }
 
