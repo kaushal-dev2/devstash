@@ -1,3 +1,5 @@
+import { File as FileIcon, FileCode, FileSpreadsheet, FileText, type LucideIcon } from 'lucide-react'
+
 import { ApiError } from '@/api/client'
 import { toFormErrors, type FormErrors } from '@/lib/formErrors'
 import type { UploadType } from '@/types/item'
@@ -38,6 +40,27 @@ export function checkFiles(type: UploadType, files: File[]): string | null {
   }
   if (file.size > MAX_UPLOAD_BYTES) return 'Files can be at most 3 MB.'
   return null
+}
+
+const FILE_ICONS: Record<string, LucideIcon> = {
+  pdf: FileText,
+  txt: FileText,
+  md: FileText,
+  markdown: FileText,
+  json: FileCode,
+  yaml: FileCode,
+  yml: FileCode,
+  csv: FileSpreadsheet,
+}
+
+/** The icon for a file's format, by its extension. */
+export function fileIcon(name: string): LucideIcon {
+  return FILE_ICONS[name.split('.').at(-1)?.toLowerCase() ?? ''] ?? FileIcon
+}
+
+/** Where an upload's bytes are: an image's `src`, or a download link. */
+export function downloadUrl(itemId: string): string {
+  return `/api/items/${encodeURIComponent(itemId)}/download/`
 }
 
 /** Bytes as "512 B", "24 KB" or "1.4 MB". */

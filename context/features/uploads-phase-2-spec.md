@@ -30,7 +30,7 @@ Step 30 built the upload and download endpoints, but nothing in the app uses the
 ### Seeing uploads
 
 - **`/items/images`:** a gallery grid of thumbnails (16:9, cropped to fit), each with its title, star and pin marks and expiry badge. Images load lazily from `/api/items/{id}/download/`, and a broken image shows a placeholder.
-- **`/items/files`:** a list of rows with an icon for the format, title, file name, size, upload date, expiry badge and a Download button. It stacks on mobile.
+- **`/items/files`:** a list of rows with an icon for the format, title, file name, size, expiry badge and a Download button. It stacks on mobile.
 - **Every other type's page** stays as it is.
 - **The "Experimental" notice** shows on both pages and in the dialog for these types: "Files and images are deleted 1 hour after upload. DevStash is a learning project."
 - **A "Deletes in 42 min" badge** shows on each upload: gallery cards, file rows, the normal item card (dashboard and collection pages) and the drawer. It counts down while the page is open, and under a minute it reads "Deletes in under a minute".
@@ -96,6 +96,7 @@ Each slice is planned in detail only when it starts.
 3. **A spinner instead of a progress bar.** `fetch` can't report upload progress; DevStash uses `XMLHttpRequest` for that. For 3 MB at most, a second way of making requests isn't worth it.
 4. **The file is sent when the form is submitted,** not as soon as it's chosen (as DevStash does), so cancelling never leaves an upload behind or uses one of the 10 per hour.
 5. **No new package.**
+6. **No upload date in the file list** (agreed with the slice 2 plan): the list API has no creation date, and with a one-hour life the badge already shows the age.
 
 ## Open questions
 

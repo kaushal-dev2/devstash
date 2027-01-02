@@ -2,6 +2,7 @@
 import { Check, Copy, Pin, Star } from 'lucide-react'
 import { createElement } from 'react'
 
+import { ExpiryBadge } from '@/components/items/ExpiryBadge'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -52,6 +53,11 @@ export function ItemCard({ item }: ItemCardProps) {
           {item.description && (
             <p className="mt-1 line-clamp-1 text-sm text-muted-foreground">{item.description}</p>
           )}
+          {item.expires_at && (
+            <div className="mt-2">
+              <ExpiryBadge expiresAt={item.expires_at} />
+            </div>
+          )}
         </div>
         <span className="shrink-0 text-xs text-muted-foreground">
           {formatRelativeDate(item.updated_at)}
@@ -70,7 +76,7 @@ interface ItemTitleProps {
 }
 
 // The title, with the pin and star marks. Hidden text lets screen readers announce them.
-function ItemTitle({ item }: ItemTitleProps) {
+export function ItemTitle({ item }: ItemTitleProps) {
   return (
     <div className="flex items-center gap-2">
       <h3 className="truncate font-semibold">{item.title}</h3>

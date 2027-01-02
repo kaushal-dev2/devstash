@@ -1,7 +1,8 @@
+import { File as FileIcon, FileCode, FileText } from 'lucide-react'
 import { describe, expect, it } from 'vitest'
 
 import { ApiError } from '@/api/client'
-import { checkFiles, formatFileSize, MAX_UPLOAD_BYTES, toUploadErrors } from '@/lib/uploads'
+import { checkFiles, downloadUrl, fileIcon, formatFileSize, MAX_UPLOAD_BYTES, toUploadErrors } from '@/lib/uploads'
 
 function fileOf(name: string, size = 10): File {
   const file = new File(['x'], name)
@@ -41,6 +42,23 @@ describe('formatFileSize', () => {
 
   it('never shows 1024 KB', () => {
     expect(formatFileSize(1024 * 1024 - 1)).toBe('1.0 MB')
+  })
+})
+
+describe('fileIcon', () => {
+  it('goes by the extension, in any case', () => {
+    expect(fileIcon('Notes.PDF')).toBe(FileText)
+    expect(fileIcon('package.lock.json')).toBe(FileCode)
+  })
+
+  it('falls back to a plain file', () => {
+    expect(fileIcon('README')).toBe(FileIcon)
+  })
+})
+
+describe('downloadUrl', () => {
+  it("points at the item's download", () => {
+    expect(downloadUrl('abc')).toBe('/api/items/abc/download/')
   })
 })
 

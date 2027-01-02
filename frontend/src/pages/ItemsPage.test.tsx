@@ -8,7 +8,7 @@ import { MOCK_DASHBOARD } from '@/lib/mockData'
 import { routes } from '@/router'
 import { mockApiGetByPath } from '@/test/apiMocks'
 import { renderWithQueryClient } from '@/test/utils'
-import type { PaginatedItems } from '@/types/item'
+import type { ItemSummary, PaginatedItems } from '@/types/item'
 
 vi.mock('@/api/client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/api/client')>()),
@@ -143,5 +143,51 @@ describe('ItemsPage', () => {
       await within(await main()).findByRole('heading', { name: 'Page not found' }),
     ).toBeInTheDocument()
     expect(vi.mocked(apiGet)).not.toHaveBeenCalledWith(expect.stringContaining('/api/items/'))
+  })
+})
+
+describe('ItemsPage for uploads', () => {
+  const UPLOAD: ItemSummary = {
+    ...ITEMS[0],
+    id: 'up-1',
+    title: 'Login page',
+    content: '',
+    file_name: 'login.png',
+    file_size: 2048,
+    expires_at: new Date(Date.now() + 42.5 * 60_000).toISOString(),
+  }
+
+  it('shows images as a gallery, with the notice and the time left', async () => {
+    mockItems(page({ count: 1, results: [UPLOAD] }))
+    renderAt('/items/images')
+
+    const content = await main()
+    expect(await within(content).findByRole('button', { name: 'Open Login page' })).toBeInTheDocument()
+    expect(content.querySelector('img')).toHaveAttribute('src', '/api/items/up-1/download/')
+    expect(within(content).getByText('Deletes in 42 min')).toBeInTheDocument()
+    expect(within(content).getByText('Experimental.')).toBeInTheDocument()
+  })
+
+  it('shows files as rows with a download link', async () => {
+    mockItems(page({ count: 1, results: [{ ...UPLOAD, file_name: 'notes.pdf' }] }))
+    renderAt('/items/files')
+
+    const row = await within(await main()).findByRole('listitem')
+    expect(within(row).getByText('notes.pdf')).toBeInTheDocument()
+    expect(within(row).getByText('2 KB')).toBeInTheDocument()
+    expect(within(row).getByRole('link', { name: 'Download notes.pdf' })).toHaveAttribute(
+      'href',
+      '/api/items/up-1/download/',
+    )
+    expect(screen.getByText('Experimental.')).toBeInTheDocument()
+  })
+
+  it('has no notice or badge for other types', async () => {
+    mockItems(page())
+    renderAt('/items/snippets')
+
+    await within(await main()).findByText('2 items')
+    expect(screen.queryByText('Experimental.')).not.toBeInTheDocument()
+    expect(screen.queryByText(/Deletes in/)).not.toBeInTheDocument()
   })
 })
