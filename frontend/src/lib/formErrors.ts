@@ -3,6 +3,8 @@ import { ApiError, type FieldErrors } from '@/api/client'
 export interface FormErrors {
   fields: FieldErrors
   general?: string
+  /** The server's stable name for a refused action, such as `limit_reached`. */
+  code?: string
 }
 
 export const NO_FORM_ERRORS: FormErrors = { fields: {} }
@@ -19,7 +21,7 @@ export function toFormErrors(error: unknown): FormErrors {
   if (Object.keys(error.fieldErrors).length > 0) {
     return { fields: error.fieldErrors, general: error.detail }
   }
-  return { fields: {}, general: error.detail ?? TRY_AGAIN }
+  return { fields: {}, general: error.detail ?? TRY_AGAIN, code: error.code }
 }
 
 /** aria attributes that tie a field to its error messages. */

@@ -41,13 +41,10 @@ describe('SidebarNav types', () => {
     expect(screen.getByRole('link', { name: /^Snippets/ })).toHaveTextContent('24')
   })
 
-  it('shows PRO only on Files and Images', () => {
+  it('marks no type as Pro: files and images are open to everyone', () => {
     renderNav()
 
-    expect(screen.getAllByText('PRO')).toHaveLength(2)
-    expect(screen.getByRole('link', { name: /^Files/ })).toHaveTextContent('PRO')
-    expect(screen.getByRole('link', { name: /^Images/ })).toHaveTextContent('PRO')
-    expect(screen.getByRole('link', { name: /^Snippets/ })).not.toHaveTextContent('PRO')
+    expect(screen.queryByText('PRO')).not.toBeInTheDocument()
   })
 
   it('keeps link names but hides counts and collections when collapsed', () => {

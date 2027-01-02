@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress
+In Review
 
 ## Spec
 
@@ -19,7 +19,7 @@ In Progress
 ## Slices
 
 - [x] 1. Backend: plans, limits, both endpoints, docs
-- [ ] 2. Frontend: usage, `/upgrade`, limit message, badges, browser check
+- [x] 2. Frontend: usage, `/upgrade`, limit message, badges, browser check
 
 ## Notes
 
@@ -29,4 +29,4 @@ In Progress
 
 ## Last step
 
-Slice 1 built and committed (457 pytest). Building slice 2.
+Both slices built and committed; in review (457 pytest, 437 Vitest, 5 Playwright).

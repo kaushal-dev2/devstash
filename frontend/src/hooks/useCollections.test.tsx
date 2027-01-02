@@ -71,7 +71,7 @@ describe('collection mutations', () => {
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
     expect(apiPost).toHaveBeenCalledWith('/api/collections/', { name: 'Go', description: '' })
-    expect(invalidated(invalidate)).toEqual([['collections'], ['dashboard']])
+    expect(invalidated(invalidate)).toEqual([['collections'], ['dashboard'], ['me']])
   })
 
   it('update patches, stores the result, and refreshes drawers too', async () => {
@@ -99,6 +99,6 @@ describe('collection mutations', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
     expect(apiDelete).toHaveBeenCalledWith('/api/collections/col-1/')
     expect(client.getQueryData(['collections', 'detail', 'col-1'])).toBeUndefined()
-    expect(invalidated(invalidate)).toEqual([['collections'], ['dashboard'], ['items', 'detail']])
+    expect(invalidated(invalidate)).toEqual([['collections'], ['dashboard'], ['me'], ['items', 'detail']])
   })
 })

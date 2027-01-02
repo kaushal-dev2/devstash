@@ -1,4 +1,5 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { MemoryRouter, Route, Routes } from 'react-router'
 import { toast } from 'sonner'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -281,6 +282,33 @@ describe('NewItemDialog for uploads', () => {
     expect(screen.getByLabelText('File')).toBeInTheDocument()
     expect(screen.queryByText('shot.png')).not.toBeInTheDocument()
     expect(screen.getByLabelText('Title')).toHaveValue('Login page')
+  })
+
+  it('at the limit, keeps the form and links to the upgrade page', async () => {
+    vi.mocked(apiPost).mockRejectedValue(
+      new ApiError('x', { status: 403, code: 'limit_reached', detail: 'Limit of 50 items.' }),
+    )
+    const onClose = vi.fn()
+    renderWithQueryClient(
+      <MemoryRouter>
+        <Routes>
+          <Route path="/" element={<NewItemDialog open defaultType="note" onClose={onClose} />} />
+          <Route path="/upgrade" element={<p>Upgrade page</p>} />
+        </Routes>
+      </MemoryRouter>,
+    )
+    type('Title', 'One too many')
+
+    await submit()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Limit of 50 items.')
+    expect(screen.getByLabelText('Title')).toHaveValue('One too many')
+    expect(onClose).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByRole('link', { name: 'Upgrade to Pro' }))
+
+    expect(onClose).toHaveBeenCalledOnce()
+    expect(await screen.findByText('Upgrade page')).toBeInTheDocument()
   })
 
   it('shows "Uploading…" while the file is sent', async () => {

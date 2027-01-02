@@ -7,6 +7,7 @@ import {
   MOCK_SESSION_USER,
   MOCK_SIDEBAR_COLLECTIONS,
 } from '@/lib/mockData'
+import { MOCK_ME, MOCK_PLANS } from '@/test/planMocks'
 
 // For test files that mock '@/api/client' with vi.mock: answers apiGet by path.
 export const SESSION_URL = '/_allauth/browser/v1/auth/session'
@@ -36,6 +37,8 @@ export const GITHUB_CONFIG = {
 const RESPONSES: Record<string, unknown> = {
   [SESSION_URL]: SIGNED_IN_SESSION,
   [CONFIG_URL]: NO_PROVIDERS_CONFIG,
+  '/api/me/': MOCK_ME,
+  '/api/billing/plans/': MOCK_PLANS,
   '/api/health/': { status: 'ok', database: 'ok' },
   '/api/dashboard/': MOCK_DASHBOARD,
   '/api/item-types/': MOCK_ITEM_TYPES,

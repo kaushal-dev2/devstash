@@ -70,7 +70,11 @@ export function useCreateItem() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (input: ItemCreateInput) => apiPost<ItemDetail>('/api/items/', input),
-    onSuccess: () => refreshAfterCreate(queryClient),
+    onSuccess: () => {
+      refreshAfterCreate(queryClient)
+      // The plan's usage. Uploads don't count towards it.
+      void queryClient.invalidateQueries({ queryKey: queryKeys.me })
+    },
   })
 }
 
@@ -111,7 +115,8 @@ export function useUpdateItem(id: string) {
 }
 
 /** Delete an item for good. Its detail query is dropped rather than refetched (it
- * would only 404); lists, the dashboard and the sidebar's type counts refetch. */
+ * would only 404); lists, the dashboard, the sidebar's type counts and the plan's
+ * usage refetch. */
 export function useDeleteItem() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -122,6 +127,7 @@ export function useDeleteItem() {
       void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard })
       void queryClient.invalidateQueries({ queryKey: queryKeys.itemTypes })
       void queryClient.invalidateQueries({ queryKey: queryKeys.collections.all })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.me })
     },
   })
 }

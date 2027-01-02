@@ -8,6 +8,8 @@ export const queryKeys = {
     verifyEmail: (key: string) => ['auth', 'verify-email', key] as const,
     resetKey: (key: string) => ['auth', 'reset-key', key] as const,
   },
+  me: ['me'] as const,
+  plans: ['plans'] as const,
   dashboard: ['dashboard'] as const,
   favorites: ['favorites'] as const,
   itemTypes: ['item-types'] as const,

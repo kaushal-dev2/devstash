@@ -101,7 +101,7 @@ describe('useItem', () => {
 })
 
 describe('useCreateItem', () => {
-  it('posts the item, then refreshes item lists, the dashboard and type counts', async () => {
+  it('posts the item, then refreshes item lists, the dashboard, type counts and usage', async () => {
     vi.mocked(apiPost).mockResolvedValue({ id: 'new' })
     const client = createTestQueryClient()
     const invalidate = vi.spyOn(client, 'invalidateQueries')
@@ -129,6 +129,7 @@ describe('useCreateItem', () => {
       ['dashboard'],
       ['item-types'],
       ['collections'],
+      ['me'],
     ])
     vi.mocked(apiPost).mockReset()
   })
@@ -165,7 +166,7 @@ describe('useUpdateItem', () => {
 })
 
 describe('useDeleteItem', () => {
-  it('deletes the item, drops its detail, then refreshes lists, the dashboard and type counts', async () => {
+  it('deletes the item, drops its detail, then refreshes lists, the dashboard, type counts and usage', async () => {
     vi.mocked(apiDelete).mockResolvedValue(undefined)
     const { client, wrapper } = clientWrapper()
     client.setQueryData(['items', 'detail', 'abc'], { id: 'abc' })
@@ -182,6 +183,7 @@ describe('useDeleteItem', () => {
       ['dashboard'],
       ['item-types'],
       ['collections'],
+      ['me'],
     ])
     vi.mocked(apiDelete).mockReset()
   })

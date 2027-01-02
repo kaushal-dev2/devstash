@@ -61,7 +61,10 @@ export function useCreateCollection() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (input: CollectionInput) => apiPost<CollectionDetail>('/api/collections/', input),
-    onSuccess: () => refreshCollections(queryClient),
+    onSuccess: () => {
+      refreshCollections(queryClient)
+      void queryClient.invalidateQueries({ queryKey: queryKeys.me })
+    },
   })
 }
 
@@ -88,6 +91,7 @@ export function useDeleteCollection() {
     onSuccess: (_data, id) => {
       queryClient.removeQueries({ queryKey: queryKeys.collections.detail(id), exact: true })
       refreshCollections(queryClient)
+      void queryClient.invalidateQueries({ queryKey: queryKeys.me })
       void queryClient.invalidateQueries({ queryKey: queryKeys.items.details })
     },
   })

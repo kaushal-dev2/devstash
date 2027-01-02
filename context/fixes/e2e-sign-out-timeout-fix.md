@@ -13,3 +13,7 @@ A slow database doesn't fail the test.
 ## Where the problem probably is
 
 The `toBeVisible()` right after clicking "Sign out" uses the default 5 s. `registerFreshUser` already waits 15 s for the same reason; do the same here.
+
+## Also seen: the uploads test near its 30 s limit
+
+Found in step 34. `frontend/e2e/uploads.spec.ts` ran out of Playwright's default 30 s per test once, with single requests taking over 3 s against Neon. The item had been deleted and the list was refetching. The next run passed in 24.9 s, so it has little room locally; in CI, with Postgres next to it, it's fast. Raise `timeout` in `playwright.config.ts` (60 s, say) when fixing this.
