@@ -416,7 +416,7 @@ All endpoints live under `/api/` and require a signed-in user unless marked publ
 | GET | `/api/tags/` | The user's tags |
 | GET | `/api/favorites/` | Favorite items and collections |
 | GET | `/api/search/?q=` | Search items and collections |
-| GET, PATCH | `/api/me/` | Profile, usage, plan, feature flags, editor preferences |
+| GET, PATCH | `/api/me/` | Plan and usage (step 34); feature flags, profile and editor preferences come with the features that need them |
 | GET | `/api/export/` | JSON export |
 | POST | `/api/import/preview/`, `/api/import/` | Import preview, then import in one transaction |
 | POST | `/api/ai/suggest-tags/`, `/api/ai/describe/`, `/api/ai/explain/`, `/api/ai/optimize-prompt/` | AI skeleton |
@@ -525,13 +525,15 @@ The upgrade flow works end to end, but no real money can move.
 | Items | 50 | Unlimited |
 | Collections | 3 | Unlimited |
 | Snippets, prompts, commands, notes, links | ✅ | ✅ |
-| Files and images (experimental, deleted after 1 hour) | ❌ | ✅ |
+| Files and images (experimental, deleted after 1 hour; not counted as items) | ✅ | ✅ |
 | AI features (coming soon) | ❌ | ✅ |
 | JSON export and import | ✅ | ✅ |
 
 - Pro is a one-time payment of ₹1,000 for 12 months (`pro_until` = now + 365 days). No auto-renew.
 - The price lives in one place on the server: `PRO_PRICE_PAISE = 100000`. The browser never sends an amount.
-- Free-tier limits and Pro gating are configurable in settings, so they can be loosened during development.
+- The free-tier limits are settings (`FREE_ITEM_LIMIT`, `FREE_COLLECTION_LIMIT`), so they can be loosened during development.
+- Limits apply to creating only. When Pro ends, nothing is deleted and everything can still be edited.
+- Files and images were planned as Pro-only; since 2027-01-02 they are open to everyone, so that people trying the app can see them (`context/features/plans-limits-spec.md`).
 
 ### Providers
 

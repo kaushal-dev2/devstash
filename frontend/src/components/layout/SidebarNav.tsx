@@ -3,14 +3,12 @@ import { ChevronDown, ChevronRight, Star } from 'lucide-react'
 import { useState } from 'react'
 import { NavLink } from 'react-router'
 
-import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
 import { getItemTypeIcon, typePluralLabel } from '@/lib/itemTypes'
 import { cn } from '@/lib/utils'
 import type { SidebarCollection, SidebarCollections } from '@/types/collection'
 import type { ItemType } from '@/types/itemType'
 
-const PRO_TYPES = new Set(['file', 'image'])
 const FALLBACK_DOT_COLOR = '#6b7280'
 
 // `extra` comes before the active classes, so the active colours win.
@@ -80,11 +78,6 @@ function TypeLinks({ itemTypes, collapsed, onLinkClick }: TypeLinksProps) {
           >
             <Icon className="size-4 shrink-0" style={{ color: type.color }} aria-hidden="true" />
             <span className={cn(collapsed && 'sr-only')}>{label}</span>
-            {!collapsed && PRO_TYPES.has(type.name) && (
-              <Badge variant="secondary" className="h-4 px-1 text-[10px] font-medium">
-                PRO
-              </Badge>
-            )}
             {!collapsed && (
               <span className="ml-auto text-xs text-muted-foreground">{type.count}</span>
             )}

@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     "allauth.socialaccount",
     "allauth.socialaccount.providers.github",
     "accounts",
+    "billing",
     "stash",
 ]
 
@@ -187,6 +188,13 @@ UPLOADS_PER_HOUR = 10
 FILE_UPLOAD_MAX_MEMORY_SIZE = 4 * 1024 * 1024
 DATA_UPLOAD_MAX_NUMBER_FILES = 1
 
+# Plans (billing/plans.py). Limits apply to creating only; files and images are
+# open to everyone and don't count.
+FREE_ITEM_LIMIT = 50
+FREE_COLLECTION_LIMIT = 3
+PRO_PRICE_PAISE = 100_000  # Rs 1,000. Money is always whole paise.
+PRO_DURATION_DAYS = 365
+
 
 # Django REST Framework
 
@@ -207,6 +215,8 @@ SPECTACULAR_SETTINGS = {
     "DESCRIPTION": "Snippets, prompts, commands, notes, files, images and links.",
     "VERSION": "0.1.0",
     "SERVE_INCLUDE_SCHEMA": False,
+    # One name for the plan choices, used as both `id` and `plan`.
+    "ENUM_NAME_OVERRIDES": {"PlanIdEnum": "billing.plans.PLAN_IDS"},
 }
 
 

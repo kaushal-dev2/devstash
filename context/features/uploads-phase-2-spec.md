@@ -63,7 +63,7 @@ Step 30 built the upload and download endpoints, but nothing in the app uses the
 - [x] Editing an upload shows no Content field, and its tags and collections can be changed.
 - [x] Works at desktop and mobile widths, with no console errors.
 - [x] Lint, Vitest, the build, `npm run e2e` (with a new upload test) and CI pass.
-- [ ] After the deploy, one real upload and download work on the live site.
+- [x] After the deploy, one real upload and download work on the live site.
 
 ## Slices
 

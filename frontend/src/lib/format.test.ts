@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { formatLongDate, formatRelativeDate } from '@/lib/format'
+import { formatLongDate, formatPaise, formatRelativeDate } from '@/lib/format'
 
 // Midday, so a few hours either way never crosses a date line.
 const NOW = new Date('2026-12-28T12:00:00')
@@ -50,6 +50,17 @@ describe('formatRelativeDate', () => {
 
   it('accepts an ISO 8601 string, as the API sends', () => {
     expect(formatRelativeDate(daysBefore(1).toISOString())).toBe('Yesterday')
+  })
+})
+
+describe('formatPaise', () => {
+  it.each([
+    [100_000, '₹1,000'],
+    [0, '₹0'],
+    [49_950, '₹499.50'],
+    [1_234_567_00, '₹12,34,567'],
+  ])('writes %i paise as %s', (paise, expected) => {
+    expect(formatPaise(paise)).toBe(expected)
   })
 })
 

@@ -3,7 +3,7 @@ import { Loader2 } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
 import { toast } from 'sonner'
 
-import { FormAlert } from '@/components/auth/FormFields'
+import { FormError } from '@/components/billing/FormError'
 import {
   DescriptionField,
   Field,
@@ -151,7 +151,7 @@ export function NewItemDialog({ open, defaultType, onClose }: NewItemDialogProps
               disabled={saving}
             />
           )}
-          <FormAlert message={errors.general} />
+          <FormError errors={errors} onUpgrade={onClose} />
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={saving}>
               Cancel

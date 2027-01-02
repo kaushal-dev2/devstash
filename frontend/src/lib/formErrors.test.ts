@@ -16,6 +16,12 @@ describe('toFormErrors', () => {
     expect(toFormErrors(error)).toEqual({ fields: {}, general: 'Not allowed.' })
   })
 
+  it("keeps the server's code for a refused action", () => {
+    const error = new ApiError('x', { status: 403, code: 'limit_reached', detail: 'Full.' })
+
+    expect(toFormErrors(error)).toEqual({ fields: {}, general: 'Full.', code: 'limit_reached' })
+  })
+
   it('explains a network failure and too many attempts', () => {
     expect(toFormErrors(new ApiError('x', { status: 0 })).general).toMatch(/reach the server/)
     expect(toFormErrors(new ApiError('x', { status: 429 })).general).toMatch(/Too many/)

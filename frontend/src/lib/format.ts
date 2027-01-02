@@ -25,6 +25,15 @@ export function formatRelativeDate(date: Date | string): string {
   })
 }
 
+/** An amount in paise as money: "₹1,000", or "₹499.50" when it has paise. */
+export function formatPaise(paise: number, currency = 'INR'): string {
+  return new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency,
+    minimumFractionDigits: paise % 100 === 0 ? 0 : 2,
+  }).format(paise / 100)
+}
+
 /** A full date for item details: "15 January 2026" (Indian English). */
 export function formatLongDate(date: Date | string): string {
   const dateObj = typeof date === 'string' ? new Date(date) : date

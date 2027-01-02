@@ -22,6 +22,7 @@ function renderDialog() {
       <Routes>
         <Route path="/dashboard" element={<NewCollectionDialog open onClose={onClose} />} />
         <Route path="/collections/:id" element={<p>Collection page</p>} />
+        <Route path="/upgrade" element={<p>Upgrade page</p>} />
       </Routes>
     </MemoryRouter>,
   )
@@ -62,6 +63,27 @@ describe('NewCollectionDialog', () => {
     expect(await within(dialog).findByText('This field may not be blank.')).toBeInTheDocument()
     expect(within(dialog).getByLabelText('Name')).toHaveAttribute('aria-invalid', 'true')
     expect(onClose).not.toHaveBeenCalled()
+  })
+
+  it('at the limit, keeps the form and links to the upgrade page', async () => {
+    vi.mocked(apiPost).mockRejectedValue(
+      new ApiError('x', { status: 403, code: 'limit_reached', detail: 'Limit of 3 collections.' }),
+    )
+    const { onClose, dialog } = renderDialog()
+    fireEvent.change(within(dialog).getByLabelText('Name'), { target: { value: 'Fourth' } })
+
+    await act(async () => {
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Create' }))
+    })
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Limit of 3 collections.')
+    expect(within(dialog).getByLabelText('Name')).toHaveValue('Fourth')
+    expect(onClose).not.toHaveBeenCalled()
+
+    fireEvent.click(within(dialog).getByRole('link', { name: 'Upgrade to Pro' }))
+
+    expect(onClose).toHaveBeenCalledOnce()
+    expect(await screen.findByText('Upgrade page')).toBeInTheDocument()
   })
 
   it('cancels', () => {

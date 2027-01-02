@@ -9,6 +9,8 @@ urlpatterns = [
     path("api/health/", HealthView.as_view(), name="health"),
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="docs"),
+    path("api/", include("accounts.urls")),
+    path("api/billing/", include("billing.urls")),
     path("api/", include("stash.urls")),
     # Sign up, sign in, sign out and the session, for React (allauth headless).
     path("_allauth/", include("allauth.headless.urls")),

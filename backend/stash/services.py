@@ -24,6 +24,7 @@ from django.utils import timezone
 from rest_framework.generics import get_object_or_404
 
 from accounts.models import User
+from billing.plans import plan_for
 from stash.models import (
     Collection,
     Item,
@@ -46,6 +47,16 @@ class TypeSummary(TypedDict):
     icon: str
     color: str
     count: int
+
+
+class UsageCount(TypedDict):
+    used: int
+    limit: int | None  # None: unlimited
+
+
+class Usage(TypedDict):
+    items: UsageCount
+    collections: UsageCount
 
 
 class SidebarCollections(TypedDict):
@@ -222,10 +233,50 @@ def collection_detail(user: User, pk: UUID) -> Collection:
     return collection
 
 
+class LimitReached(Exception):
+    """The user already has as many items or collections as their plan allows."""
+
+    def __init__(self, kind: Literal["items", "collections"], limit: int) -> None:
+        super().__init__(
+            f"You've reached the Free plan's limit of {limit} {kind}. "
+            "Upgrade to Pro to add more."
+        )
+
+
+def get_usage(user: User) -> Usage:
+    """What the user has against what their plan allows. Uploads don't count:
+    they delete themselves after an hour."""
+    plan = plan_for(user)
+    items = Item.objects.filter(user=user).exclude(content_type=Item.ContentType.FILE)
+    return {
+        "items": {"used": items.count(), "limit": plan.item_limit},
+        "collections": {
+            "used": Collection.objects.filter(user=user).count(),
+            "limit": plan.collection_limit,
+        },
+    }
+
+
+def _check_limit(user: User, kind: Literal["items", "collections"]) -> None:
+    """Raise `LimitReached` if the user can't create one more. Call it first in
+    the transaction that creates the row: the lock on the user's row makes a
+    second request wait, then count what the first one saved."""
+    if user.is_pro:
+        return
+    # no_key: saving a row that points at the user (an upload, say) isn't blocked.
+    locked = User.objects.select_for_update(no_key=True).get(pk=user.pk)
+    usage = get_usage(locked)[kind]
+    if usage["limit"] is not None and usage["used"] >= usage["limit"]:
+        raise LimitReached(kind, usage["limit"])
+
+
 def create_collection(user: User, data: dict) -> Collection:
-    collection = Collection.objects.create(
-        user=user, name=data["name"], description=data.get("description", "")
-    )
+    """Create a collection. Raises `LimitReached`."""
+    with transaction.atomic():
+        _check_limit(user, "collections")
+        collection = Collection.objects.create(
+            user=user, name=data["name"], description=data.get("description", "")
+        )
     return collection_detail(user, collection.pk)
 
 
@@ -283,12 +334,14 @@ def items_for_detail(user: User) -> QuerySet[Item]:
 def create_item(user: User, data: dict) -> Item:
     """Create an item and its tags in one transaction. `data` is a validated
     `ItemWriteSerializer`: `type` is an ItemType, `tags` are clean names. Tags are
-    always looked up or made under `user`, so another user's tag can't be used."""
+    always looked up or made under `user`, so another user's tag can't be used.
+    Raises `LimitReached`."""
     item_type: ItemType = data["type"]
     content_type = (
         Item.ContentType.URL if item_type.name == "link" else Item.ContentType.TEXT
     )
     with transaction.atomic():
+        _check_limit(user, "items")
         item = Item.objects.create(
             user=user,
             item_type=item_type,

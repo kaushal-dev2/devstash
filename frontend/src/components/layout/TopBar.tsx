@@ -5,12 +5,15 @@ import { Link } from 'react-router'
 import { CreateActions } from '@/components/layout/CreateActions'
 import { SearchTrigger } from '@/components/layout/SearchTrigger'
 import { Button } from '@/components/ui/button'
+import { useMe } from '@/hooks/useMe'
 
 interface TopBarProps {
   onMenuClick?: () => void
 }
 
 export function TopBar({ onMenuClick }: TopBarProps) {
+  const me = useMe()
+
   return (
     <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border px-3 md:gap-4 md:px-6">
       <Button
@@ -32,12 +35,15 @@ export function TopBar({ onMenuClick }: TopBarProps) {
       <SearchTrigger />
 
       <div className="flex shrink-0 items-center gap-1 md:gap-2">
-        <Button variant="ghost" size="sm" asChild className="text-muted-foreground">
-          <Link to="/upgrade">
-            <Sparkles className="mr-1 size-4" aria-hidden="true" />
-            Upgrade
-          </Link>
-        </Button>
+        {/* Only once the plan is known, so it never flashes up for Pro users. */}
+        {me.data?.plan === 'free' && (
+          <Button variant="ghost" size="sm" asChild className="text-muted-foreground">
+            <Link to="/upgrade">
+              <Sparkles className="mr-1 size-4" aria-hidden="true" />
+              Upgrade
+            </Link>
+          </Button>
+        )}
 
         <Button variant="ghost" size="icon" asChild>
           <Link to="/favorites" aria-label="Favorites" title="Favorites">

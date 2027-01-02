@@ -15,13 +15,13 @@ import { NotFoundPage } from '@/pages/NotFoundPage'
 import { RegisterPage } from '@/pages/RegisterPage'
 import { ResetPasswordPage } from '@/pages/ResetPasswordPage'
 import { SignInPage } from '@/pages/SignInPage'
+import { UpgradePage } from '@/pages/UpgradePage'
 import { VerifyEmailPage } from '@/pages/VerifyEmailPage'
 
 // App pages that later roadmap steps build. Each step replaces its own route.
 const NOT_BUILT_PATHS = [
   '/profile',
   '/settings',
-  '/upgrade',
 ]
 
 // Exported so tests can run the same routes in a memory router.
@@ -46,6 +46,7 @@ export const routes: RouteObject[] = [
           { path: '/collections', element: <CollectionsPage /> },
           { path: '/collections/:id', element: <CollectionPage /> },
           { path: '/favorites', element: <FavoritesPage /> },
+          { path: '/upgrade', element: <UpgradePage /> },
           ...NOT_BUILT_PATHS.map((path) => ({ path, element: <NotBuiltPage /> })),
         ],
       },
