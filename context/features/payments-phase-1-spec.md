@@ -61,16 +61,16 @@ A free user can reach a limit (step 34) but can't do anything about it: the butt
 
 ## Acceptance criteria
 
-- [ ] A free user at the collection limit upgrades through the mock checkout, then creates a 4th collection.
-- [ ] Simulating failure leaves the user on Free and lets them try again.
-- [ ] A changed signature, payment id or order id never grants Pro.
-- [ ] Verifying the same payment twice, one after the other or at the same moment, grants one year.
-- [ ] User B can't pay or verify user A's order (404). Signed-out requests get 403.
-- [ ] An amount sent by the browser is ignored: the payment uses the server's price.
-- [ ] An 11th order within an hour gets 429.
-- [ ] The mock payment endpoint answers 404 when the provider isn't `mock`.
-- [ ] Works at desktop and mobile widths with no console errors.
-- [ ] All checks, E2E and CI pass.
+- [x] A free user at the collection limit upgrades through the mock checkout, then creates a 4th collection.
+- [x] Simulating failure leaves the user on Free and lets them try again.
+- [x] A changed signature, payment id or order id never grants Pro.
+- [x] Verifying the same payment twice, one after the other or at the same moment, grants one year.
+- [x] User B can't pay or verify user A's order (404). Signed-out requests get 403.
+- [x] An amount sent by the browser is ignored: the payment uses the server's price.
+- [x] An 11th order within an hour gets 429.
+- [x] The mock payment endpoint answers 404 when the provider isn't `mock`.
+- [x] Works at desktop and mobile widths with no console errors.
+- [x] All checks, E2E and CI pass.
 - [ ] After the deploy, the mock upgrade works on the live site.
 
 ## Slices
