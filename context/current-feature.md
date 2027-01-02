@@ -31,4 +31,4 @@ In Progress
 
 ## Last step
 
-All slices committed. Next: /feature review.
+Reviewed and nits fixed. Next: /feature explain, then /feature complete.

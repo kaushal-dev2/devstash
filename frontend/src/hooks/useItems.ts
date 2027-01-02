@@ -9,6 +9,7 @@ import type {
   ItemUpdateInput,
   PaginatedItems,
   UploadInput,
+  UploadResult,
 } from '@/types/item'
 
 /** The URL for one page of a type's items; page 1 has no `page`. */
@@ -83,7 +84,7 @@ export function useUploadFile() {
       form.append('title', title)
       form.append('description', description)
       form.append('file', file)
-      return apiPost<ItemDetail>('/api/uploads/', form)
+      return apiPost<UploadResult>('/api/uploads/', form)
     },
     onSuccess: () => refreshAfterCreate(queryClient),
   })

@@ -242,7 +242,7 @@ describe('NewItemDialog for uploads', () => {
     await submit()
 
     expect(await screen.findByText(message)).toBeInTheDocument()
-    expect(screen.getByText('shot.png')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Remove shot.png' })).toHaveAccessibleDescription(message)
     expect(screen.getByLabelText('Title')).toHaveValue('Login page')
     expect(onClose).not.toHaveBeenCalled()
   })
@@ -259,6 +259,16 @@ describe('NewItemDialog for uploads', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent(message)
     expect(screen.getByText('shot.png')).toBeInTheDocument()
+  })
+
+  it('moves focus to Remove after choosing, and back to the box after removing', () => {
+    renderDialog('image')
+
+    choose('Image', PNG)
+    expect(screen.getByRole('button', { name: 'Remove shot.png' })).toHaveFocus()
+    fireEvent.click(screen.getByRole('button', { name: 'Remove shot.png' }))
+
+    expect(screen.getByLabelText('Image')).toHaveFocus()
   })
 
   it('keeps the title but drops the file when the type changes', async () => {

@@ -72,6 +72,12 @@ export interface UploadInput {
   description: string
 }
 
+/** The answer to an upload: the new item, plus the type found from its bytes. */
+export interface UploadResult extends ItemDetail {
+  /** For example "image/png". */
+  file_content_type: string
+}
+
 /** PATCH /api/items/{id}/: only the fields being changed. The type can't change;
  * `tags` and `collection_ids`, when sent, replace the item's tags or collections. */
 export type ItemUpdateInput = Partial<Omit<ItemCreateInput, 'type'>>

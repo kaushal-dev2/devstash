@@ -1,6 +1,6 @@
 // Adapted from DevStash by Brad Traversy, MIT License.
 import { File as FileIcon, Image as ImageIcon, Upload, X } from 'lucide-react'
-import { type DragEvent, useState } from 'react'
+import { type DragEvent, useEffect, useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { invalidProps } from '@/lib/formErrors'
@@ -23,6 +23,16 @@ interface FileBoxProps {
  * also works on a file already chosen, and replaces it. */
 export function FileBox({ id, type, file, onChoose, onRemove, errors, disabled }: FileBoxProps) {
   const [dragging, setDragging] = useState(false)
+  const boxRef = useRef<HTMLDivElement>(null)
+  const shownFile = useRef(file)
+
+  // Choosing or removing a file swaps the input for the Remove button or back. The
+  // one that had focus is gone, so pass it on, or the keyboard starts over at the top.
+  useEffect(() => {
+    if (shownFile.current === file) return
+    shownFile.current = file
+    boxRef.current?.querySelector<HTMLElement>('input, button')?.focus()
+  }, [file])
 
   function handleDragOver(event: DragEvent) {
     // Without this, the browser opens a dropped file instead of giving it to us.
@@ -44,6 +54,7 @@ export function FileBox({ id, type, file, onChoose, onRemove, errors, disabled }
 
   return (
     <div
+      ref={boxRef}
       data-testid="file-box"
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
@@ -55,7 +66,13 @@ export function FileBox({ id, type, file, onChoose, onRemove, errors, disabled }
       )}
     >
       {file ? (
-        <ChosenFile type={type} file={file} onRemove={onRemove} disabled={disabled} />
+        <ChosenFile
+          type={type}
+          file={file}
+          onRemove={onRemove}
+          errorId={errors?.length ? `${id}-error` : undefined}
+          disabled={disabled}
+        />
       ) : (
         // A real file input inside its label: clicking and the keyboard work natively.
         <label
@@ -93,10 +110,12 @@ interface ChosenFileProps {
   type: UploadType
   file: File
   onRemove: () => void
+  /** The message shown under the box, so a screen reader reads it with the button. */
+  errorId?: string
   disabled: boolean
 }
 
-function ChosenFile({ type, file, onRemove, disabled }: ChosenFileProps) {
+function ChosenFile({ type, file, onRemove, errorId, disabled }: ChosenFileProps) {
   const Icon = type === 'image' ? ImageIcon : FileIcon
   return (
     <div className="flex items-center gap-3 p-4">
@@ -112,6 +131,7 @@ function ChosenFile({ type, file, onRemove, disabled }: ChosenFileProps) {
         onClick={onRemove}
         disabled={disabled}
         aria-label={`Remove ${file.name}`}
+        aria-describedby={errorId}
       >
         <X className="size-4" aria-hidden="true" />
       </Button>

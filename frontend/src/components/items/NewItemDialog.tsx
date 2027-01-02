@@ -1,17 +1,17 @@
 // Adapted from DevStash by Brad Traversy, MIT License.
 import { Loader2 } from 'lucide-react'
-import { createElement, type FormEvent, useState } from 'react'
+import { type FormEvent, useState } from 'react'
 import { toast } from 'sonner'
 
 import { FormAlert } from '@/components/auth/FormFields'
-import { FileBox } from '@/components/items/FileBox'
 import {
   DescriptionField,
   Field,
   ItemFormFields,
   type ItemFormValues,
 } from '@/components/items/ItemFormFields'
-import { UploadNotice } from '@/components/items/UploadNotice'
+import { ItemTypeField } from '@/components/items/ItemTypeField'
+import { UploadFields } from '@/components/items/UploadFields'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -22,11 +22,9 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useCreateItem, useUploadFile } from '@/hooks/useItems'
-import { useItemTypes } from '@/hooks/useItemTypes'
 import { invalidProps, NO_FORM_ERRORS, toFormErrors, type FormErrors } from '@/lib/formErrors'
-import { CREATABLE_TYPES, getItemTypeIcon, isUploadType, typeLabel } from '@/lib/itemTypes'
+import { isUploadType, typeLabel } from '@/lib/itemTypes'
 import { parseTags } from '@/lib/tags'
 import { checkFiles, toUploadErrors } from '@/lib/uploads'
 import type { UploadType } from '@/types/item'
@@ -49,9 +47,6 @@ interface NewItemDialogProps {
 export function NewItemDialog({ open, defaultType, onClose }: NewItemDialogProps) {
   const createItem = useCreateItem()
   const uploadFile = useUploadFile()
-  const itemTypes = (useItemTypes().data ?? []).filter((type) =>
-    (CREATABLE_TYPES as readonly string[]).includes(type.name),
-  )
   const [type, setType] = useState(defaultType)
   const [title, setTitle] = useState('')
   const [values, setValues] = useState<ItemFormValues>(EMPTY_VALUES)
@@ -66,10 +61,8 @@ export function NewItemDialog({ open, defaultType, onClose }: NewItemDialogProps
     setErrors(NO_FORM_ERRORS)
   }
 
-  /** Keeps the file if it can be uploaded; otherwise says why not. */
-  function handleChoose(uploadType: UploadType, files: File[]) {
-    const problem = checkFiles(uploadType, files)
-    setFile(problem ? null : files[0])
+  function handleFileChange(newFile: File | null, problem?: string) {
+    setFile(newFile)
     setErrors(problem ? { fields: { file: [problem] } } : NO_FORM_ERRORS)
   }
 
@@ -81,7 +74,7 @@ export function NewItemDialog({ open, defaultType, onClose }: NewItemDialogProps
   }
 
   function upload(uploadType: UploadType) {
-    if (!file) return handleChoose(uploadType, [])
+    if (!file) return handleFileChange(null, checkFiles(uploadType, []) ?? undefined)
     uploadFile.mutate(
       { type: uploadType, file, title, description: values.description },
       {
@@ -115,43 +108,20 @@ export function NewItemDialog({ open, defaultType, onClose }: NewItemDialogProps
           <DialogDescription>Save it to your stash.</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-          <Field id="item-type" label="Type" errors={errors.fields.type}>
-            <Select value={type} onValueChange={handleTypeChange} disabled={saving}>
-              <SelectTrigger id="item-type" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {itemTypes.map((itemType) => (
-                  <SelectItem key={itemType.name} value={itemType.name}>
-                    {createElement(getItemTypeIcon(itemType.icon), {
-                      className: 'size-4',
-                      style: { color: itemType.color },
-                      'aria-hidden': true,
-                    })}
-                    {typeLabel(itemType.name)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
+          <ItemTypeField
+            value={type}
+            onChange={handleTypeChange}
+            errors={errors.fields.type}
+            disabled={saving}
+          />
           {isUploadType(type) && (
-            <>
-              <UploadNotice />
-              <Field id="item-file" label={typeLabel(type)} errors={errors.fields.file}>
-                <FileBox
-                  id="item-file"
-                  type={type}
-                  file={file}
-                  onChoose={(files) => handleChoose(type, files)}
-                  onRemove={() => {
-                    setFile(null)
-                    setErrors(NO_FORM_ERRORS)
-                  }}
-                  errors={errors.fields.file}
-                  disabled={saving}
-                />
-              </Field>
-            </>
+            <UploadFields
+              type={type}
+              file={file}
+              onChange={handleFileChange}
+              errors={errors.fields.file}
+              disabled={saving}
+            />
           )}
           <Field id="item-title" label="Title" errors={errors.fields.title}>
             <Input
