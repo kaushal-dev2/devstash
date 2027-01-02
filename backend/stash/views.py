@@ -40,6 +40,17 @@ from stash.serializers import (
 from stash.throttles import UploadRateThrottle
 from stash.uploads import file_response
 
+LIMIT_REACHED_RESPONSE = OpenApiResponse(
+    description='The Free plan is full: `{"code": "limit_reached", ...}`'
+)
+
+
+def limit_reached(error: services.LimitReached) -> Response:
+    return Response(
+        {"code": "limit_reached", "detail": str(error)},
+        status=status.HTTP_403_FORBIDDEN,
+    )
+
 
 class ItemTypeListView(APIView):
     """The system item types with the signed-in user's item counts."""
@@ -206,14 +217,17 @@ class ItemViewSet(
     @extend_schema(
         summary="Create an item with its tags",
         request=ItemWriteSerializer,
-        responses={201: ItemDetailSerializer},
+        responses={201: ItemDetailSerializer, 403: LIMIT_REACHED_RESPONSE},
     )
     def create(self, request: Request, *args: object, **kwargs: object) -> Response:
         serializer = ItemWriteSerializer(
             data=request.data, context={"user": request.user}
         )
         serializer.is_valid(raise_exception=True)
-        item = services.create_item(request.user, serializer.validated_data)
+        try:
+            item = services.create_item(request.user, serializer.validated_data)
+        except services.LimitReached as error:
+            return limit_reached(error)
         return Response(ItemDetailSerializer(item).data, status=status.HTTP_201_CREATED)
 
     @extend_schema(
@@ -316,12 +330,17 @@ class CollectionViewSet(
     @extend_schema(
         summary="Create a collection",
         request=CollectionWriteSerializer,
-        responses={201: CollectionDetailSerializer},
+        responses={201: CollectionDetailSerializer, 403: LIMIT_REACHED_RESPONSE},
     )
     def create(self, request: Request, *args: object, **kwargs: object) -> Response:
         serializer = CollectionWriteSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        collection = services.create_collection(request.user, serializer.validated_data)
+        try:
+            collection = services.create_collection(
+                request.user, serializer.validated_data
+            )
+        except services.LimitReached as error:
+            return limit_reached(error)
         return Response(
             CollectionDetailSerializer(collection).data,
             status=status.HTTP_201_CREATED,
